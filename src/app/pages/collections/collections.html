@@ -1,0 +1,146 @@
+<div class="col-page" data-testid="collections-page">
+
+  <div class="col-sticky">
+
+  <!-- ====================== breadcrumb (one line) ====================== -->
+  @if (selected()) {
+    <nav class="crumbs" data-testid="collections-breadcrumb" aria-label="Path">
+      <a (click)="showAllCollections()" data-testid="collections-crumb-all">Collections</a><span class="sep">&gt;</span>
+      @for (s of stack(); track $index; let i = $index; let last = $last) {
+        @if (last) { <span class="current" data-testid="collections-crumb-current">{{ s.label }}</span> }
+        @else { <a (click)="goToCrumb(i)" [attr.data-testid]="'collections-crumb-' + i">{{ s.label }}</a><span class="sep">&gt;</span> }
+      }
+    </nav>
+  }
+
+  <!-- ====================== header ====================== -->
+  <div class="col-header main-page-header" data-testid="collections-header">
+    <div>
+      @if (selected(); as c) {
+        <h2 data-testid="collections-title">{{ isDocuments() ? (c.name + ' documents') : levelTitle() }}</h2>
+        <p data-testid="collections-subtitle">Browse dynamic groups or open matching records</p>
+      } @else {
+        <h2 data-testid="collections-title">Collections</h2>
+        <p data-testid="collections-subtitle">Select a collection to browse its documents.</p>
+      }
+    </div>
+    @if (selected()) {
+      <div class="header-actions" data-testid="collections-header-actions">
+        @if (stack().length > 1) {
+          <button class="btn collection-nav-btn" data-testid="collections-back-btn" type="button" (click)="back()">
+            <lucide-icon [img]="ArrowLeft" [size]="15"></lucide-icon> Back
+          </button>
+        }
+        <button class="btn collection-nav-btn" data-testid="collections-all-btn" type="button" (click)="showAllCollections()">All Collections</button>
+      </div>
+    }
+  </div>
+  </div>
+
+  <!-- ====================== error ====================== -->
+  @if (error(); as msg) {
+    <div class="state-card error" data-testid="collections-error">
+      <p data-testid="collections-error-message">{{ msg }}</p>
+      @if (selected()) {
+        <button class="btn btn-primary" data-testid="collections-retry-btn" type="button" (click)="load()">
+          <lucide-icon [img]="RefreshCw" [size]="15"></lucide-icon> Retry
+        </button>
+      }
+    </div>
+  }
+
+  <!-- ====================== collection list ====================== -->
+  @else if (!selected()) {
+    @if (listLoading()) {
+      <div class="state-card" data-testid="collections-loading">Loading collections…</div>
+    } @else {
+      <div class="tile-list" data-testid="collections-list">
+        @for (c of collections(); track c.id) {
+          <div class="tile" [attr.data-testid]="'collections-tile-' + c.id" (click)="openCollection(c)">
+            <div class="tile-icon" [attr.data-testid]="'collections-tile-icon-' + c.id"><lucide-icon [img]="Folder" [size]="24"></lucide-icon></div>
+            <h3 class="tile-name" [attr.data-testid]="'collections-tile-name-' + c.id">{{ c.name }}</h3>
+            <p class="tile-sub" [attr.data-testid]="'collections-tile-description-' + c.id">{{ c.description || 'Browse documents in this collection' }}</p>
+            <span class="tile-link" [attr.data-testid]="'collections-tile-open-' + c.id">Open &rarr;</span>
+          </div>
+        } @empty {
+          <div class="state-card" data-testid="collections-list-empty">No collections available.</div>
+        }
+      </div>
+    }
+  }
+
+  <!-- ====================== browsing ====================== -->
+  @else {
+    @if (loading()) {
+      <div class="state-card" data-testid="collections-browse-loading">Loading…</div>
+    }
+
+    @else if (isDocuments()) {
+      <div class="records-table-card" data-testid="collections-documents-card">
+        <table class="records-table" data-testid="collections-documents-table" [style.--cols]="gridCols()">
+          <caption class="visually-hidden">Documents in this collection</caption>
+          <thead [style.--scrollbar-width]="scrollbarWidth() + 'px'">
+            <tr>
+              @for (col of docColumns(); track col.key) { <th [attr.data-testid]="'collections-doc-header-' + col.key">{{ col.label }}</th> }
+              <th class="center" data-testid="collections-doc-header-download">Download</th>
+            </tr>
+          </thead>
+          <tbody data-testid="collections-documents-body" #documentsBody>
+            @for (d of documents(); track d['Y_DOCUMENT_ID'] ?? $index) {
+              <tr (click)="openDocument(d)" [attr.data-testid]="'collections-doc-row-' + cell(d, 'Y_DOCUMENT_ID')">
+                @for (col of docColumns(); track col.key; let first = $first) {
+                  @if (first) {
+                    <td class="title-cell" [attr.data-testid]="'collections-doc-cell-' + col.key">
+                      <app-bookmark-button [attr.data-testid]="'collections-doc-bookmark-' + cell(d, 'Y_DOCUMENT_ID')"
+                        [doc]="{ id: cell(d, 'Y_DOCUMENT_ID'), fileName: cell(d, 'Y_FILENAME'), docType: cell(d, 'Y_METADATA_FORM') }"
+                        [size]="16">
+                      </app-bookmark-button>
+                      <span class="title" [attr.data-testid]="'collections-doc-title-' + cell(d, 'Y_DOCUMENT_ID')" [attr.title]="cell(d, col.key)">{{ cell(d, col.key) }}</span>
+                    </td>
+                  } @else {
+                    <td class="plain-cell" [attr.data-testid]="'collections-doc-cell-' + col.key" [attr.data-label]="col.label">{{ cell(d, col.key) }}</td>
+                  }
+                }
+                <td class="download-cell" [attr.data-testid]="'collections-doc-download-cell-' + cell(d, 'Y_DOCUMENT_ID')">
+                  <button class="download-btn" [attr.data-testid]="'collections-doc-download-btn-' + cell(d, 'Y_DOCUMENT_ID')" type="button" title="Download" (click)="$event.stopPropagation(); downloadDocument(d)">
+                    <lucide-icon [img]="Download" [size]="16"></lucide-icon>
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td class="empty-row" data-testid="collections-documents-empty">No documents found.</td></tr>
+            }
+          </tbody>
+        </table>
+
+        <div class="table-footer" data-testid="collections-pagination-footer">
+          <span class="showing-text" data-testid="collections-showing-text">Showing <strong>{{ startIndex() }}</strong>-<strong>{{ endIndex() }}</strong> of {{ total() }}</span>
+          <div class="pagination" data-testid="collections-pagination">
+            <button class="page-btn" data-testid="collections-prev-btn" type="button" [disabled]="currentPage() === 1" (click)="prevPage()">
+              <lucide-icon [img]="ChevronLeft" [size]="14"></lucide-icon> Prev
+            </button>
+            <span class="page-indicator" data-testid="collections-page-indicator">{{ currentPage() }} / {{ totalPages() }}</span>
+            <button class="page-btn" data-testid="collections-next-btn" type="button" [disabled]="currentPage() >= totalPages()" (click)="nextPage()">
+              Next <lucide-icon [img]="ChevronRight" [size]="14"></lucide-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    @else {
+      <div class="tile-list" data-testid="collections-folder-list">
+        @for (f of folders(); track f.nodeId + '|' + f.name) {
+          <div class="tile" [attr.data-testid]="'collections-folder-' + f.name" (click)="openFolder(f)">
+            <div class="tile-icon" [attr.data-testid]="'collections-folder-icon-' + f.name"><lucide-icon [img]="Folder" [size]="24"></lucide-icon></div>
+            <h3 class="tile-name" [attr.data-testid]="'collections-folder-name-' + f.name">{{ f.name }}</h3>
+            <p class="tile-sub" [attr.data-testid]="'collections-folder-count-' + f.name">{{ countLabel(f.count) }}</p>
+            <span class="tile-link" [attr.data-testid]="'collections-folder-open-' + f.name">Open next level &rarr;</span>
+          </div>
+        } @empty {
+          <div class="state-card" data-testid="collections-folder-empty">Nothing to show at this level.</div>
+        }
+      </div>
+    }
+  }
+</div>

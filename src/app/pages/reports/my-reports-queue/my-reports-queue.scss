@@ -1,0 +1,344 @@
+
+.report-queue-page {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+
+.queue-header {
+  flex: 0 0 auto;
+  margin-bottom: 1.25rem;
+
+  h2 {
+    font-family: var(--font-family);
+    color: var(--color-text-primary);
+    margin: 0 0 0.25rem 0;
+  }
+
+  .subtitle {
+    font-family: var(--font-family);
+    color: var(--color-text-secondary);
+    margin: 0;
+  }
+}
+
+.table-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--color-panel-light);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  overflow: auto;
+}
+
+.queue-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  td {
+    text-align: center;
+    font-family: var(--font-family);
+    color: var(--color-table-row-doc-text);
+    border-bottom: 1px solid var(--color-table-row-border);
+    font-size: 0.85rem;        /* was 0.9rem */
+      padding: 0.4rem 1rem;
+  }
+
+  .name-th {
+    text-align: left;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--color-table-header-bg);
+    font-weight: 600;      /* was 0.78rem */
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+          padding: 0.2rem 0.75rem;   /* was 0.75rem 1rem — tighter rows */
+    text-align: center;
+    font-family: var(--font-family);
+    color: var(--color-table-header-text);
+    border-bottom: 1px solid var(--color-table-row-border);
+    font-size: 0.85rem;        /* was 0.9rem */
+  height: 46px;
+  padding-top: 0;
+  padding-bottom: 0;
+  vertical-align: middle;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* date columns use the table's secondary text colour */
+  td.q-submitted,
+  td.q-completed {
+    color: var(--color-table-row-updated-text);
+  }
+
+  td.empty-row {
+    color: var(--color-table-row-updated-text);
+  }
+  tbody tr.clickable {
+  cursor: pointer;
+  }
+ 
+
+  tbody tr:hover {
+    background: var(--color-table-row-hover);
+  }
+}
+
+.report-name-cell {
+  display: flex;
+  align-items: center;   /* keeps icon + text vertically centered on same line */
+  gap: 0.5rem;
+}
+.report-type-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+
+  lucide-icon {
+    display: flex;
+    width: 1rem;
+    height: 1rem;
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+}
+.icon-wrapper {
+  width: 22px;            /* was 30px */
+  height: 22px;            /* was 30px */
+  flex-shrink: 0;
+  border-radius: 6px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: white;
+
+  svg {
+    stroke-width: 2;
+    width: 12px;
+    height: 12px;
+  }
+}
+.icon-wrapper.blue        { background: rgb(37, 99, 235); }
+.icon-wrapper.lightorange { background: rgb(249, 115, 22); }
+.icon-wrapper.darkorange  { background: rgb(234, 88, 12); }
+.icon-wrapper.red         { background: rgb(225, 29, 72); }
+.icon-wrapper.darkgreen   { background: rgb(15, 118, 110); }
+.icon-wrapper.purple      { background: rgb(124, 58, 237); }
+.icon-wrapper.darkblue    { background: rgb(3, 105, 161); }
+
+.status-cell,
+.view-col {
+  text-align: center;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--color-panel-muted);
+  color: var(--color-text-secondary);
+
+  &.c {
+    color: #0f766e;
+    background: #ecfbf4;
+  }
+
+  &.p {
+    color: #b45309;
+    background: #fdf6e6;
+  }
+
+  &.e {
+    color: #b91c1c;
+    background: #fdedee;
+  }
+
+  &.q {
+    color: #1d4ed8;
+    background: #dbeafe;
+  }
+}
+
+.muted {
+  color: var(--color-table-row-updated-text);
+}
+
+.view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-primary);
+  padding: 0.25rem;
+  border-radius: var(--radius-md);
+
+  &:hover:not(:disabled) {
+    color: var(--color-primary-hover);
+  }
+
+  &:disabled {
+    color: var(--color-text-placeholder);
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+}
+
+.empty-row {
+  text-align: center;
+  color: var(--color-text-secondary);
+  padding: 1.5rem 1rem;
+}
+
+.icon-wrapper lucide-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 4px;
+}
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.rn-id { display: none; }
+
+/* ---------- Tablet: red view button, as in the design ---------- */
+@media (max-width: 1024px) {
+  .view-btn:not(:disabled) { color: #e11d48; }
+}
+
+/* ---------- Phone: one card per report (desktop untouched) ---------- */
+@media (max-width: 768px) {
+  .report-queue-page { height: auto; overflow: visible; }
+  :host { height: auto; }
+
+  /* header pinned at the top (over the 16px .page-body padding) */
+  .queue-header {
+    position: sticky;
+    top: -20px;
+    z-index: 100;
+    margin: -16px 0 4px;
+    padding: 16px 0 8px;
+    background: var(--color-sidepanel-main-bg-new, #f4f6fa);
+
+    h2 { font-size: 20px; }
+    .subtitle { font-size: 13px; }
+  }
+
+  .table-wrapper { overflow: visible; background: transparent; border: none; box-shadow: none; }
+
+  .queue-table {
+    display: block;
+    min-width: 0;
+
+    thead { display: none; }
+    tbody { display: flex; flex-direction: column; gap: 10px; }
+
+    tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      grid-template-areas:
+        "name name  status"
+        "sub  comp  view";
+      align-items: center;
+      gap: 10px 12px;
+      padding: 12px;
+      background: var(--color-panel-light);
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+
+      &:hover { background: var(--color-panel-light); }
+    }
+
+    td {
+      padding: 0;
+      height: auto;
+      border: none;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    td.q-id { display: none; }
+    td.q-name { grid-area: name; min-width: 0; }
+    td.status-cell { grid-area: status; align-self: start; display: flex; justify-content: flex-end; text-align: right; }
+    td.q-submitted { grid-area: sub; }
+    td.q-completed { grid-area: comp; }
+    td.view-col { grid-area: view; display: flex; justify-content: flex-end; text-align: right; }
+
+    td[data-label] {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      font-weight: 700;
+
+      &::before {
+        content: attr(data-label);
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--color-text-secondary);
+      }
+    }
+
+    td.empty-row { grid-column: 1 / -1; text-align: center; padding: 20px 8px; }
+  }
+
+  /* name block: bigger icon, ID under the name */
+  .report-name-cell { gap: 10px; }
+  .icon-wrapper { width: 38px; height: 38px; border-radius: 10px;
+    svg { width: 18px; height: 18px; }
+    lucide-icon { width: 38px; height: 38px; padding: 0; }
+  }
+  .rn { display: flex; flex-direction: column; min-width: 0; }
+  .rn-name { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rn-id { display: block; margin-top: 1px; font-size: 11px; color: var(--color-text-secondary); }
+
+
+  .view-btn {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 10px;
+    background: #fdecee;
+    color: #e11d48;
+
+    &:disabled { background: var(--color-panel-muted); color: var(--color-text-placeholder); }
+  }
+}

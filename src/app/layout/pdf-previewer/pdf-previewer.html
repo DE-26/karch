@@ -1,0 +1,67 @@
+<div class="pdf-previewer">
+
+    <div class="pdf-toolbar">
+
+        <div class="toolbar-group">
+            <button type="button" class="active-tool">
+                <lucide-icon [img]="Hand" size="16"></lucide-icon>
+                <span>Scroll</span>
+            </button>
+        </div>
+
+        <div class="toolbar-group page-group">
+            <button type="button" (click)="previousPage()" [disabled]="currentPage() <= 1">‹</button>
+            <span class="page-indicator">{{ currentPage() }} of {{ totalPages() }}</span>
+            <button type="button" (click)="nextPage()" [disabled]="currentPage() >= totalPages()">›</button>
+        </div>
+
+        <div class="toolbar-group zoom-group">
+            <button type="button" (click)="zoomOut()">−</button>
+            <span>{{ zoom() === 'auto' ? 'Auto' : zoom() + '%' }}</span>
+            <button type="button" (click)="zoomIn()">+</button>
+        </div>
+
+        <div class="toolbar-group">
+            <button type="button" [class.active-tool]="fitActive()" (click)="fitWidth()">Fit</button>
+        </div>
+
+    </div>
+
+    <div class="pdf-canvas">
+
+        <div class="pdf-state-msg" *ngIf="loading()">
+            Loading document…
+        </div>
+
+        <div class="pdf-state-msg error" *ngIf="!loading() && error()">
+            {{ error() }}
+        </div>
+
+        <div class="pdf-state-msg" *ngIf="!loading() && !error() && !pdfSrc()">
+            No document to preview.
+        </div>
+
+        <ngx-extended-pdf-viewer
+            *ngIf="pdfSrc() as src"
+            [src]="src"
+            [page]="currentPage()"
+            [zoom]="zoom()"
+            [textLayer]="true"
+            [handTool]="handToolActive()"
+            [showHandToolButton]="false"
+            (pdfLoaded)="onPdfLoaded($event)"
+            height="100%"
+            [showToolbar]="false"
+            [showSidebarButton]="false"
+            [showFindButton]="false"
+            [showOpenFileButton]="false"
+            [showPrintButton]="false"
+            [showDownloadButton]="false"
+            [showPresentationModeButton]="false"
+            [showPropertiesButton]="false"
+            [showSecondaryToolbarButton]="false">
+        </ngx-extended-pdf-viewer>
+
+    </div>
+
+</div>

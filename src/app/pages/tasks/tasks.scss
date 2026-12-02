@@ -1,0 +1,3475 @@
+﻿/* ==========================================================
+   ROOT
+   ========================================================== */
+
+:host {
+
+    --page-bg: var(--color-task-page-bg, var(--color-bg-page));
+    --panel-bg: var(--color-task-panel-bg, var(--color-panel-light));
+    --panel-border: var(--color-task-panel-border, var(--color-border));
+
+    --primary: var(--color-task-primary, var(--color-primary));
+    --primary-dark: var(--color-task-primary-hover, var(--color-primary-hover));
+    --primary-light: var(--color-task-primary-highlight, var(--color-primary-light));
+
+    --success: var(--color-task-success, #16A34A);
+    --success-light: var(--color-task-success-highlight, #EAF7EF);
+
+    --danger: var(--color-task-danger, #DC2626);
+    --danger-light: var(--color-task-danger-highlight, #FEF2F2);
+
+    --text-primary: var(--color-task-text-primary, var(--color-text-primary));
+    --text-secondary: var(--color-task-text-secondary, var(--color-text-secondary));
+    --text-light: var(--color-task-text-muted, var(--color-text-placeholder));
+
+    --radius: 18px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, .05);
+
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+
+/* ==========================================================
+   GLOBAL
+   ========================================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+
+button {
+    cursor: pointer;
+    transition: .18s ease;
+}
+
+
+button:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+
+button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+
+/* ==========================================================
+   PAGE HEADER
+   ========================================================== */
+
+.page-header {
+    flex-shrink: 0;
+    margin-bottom: 16px;
+}
+
+
+.header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+
+.header-title {
+    min-width: 0;
+}
+
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 6px;
+
+    color: var(--text-secondary);
+
+    font-size: 12px;
+    font-weight: 600;
+
+    text-decoration: none;
+
+    cursor: pointer;
+}
+
+
+.back-link:hover {
+    color: var(--primary);
+}
+
+
+.header-title h2 {
+    margin: 0;
+
+    color: var(--text-primary);
+
+    font-size: 22px;
+    font-weight: 700;
+}
+
+
+.header-title p {
+    margin: 5px 0 0;
+
+    color: var(--text-secondary);
+
+    font-size: 12px;
+}
+
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    flex-wrap: wrap;
+}
+
+
+.task-header-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    height: 34px;
+    padding: 0 12px;
+
+    border-radius: 999px;
+
+    background: #FFF7ED;
+    color: #C2410C;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: #F97316;
+}
+
+
+.download-btn,
+.reject-header-btn,
+.approve-header-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    height: 34px;
+
+    padding: 0 13px;
+
+    border-radius: 9px;
+
+    font-size: 12px;
+    font-weight: 650;
+}
+
+
+.download-btn {
+    border: 1px solid var(--panel-border);
+    background: var(--color-panel-light);
+    color: var(--text-primary);
+}
+
+
+.download-btn:hover:not(:disabled) {
+    border-color: #C7D8F6;
+    color: var(--primary);
+    background: #F8FAFF;
+}
+
+
+.reject-header-btn {
+    border: 1px solid #FECACA;
+    background: var(--color-panel-light);
+    color: var(--danger);
+}
+
+
+.reject-header-btn:hover:not(:disabled) {
+    background: var(--danger-light);
+}
+
+
+.approve-header-btn {
+    border: 1px solid var(--primary);
+    background: var(--primary);
+    color: #fff;
+}
+
+
+.approve-header-btn:hover:not(:disabled) {
+    background: var(--primary-dark);
+}
+
+
+/* ==========================================================
+   PAGE STATE
+   ========================================================== */
+
+.page-state {
+    min-height: 400px;
+    background: var(--page-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+.state-card {
+    min-width: 280px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 35px;
+
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+
+    background: var(--color-panel-light);
+
+    box-shadow: var(--shadow);
+
+    text-align: center;
+}
+
+
+.state-card strong {
+    color: var(--text-primary);
+
+    font-size: 15px;
+}
+
+
+.state-card span {
+    color: var(--text-secondary);
+
+    font-size: 12px;
+}
+
+
+.state-card.error {
+    color: var(--danger);
+}
+
+
+.state-card.empty {
+    max-width: 390px;
+}
+
+
+.empty-icon {
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 5px;
+
+    border-radius: 50%;
+
+    background: var(--success-light);
+    color: var(--success);
+}
+
+
+.retry-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    height: 36px;
+
+    margin-top: 10px;
+    padding: 0 15px;
+
+    border: 1px solid var(--color-primary);
+    border-radius: 9px;
+
+    background: var(--color-primary);
+    color: var(--color-on-primary, #ffffff);
+
+    font-size: 12px;
+    font-weight: 650;
+}
+
+
+.retry-btn:hover {
+    background: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+}
+
+
+/* ==========================================================
+   MAIN THREE PANEL LAYOUT
+   ========================================================== */
+
+.task-page {
+
+    display: flex;
+
+    align-items: stretch;
+
+    gap: 10px;
+
+    width: 100%;
+
+    height: calc(100vh - 175px);
+
+    overflow: hidden;
+}
+
+
+/* ==========================================================
+   COMMON PANELS
+   ========================================================== */
+
+.task-queue-panel,
+.document-panel,
+.review-panel {
+
+    display: flex;
+
+    flex-direction: column;
+
+    min-width: 0;
+    min-height: 0;
+
+    background: var(--panel-bg);
+
+    border: 1px solid var(--panel-border);
+
+    border-radius: var(--radius);
+
+    overflow: hidden;
+
+    box-shadow: var(--shadow);
+
+    transition: box-shadow .2s ease;
+}
+
+
+.task-queue-panel:hover,
+.document-panel:hover,
+.review-panel:hover {
+
+    box-shadow:
+        0 8px 28px rgba(15, 23, 42, .08);
+}
+
+
+/* ==========================================================
+   TASK QUEUE
+   Same visual style as Filing document list
+   ========================================================== */
+
+.task-queue-panel {
+
+    flex: 0 0 auto;
+
+    min-width: 250px;
+
+    max-width: 600px;
+
+}
+
+
+/* ==========================================================
+   QUEUE HEADER
+   ========================================================== */
+
+.queue-header {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    justify-content: space-between;
+
+    gap: 10px;
+
+    padding: 18px 20px 14px;
+
+    border-bottom: 1px solid var(--panel-border);
+
+    background: var(--panel-bg);
+
+    flex-shrink: 0;
+
+}
+
+
+.queue-header h2 {
+
+    margin: 0;
+
+    color: var(--text-primary);
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+}
+
+
+.queue-header p {
+
+    margin: 4px 0 0;
+
+    color: var(--text-secondary);
+
+    font-size: 12px;
+
+}
+
+
+/* ==========================================================
+   REFRESH BUTTON
+   ========================================================== */
+.icon-btn {
+    width: 32px;
+
+    height: 32px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border: 1px solid var(--panel-border);
+
+    border-radius: 8px;
+
+    background: var(--panel-bg);
+
+    color: var(--text-secondary);
+
+}
+
+
+
+
+
+/* ==========================================================
+   DOCUMENT LIST
+   ========================================================== */
+
+.queue-list {
+
+    flex: 1;
+
+    min-height: 0;
+
+    overflow-y: auto;
+
+    overflow-x: hidden;
+
+    padding: 0;
+
+    background: var(--panel-bg);
+
+}
+
+
+/* ==========================================================
+   DOCUMENT CARD
+   Same as Filing .queue-card
+   ========================================================== */
+
+.queue-card {
+
+    position: relative;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+    padding: 16px 20px 14px;
+
+    border: 0;
+
+    border-bottom: 1px solid #EDF2F7;
+
+    border-radius: 0;
+
+    background: var(--panel-bg);
+
+    cursor: pointer;
+
+    text-align: left;
+
+    transition: background .18s ease;
+
+    animation: queueFade .25s ease;
+
+}
+
+
+.queue-card:last-child {
+
+    border-bottom: none;
+
+}
+
+
+.queue-card:hover {
+
+    background: #F8FBFF;
+
+    transform: translateX(2px);
+
+}
+
+
+/* ==========================================================
+   ACTIVE DOCUMENT
+   ========================================================== */
+
+.queue-card.active {
+
+    background: var(--primary-light) !important;
+
+}
+
+
+.queue-card.active:hover {
+
+    transform: none;
+
+}
+
+
+.queue-card.active::before {
+
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+
+    top: 0;
+
+    bottom: 0;
+
+    width: 4px;
+
+    background: var(--primary);
+
+}
+
+
+/* ==========================================================
+   CARD HEADER
+   ========================================================== */
+
+.card-header {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 12px;
+
+}
+
+
+/* ==========================================================
+   DOCUMENT INFO
+   ========================================================== */
+
+.document-info {
+
+    flex: 1;
+
+    min-width: 0;
+
+}
+
+
+.document-info h4 {
+
+    margin: 0;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    color: var(--text-primary);
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+}
+
+
+/* ==========================================================
+   TITLE ROW
+   ========================================================== */
+
+.title-row {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 8px;
+
+}
+
+
+.title-row h4 {
+
+    flex: 1;
+
+    min-width: 0;
+
+}
+
+
+/* ==========================================================
+   DOCUMENT DATE
+   ========================================================== */
+
+.doc-meta {
+
+    margin: 5px 0 0;
+
+    font-size: 12px;
+
+    color: var(--text-secondary);
+
+    line-height: 18px;
+
+}
+
+
+
+/* ==========================================================
+   QUEUE ANIMATION
+   ========================================================== */
+
+@keyframes queueFade {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(6px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0);
+
+    }
+
+}
+
+.icon-btn:hover:not(:disabled) {
+    color: var(--primary);
+
+    background: var(--primary-light);
+
+    border-color: #C7D8F6;
+}
+
+.icon-btn.refresh-btn {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-on-primary, #ffffff);
+}
+
+.icon-btn.refresh-btn:hover:not(:disabled) {
+    border-color: var(--color-primary-hover);
+    background: var(--color-primary-hover);
+    color: var(--color-on-primary, #ffffff);
+}
+
+
+.task-list-body {
+
+    flex: 1;
+
+    min-height: 0;
+
+    overflow-y: auto;
+
+    padding: 10px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 6px;
+}
+
+
+.task-list-item {
+
+    width: 100%;
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 10px;
+
+    padding: 11px;
+
+    border: 1px solid transparent;
+
+    border-radius: 11px;
+
+    background: transparent;
+
+    text-align: left;
+
+    color: var(--text-primary);
+}
+
+
+.task-list-item:hover {
+
+    background: #F7FAFF;
+}
+
+
+.task-list-item.active {
+
+    background: var(--primary-light);
+
+    border-color: #C7D8F6;
+}
+
+
+.task-item-icon {
+
+    width: 34px;
+    height: 34px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+
+    background: #F1F5F9;
+
+    color: var(--text-secondary);
+}
+
+
+.task-list-item.active
+.task-item-icon {
+
+    background: #DBEAFE;
+
+    color: var(--primary);
+}
+
+
+.task-item-content {
+
+    min-width: 0;
+
+    flex: 1;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 3px;
+}
+
+
+.task-item-title {
+
+    overflow: hidden;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    color: var(--text-primary);
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+.task-item-workflow {
+
+    overflow: hidden;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    color: var(--primary);
+
+    font-size: 10px;
+    font-weight: 650;
+}
+
+
+.task-item-step {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    color: var(--text-secondary);
+
+    font-size: 10px;
+}
+
+
+.task-item-dot {
+
+    color: var(--text-light);
+}
+
+
+.task-item-date {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 4px;
+
+    color: var(--text-light);
+
+    font-size: 9px;
+}
+
+
+.task-item-arrow {
+
+    flex-shrink: 0;
+
+    padding-top: 8px;
+
+    color: var(--text-light);
+
+    font-size: 22px;
+}
+
+.queue-footer {
+
+    background: var(--panel-bg);
+    flex-shrink: 0;
+    padding: 11px 15px;
+    border-top: 1px solid var(--panel-border);
+    color: var(--text-light);
+    font-size: 10px;
+}
+
+
+/* ==========================================================
+   SPLITTER
+   ========================================================== */
+
+.splitter {
+
+    width: 5px;
+
+    flex: 0 0 5px;
+
+    position: relative;
+
+    cursor: col-resize;
+
+    background: transparent;
+}
+
+
+.splitter::after {
+
+    content: '';
+
+    position: absolute;
+
+    left: 1px;
+    top: 50%;
+
+    width: 3px;
+    height: 42px;
+
+    transform: translateY(-50%);
+
+    border-radius: 999px;
+
+    background: #D5DDE8;
+
+    transition: .15s;
+}
+
+
+.splitter:hover::after,
+.splitter.active::after {
+
+    background: var(--primary);
+
+    height: 65px;
+}
+
+
+body.resizing {
+
+    cursor: col-resize;
+
+    user-select: none;
+}
+
+
+body.resizing * {
+
+    user-select: none !important;
+}
+
+
+.resize-overlay {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 9999;
+
+    cursor: col-resize;
+
+    background: transparent;
+}
+
+
+/* ==========================================================
+   DOCUMENT PANEL
+   ========================================================== */
+
+.document-panel {
+
+    flex: 1 1 auto;
+
+    min-width: 320px;
+}
+
+
+.viewer-header {
+
+    display: flex;
+
+    align-items: flex-start;
+    justify-content: space-between;
+
+
+
+    padding: 16px 18px;
+
+    border-bottom: 1px solid var(--panel-border);
+
+    flex-shrink: 0;
+}
+
+
+.viewer-title {
+
+    min-width: 0;
+}
+
+
+.viewer-title h2 {
+
+    margin: 0;
+
+    overflow: hidden;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    color: var(--text-primary);
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+
+.viewer-title p {
+
+    margin: 4px 0 0;
+
+    color: var(--text-secondary);
+
+    font-size: 11px;
+}
+
+
+.viewer-title p span {
+
+    margin: 0 4px;
+
+    color: var(--text-light);
+}
+
+
+.viewer-header-right {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-shrink: 0;
+}
+
+
+.viewer-loading-label {
+
+    color: var(--text-light);
+
+    font-size: 11px;
+}
+
+
+/* ==========================================================
+   PDF TOOLBAR
+   ========================================================== */
+
+.pdf-toolbar {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 8px 10px;
+
+    border-bottom: 1px solid #E5EAF2;
+
+    flex-wrap: wrap;
+
+    overflow-x: auto;
+
+    scrollbar-width: none;
+
+    flex-shrink: 0;
+}
+
+
+.pdf-toolbar::-webkit-scrollbar {
+
+    display: none;
+}
+
+
+.toolbar-group {
+
+    display: flex;
+
+    align-items: center;
+
+    border: 1px solid #E4E9F2;
+
+    border-radius: 9px;
+
+    flex-shrink: 0;
+}
+
+
+.toolbar-group button {
+
+    min-width: 32px;
+
+    height: 32px;
+
+    padding: 0 9px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    border: none;
+
+    background: transparent;
+
+    border-radius: 7px;
+
+    color: var(--text-secondary);
+
+    font-size: 11px;
+
+    font-weight: 600;
+}
+
+
+.toolbar-group button:hover:not(:disabled) {
+
+    background: var(--primary-light);
+
+    color: var(--primary);
+}
+
+
+.active-tool {
+
+    background: var(--primary-light) !important;
+
+    color: var(--primary) !important;
+}
+
+
+.page-group {
+
+    margin-left: auto;
+}
+
+
+.page-group span {
+
+    padding: 0 5px;
+
+    color: var(--text-secondary);
+
+    font-size: 11px;
+
+    font-weight: 600;
+}
+
+
+.page-input {
+
+    width: 45px;
+
+    height: 30px;
+
+    padding: 0 5px;
+
+    border: none;
+
+    outline: none;
+
+    text-align: center;
+
+    color: var(--text-primary);
+
+    font-size: 11px;
+}
+
+
+.zoom-label {
+
+    width: 45px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    color: var(--text-secondary);
+
+    font-size: 11px;
+
+    font-weight: 600;
+}
+
+
+/* ==========================================================
+   DOCUMENT CANVAS
+   ========================================================== */
+
+.document-canvas {
+
+    position: relative;
+
+    flex: 1;
+
+    min-height: 0;
+
+    overflow: hidden;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 20px;
+
+    background: #E8EDF4;
+}
+
+
+.document-canvas
+ngx-extended-pdf-viewer {
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    border-radius: 10px;
+
+    overflow: hidden;
+
+    background: var(--color-panel-light);
+
+    box-shadow:
+        0 10px 24px rgba(0, 0, 0, .12);
+}
+
+
+.image-preview {
+
+    max-width: 100%;
+    max-height: 100%;
+
+    width: auto;
+    height: auto;
+
+    object-fit: contain;
+
+    border-radius: 10px;
+
+    box-shadow:
+        0 10px 24px rgba(0, 0, 0, .12);
+
+    transition: transform .2s ease;
+}
+
+
+/* ==========================================================
+   DOCUMENT LOADING
+   ========================================================== */
+
+.pdf-loading-overlay {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 50;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    background:
+        rgba(241, 243, 246, .92);
+
+    backdrop-filter: blur(2px);
+}
+
+
+.pdf-loading-box {
+
+    min-width: 220px;
+
+    padding: 28px 32px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    text-align: center;
+
+    background: var(--color-panel-light);
+
+    border: 1px solid #E1E5EB;
+
+    border-radius: 14px;
+
+    box-shadow:
+        0 10px 30px rgba(15, 23, 42, .10),
+        0 2px 8px rgba(15, 23, 42, .05);
+}
+
+
+.pdf-loader {
+
+    width: 38px;
+    height: 38px;
+
+    margin-bottom: 15px;
+
+    border: 3px solid #E4E9F2;
+
+    border-top-color: #3861E9;
+
+    border-radius: 50%;
+
+    animation:
+        pdf-loader-spin .8s linear infinite;
+}
+
+
+@keyframes pdf-loader-spin {
+
+    to {
+        transform: rotate(360deg);
+    }
+
+}
+
+
+.pdf-loading-title {
+
+    color: #172033;
+
+    font-size: 14px;
+
+    font-weight: 650;
+}
+
+
+.pdf-loading-subtitle {
+
+    margin-top: 5px;
+
+    color: #7B8494;
+
+    font-size: 11px;
+}
+
+
+.document-state {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    width: 100%;
+    height: 100%;
+
+    color: var(--text-secondary);
+
+    text-align: center;
+}
+
+
+.document-state strong {
+
+    color: var(--text-primary);
+
+    font-size: 14px;
+}
+
+
+.document-state span {
+
+    max-width: 350px;
+
+    color: var(--text-secondary);
+
+    font-size: 12px;
+
+    line-height: 18px;
+}
+
+
+.document-state.error {
+
+    color: var(--danger);
+}
+
+
+.download-state-btn {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    height: 36px;
+
+    margin-top: 8px;
+
+    padding: 0 14px;
+
+    border: 1px solid var(--panel-border);
+
+    border-radius: 9px;
+
+    background: var(--color-panel-light);
+
+    color: var(--text-primary);
+
+    font-size: 12px;
+
+    font-weight: 650;
+}
+
+
+.download-state-btn:hover {
+
+    border-color: #C7D8F6;
+
+    color: var(--primary);
+
+    background: var(--primary-light);
+}
+
+
+/* ==========================================================
+   RIGHT REVIEW PANEL
+   ========================================================== */
+
+/* ==========================================================
+   TASK REVIEW — FINAL RIGHT PANEL
+   ========================================================== */
+
+
+/* ==========================================================
+   RIGHT PANEL
+   ========================================================== */
+
+.review-panel {
+
+    min-width: 0;
+    min-height: 0;
+
+    width: 100%;
+    height: 100%;
+
+    /*
+     * Header
+     * Top 2/3 = tabs + content
+     * Bottom 1/3 = decision
+     */
+    display: grid;
+
+    /*
+     * Keep the decision controls at their natural height. The previous 2:1
+     * split could make this row shorter than its textarea and actions on a
+     * laptop-height viewport, clipping Approve and Reject below the panel.
+     */
+    grid-template-rows:
+        auto
+        minmax(0, 1fr)
+        auto;
+
+    background: var(--panel-bg);
+
+    border: 1px solid var(--panel-border);
+
+    border-radius: 18px;
+
+    overflow: hidden;
+
+    box-shadow: var(--shadow);
+
+}
+
+
+/* ==========================================================
+   HEADER
+   ========================================================== */
+
+
+
+.review-header > div {
+
+    min-width: 0;
+
+}
+
+
+
+
+/* ==========================================================
+   METADATA / HISTORY TABS
+   ========================================================== */
+
+.review-tabs {
+
+    flex: 0 0 auto;
+
+    display: flex;
+
+    align-items: stretch;
+
+    padding: 0 12px;
+
+    background: var(--panel-bg);
+
+    border-bottom: 1px solid var(--panel-border);
+
+}
+
+
+.review-tab {
+
+    position: relative;
+
+    flex: 1 1 0;
+
+    height: 44px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 0 14px;
+
+    border: 0;
+
+    background: transparent;
+
+    color: var(--text-secondary);
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        color .18s ease,
+        background .18s ease;
+
+}
+
+
+.review-tab:hover {
+
+    color: var(--text-primary);
+
+    background: #F8FAFC;
+
+}
+
+
+.review-tab.active {
+
+    color: var(--text-primary);
+
+}
+
+
+.review-tab.active::after {
+
+    content: '';
+
+    position: absolute;
+
+    left: 16px;
+
+    right: 16px;
+
+    bottom: -1px;
+
+    height: 2px;
+
+    background: var(--primary);
+
+    border-radius: 2px 2px 0 0;
+
+}
+
+
+/* ==========================================================
+   TAB CONTENT
+   ========================================================== */
+
+.review-tab-content {
+
+    flex: 1 1 auto;
+
+    min-width: 0;
+
+    min-height: 0;
+
+    overflow: hidden;
+
+}
+
+
+/* ==========================================================
+   METADATA / HISTORY SCROLL AREA
+   ========================================================== */
+
+.metadata-body {
+
+    width: 100%;
+
+    height: 100%;
+
+    min-width: 0;
+
+    min-height: 0;
+
+    box-sizing: border-box;
+
+    overflow-y: auto;
+
+    overflow-x: hidden;
+
+    padding: 16px 18px 20px;
+
+    scrollbar-width: thin;
+
+}
+
+
+.task-metadata-body,
+.task-history-body {
+
+    height: 100%;
+
+}
+
+
+/* ==========================================================
+   STATE MESSAGE
+   ========================================================== */
+
+.meta-state-msg {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-height: 100px;
+
+    padding: 20px;
+
+    color: var(--text-secondary);
+
+    font-size: 11px;
+
+    line-height: 17px;
+
+    text-align: center;
+
+}
+
+
+/* ==========================================================
+   METADATA
+   ========================================================== */
+
+
+
+
+
+
+.field-top {
+
+    display: flex;
+
+    align-items: center;
+
+    min-width: 0;
+
+    margin-bottom: 4px;
+
+}
+
+
+.field-label {
+
+    display: block;
+
+    color: var(--text-secondary);
+
+    font-size: 9px;
+
+    font-weight: 700;
+
+    letter-spacing: .04em;
+
+    text-transform: uppercase;
+
+}
+
+
+.field-value {
+
+    display: block;
+
+    color: var(--text-primary);
+
+    font-size: 12px;
+
+    font-weight: 650;
+
+    line-height: 17px;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/*
+ * Keep compatibility with existing metadata markup
+ */
+
+
+
+
+
+.metadata-loading,
+.metadata-empty {
+
+    padding: 12px;
+
+    border-radius: 9px;
+
+    background: #F8FAFC;
+
+    color: var(--text-secondary);
+
+    font-size: 11px;
+
+    text-align: center;
+
+}
+
+
+/* ==========================================================
+   HISTORY
+   Same visual style as Document Review history
+   ========================================================== */
+
+.log-entry {
+
+    padding: 12px 0;
+
+    border-bottom: 1px solid #EEF2F8;
+
+}
+
+
+.log-entry:first-child {
+
+    padding-top: 0;
+
+}
+
+
+.log-entry:last-child {
+
+    border-bottom: none;
+
+    padding-bottom: 0;
+
+}
+
+
+/* ==========================================================
+   HISTORY HEADER
+   ========================================================== */
+
+.log-header {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 7px;
+
+    margin-bottom: 6px;
+
+}
+
+
+.log-timestamp {
+
+    color: var(--text-light);
+
+    font-size: 9px;
+
+    font-weight: 500;
+
+}
+
+
+.log-user {
+
+    color: var(--text-primary);
+
+    font-size: 10px;
+
+    font-weight: 650;
+
+}
+
+
+/* ==========================================================
+   HISTORY SUMMARY
+   ========================================================== */
+
+.log-summary {
+
+    color: var(--text-primary);
+
+    font-size: 11px;
+
+    line-height: 16px;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* ==========================================================
+   HISTORY DETAILS
+   ========================================================== */
+
+.log-details {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 5px;
+
+    margin-top: 8px;
+
+    padding: 8px 10px;
+
+    border-radius: 7px;
+
+    background: #F8FAFC;
+
+}
+
+
+.log-details .field {
+
+    color: var(--text-secondary);
+
+    font-size: 10px;
+
+    line-height: 15px;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+.log-details .field strong {
+
+    color: var(--text-primary);
+
+    font-weight: 650;
+
+}
+
+
+/* ==========================================================
+   HISTORY BADGES
+   ========================================================== */
+
+.badge-create,
+.badge-update,
+.badge-read,
+.badge-download,
+.badge-default {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-height: 18px;
+
+    padding: 2px 7px;
+
+    border-radius: 999px;
+
+    font-size: 8px;
+
+    font-weight: 700;
+
+    white-space: nowrap;
+
+}
+
+
+.badge-create {
+
+    background: #EAF7EF;
+
+    color: #15803D;
+
+}
+
+
+.badge-update {
+
+    background: #EFF6FF;
+
+    color: #1D4ED8;
+
+}
+
+
+.badge-read {
+
+    background: #F1F5F9;
+
+    color: #475569;
+
+}
+
+
+.badge-download {
+
+    background: #F5F3FF;
+
+    color: #7C3AED;
+
+}
+
+
+.badge-default {
+
+    background: #F1F5F9;
+
+    color: #64748B;
+
+}
+
+/* ==========================================================
+   DECISION HEADING
+   ========================================================== */
+
+.decision-section .section-heading {
+
+    flex: 0 0 auto;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    margin-bottom: 9px;
+
+    color: var(--text-primary);
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+}
+
+
+.decision-section .section-heading lucide-icon {
+
+    color: var(--primary);
+
+}
+
+
+/* ==========================================================
+   COMMENTS LABEL
+   ========================================================== */
+
+
+
+.comments-optional {
+
+    color: var(--text-light);
+
+    font-size: 9px;
+
+    font-weight: 500;
+
+}
+
+
+/* ==========================================================
+   COMMENTS
+   ========================================================== */
+
+
+
+.decision-comments:focus {
+
+    border-color: var(--primary);
+
+    box-shadow:
+        0 0 0 3px
+        rgba(37, 99, 235, .10);
+
+}
+
+
+.decision-comments::placeholder {
+
+    color: var(--text-light);
+
+}
+
+
+/* ==========================================================
+   ERROR
+   ========================================================== */
+
+
+
+.decision-error lucide-icon {
+
+    flex: 0 0 auto;
+
+    margin-top: 1px;
+
+}
+
+
+/* ==========================================================
+   BUTTONS
+   ========================================================== */
+
+
+
+
+.decision-actions button {
+
+    height: 38px;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 7px;
+
+    border-radius: 9px;
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+}
+
+
+
+
+.reject-btn:hover:not(:disabled) {
+
+    background: var(--danger-light);
+
+    border-color: #FCA5A5;
+
+}
+
+
+.approve-btn {
+
+    border: 1px solid var(--primary);
+
+    background: var(--primary);
+
+    color: #fff;
+
+}
+
+
+.approve-btn:hover:not(:disabled) {
+
+    background: var(--primary-dark);
+
+}
+
+
+/* ==========================================================
+   SPINNER
+   ========================================================== */
+
+.spin {
+
+    animation:
+        spin .8s linear infinite;
+
+}
+
+
+@keyframes spin {
+
+    to {
+
+        transform: rotate(360deg);
+
+    }
+
+}
+
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+@media (max-width: 1200px) {
+
+    .review-panel {
+
+        max-width: 400px;
+
+    }
+
+}
+
+
+@media (max-width: 992px) {
+
+    .review-panel {
+
+        width: 100% !important;
+
+        max-width: none;
+
+        min-height: 520px;
+
+    }
+
+}
+
+
+@media (max-width: 650px) {
+
+    .review-header {
+
+        padding: 14px;
+
+    }
+
+
+    .review-tabs {
+
+        padding: 0 8px;
+
+    }
+
+
+    .review-tab {
+
+        height: 42px;
+
+    }
+
+
+    .metadata-body {
+
+        padding: 14px;
+
+    }
+
+
+    .decision-section {
+
+        padding: 12px 14px;
+
+    }
+
+}
+
+
+.review-header {
+
+    min-width: 0;
+
+    flex: 0 0 auto;
+
+    background: var(--panel-bg);
+
+
+    padding: 17px 18px;
+
+    border-bottom: 1px solid var(--panel-border);
+
+    flex-shrink: 0;
+}
+
+
+.review-eyebrow {
+
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: var(--text-secondary);
+
+    font-size: 9px;
+
+    font-weight: 800;
+
+    letter-spacing: .08em;
+
+    text-transform: uppercase;
+}
+
+
+.review-header h2 {
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+
+    margin: 0;
+
+    color: var(--text-primary);
+
+    font-size: 15px;
+
+    font-weight: 700;
+}
+
+
+
+.review-header p {
+
+    margin: 4px 0 0;
+
+    color: var(--text-secondary);
+
+    font-size: 11px;
+
+    line-height: 17px;
+}
+.review-body {
+
+    min-width: 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    overflow: hidden;
+
+    padding-top: 0;
+
+    flex: 1;
+
+    min-height: 0;
+
+    overflow-y: auto;
+
+}
+
+
+.review-section {
+
+    padding-bottom: 18px;
+
+    margin-bottom: 18px;
+
+    border-bottom: 1px solid #EEF2F8;
+}
+
+
+.section-heading {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    margin-bottom: 12px;
+
+    color: var(--text-primary);
+
+    font-size: 12px;
+
+    font-weight: 700;
+}
+
+
+.section-heading lucide-icon {
+
+    color: var(--primary);
+}
+
+
+/* ==========================================================
+   WORKFLOW SUMMARY
+   ========================================================== */
+
+.workflow-summary {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+}
+
+
+.summary-row {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    justify-content: space-between;
+
+    gap: 15px;
+}
+
+
+.summary-row span:first-child {
+
+    flex-shrink: 0;
+
+    color: var(--text-secondary);
+
+    font-size: 10px;
+}
+
+
+.summary-row strong {
+
+    max-width: 65%;
+
+    color: var(--text-primary);
+
+    font-size: 11px;
+
+    font-weight: 650;
+
+    text-align: right;
+
+    overflow-wrap: anywhere;
+}
+
+
+.pending-badge {
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 4px 8px;
+
+    border-radius: 999px;
+
+    background: #FFF7ED;
+
+    color: #C2410C !important;
+
+    font-size: 9px !important;
+
+    font-weight: 800 !important;
+
+    text-align: center !important;
+}
+
+
+/* ==========================================================
+   METADATA
+   ========================================================== */
+.metadata-list {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+
+.metadata-field {
+
+    padding-bottom: 10px;
+
+    border-bottom: 1px solid #F0F3F7;
+}
+
+
+
+.metadata-field:last-child {
+
+    padding-bottom: 0;
+
+    border-bottom: none;
+}
+
+.metadata-label {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: var(--text-secondary);
+
+    font-size: 9px;
+
+    font-weight: 700;
+
+    letter-spacing: .04em;
+
+    text-transform: uppercase;
+}
+
+
+.metadata-value {
+    display: block;
+
+    color: var(--text-primary);
+
+    font-size: 12px;
+
+    font-weight: 650;
+
+    line-height: 17px;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================================
+   DECISION
+   ========================================================== */
+
+.decision-section {
+
+    position: relative;
+    z-index: 1;
+
+    min-width: 0;
+
+    min-height: 0;
+
+    overflow: visible;
+
+    display: flex;
+
+    flex-direction: column;
+
+    padding: 14px 18px 12px;
+
+    box-sizing: border-box;
+
+    background: var(--panel-bg);
+
+    border-top: 1px solid var(--panel-border);
+
+    /* keep Reject / Approve off the bottom edge of the panel (all views) */
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+
+    margin-bottom: 0;
+
+    border-bottom: none;
+}
+
+
+.comments-label {
+
+    flex: 0 0 auto;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-bottom: 7px;
+
+    color: var(--text-primary);
+
+    font-size: 11px;
+
+    font-weight: 650;
+}
+
+
+.comments-label span {
+
+    color: var(--text-light);
+
+    font-size: 9px;
+
+    font-weight: 500;
+}
+
+
+.decision-comments {
+
+    flex: 1 1 auto;
+
+    min-width: 0;
+
+    max-height: 100px;
+
+    box-sizing: border-box;
+
+    font-family: inherit;
+
+    width: 100%;
+
+    min-height: 100px;
+
+    padding: 11px 12px;
+
+    border: 1px solid var(--panel-border);
+
+    border-radius: 10px;
+
+    background: #FBFCFE;
+
+    color: var(--text-primary);
+
+    font-size: 11px;
+
+    line-height: 17px;
+
+    resize: vertical;
+
+    outline: none;
+}
+
+
+.decision-actions {
+
+    flex: 0 0 auto;
+
+    grid-template-columns: 1fr 1fr;
+
+
+    display: flex;
+
+    gap: 8px;
+
+    margin-top: 10px;
+}
+
+
+.reject-btn,
+.approve-btn {
+
+    flex: 1;
+
+    height: 40px;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 7px;
+
+    border-radius: 9px;
+
+    font-size: 12px;
+
+    font-weight: 700;
+}
+
+
+.reject-btn {
+
+
+    border: 1px solid #FECACA;
+
+    background: var(--color-panel-light);
+
+    color: var(--danger);
+}
+
+
+.decision-error {
+
+    flex: 0 0 auto;
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 7px;
+
+    margin-top: 9px;
+
+    padding: 9px 10px;
+
+    border: 1px solid #FECACA;
+
+    border-radius: 8px;
+
+    background: var(--danger-light);
+
+    color: #B91C1C;
+
+    font-size: 10px;
+
+    line-height: 15px;
+}
+
+.decision-help {
+
+    flex: 0 0 auto;
+
+    margin: 9px 0 0;
+
+    color: var(--text-light);
+
+    font-size: 9px;
+
+    line-height: 14px;
+
+    text-align: center;
+}
+
+
+@keyframes spin {
+
+    to {
+        transform: rotate(360deg);
+    }
+
+}
+
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+@media (max-width: 1200px) {
+
+    .review-panel {
+        max-width: 400px;
+    }
+
+}
+
+
+@media (max-width: 992px) {
+
+    .task-page {
+
+        flex-direction: column;
+
+        height: auto;
+
+        overflow-y: auto;
+
+    }
+
+
+    .splitter {
+
+        display: none;
+
+    }
+
+
+    .task-queue-panel,
+    .document-panel,
+    .review-panel {
+
+        width: 100% !important;
+
+        flex: none !important;
+
+        max-width: none;
+
+        min-width: 0;
+
+        min-height: 420px;
+
+    }
+
+
+    .document-panel {
+
+        min-height: 650px;
+
+    }
+
+
+    /* Inbox stays short; its list scrolls inside so the document is reachable */
+    .task-queue-panel {
+
+        min-height: 0;
+
+        max-height: 320px;
+
+    }
+
+}
+
+
+/* Phone: two tabs like Filing. Inbox = task list; Review = document on top,
+   review panel below. The tab bar sits in a page-coloured strip that stays
+   pinned at the top. */
+@media (max-width: 768px) {
+
+    /* the tab bar sticks right below the pinned header
+       (header 58px - 16px .page-body padding = 42px) */
+    .mobile-tabs-wrap {
+
+        display: block;
+
+        position: sticky;
+
+        top: 42px;
+
+        z-index: 30;
+
+        padding: 0 0 8px;
+
+        background: var(--color-sidepanel-main-bg-new, #f4f6fa);
+
+    }
+
+
+    .mobile-tabs {
+
+        display: grid;
+
+        grid-template-columns: repeat(2, 1fr);
+
+        padding: 2px;
+
+        background: var(--color-panel-light);
+
+        border: 1px solid #c5d0e0;
+
+        border-radius: 12px;
+
+        box-shadow: 0 4px 10px rgba(15, 23, 42, .08);
+
+        overflow: hidden;
+
+    }
+
+
+    .mobile-tabs button {
+
+        min-height: 36px;
+
+        border: none;
+
+        border-radius: 10px;
+
+        background: transparent;
+
+        color: var(--text-primary);
+
+        font-size: 13px;
+
+        font-weight: 600;
+
+    }
+
+
+    .mobile-tabs button:hover:not(:disabled) { transform: none; }
+
+    .mobile-tabs button:disabled { opacity: .45; cursor: not-allowed; }
+
+    .mobile-tabs button.active {
+
+        background: var(--color-primary-button-bg, #2f5ce0);
+
+        color: #fff;
+
+    }
+
+
+    /* Inbox tab: list only. Review tab: document + review panel */
+    .task-page[data-tab="queue"] .document-panel,
+    .task-page[data-tab="queue"] .review-panel,
+    .task-page[data-tab="review"] .task-queue-panel { display: none; }
+
+
+    .task-queue-panel { max-height: none; }
+
+    .document-panel {
+
+        height: 380px;
+
+        min-height: 300px;
+
+    }
+
+
+    .viewer-header {
+
+        flex-wrap: wrap;
+
+    }
+
+
+    .viewer-title {
+
+        min-width: 0;
+
+        flex: 1 1 100%;
+
+    }
+
+
+    .viewer-header-right {
+
+        flex-wrap: wrap;
+
+        gap: 8px;
+
+        width: 100%;
+
+    }
+
+
+    .view-document-workflow-btn {
+
+        margin-right: 0;
+
+    }
+
+
+    /* PDF toolbar: one compact row, icons only */
+    .pdf-toolbar {
+
+        flex-wrap: nowrap;
+
+        justify-content: space-between;
+
+        gap: 4px;
+
+        padding: 6px;
+
+    }
+
+    .pdf-toolbar .toolbar-group {
+
+        border: none;
+
+        gap: 0;
+
+    }
+
+    .pdf-toolbar .toolbar-group button {
+
+        min-width: 30px;
+
+        height: 30px;
+
+        padding: 0;
+
+        gap: 0;
+
+    }
+
+    .pdf-toolbar .toolbar-group button span,
+    .pdf-toolbar .zoom-label,
+    .pdf-toolbar .fit-text { display: none; }
+
+    .pdf-toolbar .page-group { margin-left: 0; }
+
+    .pdf-toolbar .page-input { width: 32px; }
+
+    .pdf-toolbar .fit-icon { display: inline-flex; }
+
+    /* "of N" stays visible next to the page box */
+    .pdf-toolbar .page-group span { display: inline; padding: 0 2px; }
+
+
+}
+
+
+/* Reject / Approve are always pinned at the bottom.
+   Above 992px the review panel is a fixed-height grid whose last row is the
+   decision section, so they already sit at the bottom of the panel. When the
+   panels stack (992px and below) the page scrolls, so they stick to the
+   bottom of the screen. Sticky needs the page (not the panels) to be the
+   scroll container. */
+@media (max-width: 992px) {
+
+    .task-page,
+    .review-panel,
+    .decision-section { overflow: visible; }
+
+    /* "My Tasks" + its buttons stay pinned at the very top. Fixed height so
+       the phone tab bar can stick right below it. Above 992px the page itself
+       doesn't scroll, so the header is already fixed there. */
+    .page-header {
+
+        position: sticky;
+
+        top: -30px;
+
+        z-index: 40;
+
+        display: flex;
+
+        align-items: center;
+
+        box-sizing: border-box;
+
+        height: 58px;
+
+        margin: -16px 0 0;
+
+        padding: 16px 0 8px;
+
+        background: var(--color-sidepanel-main-bg-new, #f4f6fa);
+
+    }
+
+    .page-header .header-row { width: 100%; }
+
+    /* Even with little or no metadata, the panel fills the screen so the
+       decision bar sits at the bottom. */
+    .review-panel { min-height: max(420px, calc(100dvh - 200px)); }
+
+    .decision-actions {
+
+        position: sticky;
+
+        bottom: -16px;
+
+        z-index: 20;
+
+        margin: 10px -18px 0;
+
+        padding: 10px 18px 16px;
+
+        background: var(--panel-bg);
+
+        border-top: 1px solid var(--panel-border);
+
+        box-shadow: 0 -6px 12px rgba(15, 23, 42, .06);
+
+    }
+
+}
+
+
+/* "Fit" icon is phone-only; desktop keeps the text */
+.fit-icon { display: none; }
+
+
+/* "All tasks" / "Workflow" buttons (top right) are phone-only */
+.mobile-header-actions,
+.all-tasks-btn { display: none; }
+
+@media (max-width: 768px) {
+
+    .page-header .header-row {
+
+        flex-direction: row;
+
+        align-items: center;
+
+        flex-wrap: nowrap;
+
+    }
+
+    .mobile-header-actions {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 8px;
+
+        margin-left: auto;
+
+    }
+
+    /* the Workflow button now lives in the page header, so the viewer header gets its space back */
+    .viewer-header-right .view-document-workflow-btn { display: none; }
+
+    .all-tasks-btn {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 6px;
+
+        height: 34px;
+
+        padding: 0 12px;
+
+        border: 1px solid #c5d0e0;
+
+        border-radius: 10px;
+
+        background: var(--color-panel-light);
+
+        color: var(--primary);
+
+        font-size: 13px;
+
+        font-weight: 600;
+
+        white-space: nowrap;
+
+    }
+
+}
+
+
+/* tabs are phone-only */
+.mobile-tabs-wrap,
+.mobile-tabs { display: none; }
+
+
+@media (max-width: 768px) {
+
+    .mobile-tabs { display: grid; }
+
+}
+
+
+@media (max-width: 650px) {
+
+    .page-header {
+
+        margin-bottom: 10px;
+
+    }
+
+
+    .header-row {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+
+    }
+
+
+    .header-right {
+
+        width: 100%;
+
+    }
+
+
+    .download-btn,
+    .reject-header-btn,
+    .approve-header-btn {
+
+        flex: 1;
+
+    }
+
+
+    .task-page {
+
+        gap: 8px;
+
+    }
+
+
+    .queue-header,
+    .viewer-header {
+
+        padding: 14px;
+
+    }
+
+
+    .review-body {
+
+        padding: 15px;
+
+    }
+
+
+    .pdf-toolbar {
+
+        padding: 6px;
+
+    }
+
+}
+
+/* Match the selected-document Metadata and History detail styling used in Document Review. */
+.task-metadata-body .metadata-field {
+    padding-bottom: 14px;
+    border-bottom: 1px solid #EEF2F8;
+}
+
+.task-metadata-body .metadata-field:last-child { border-bottom: none; }
+.task-metadata-body .field-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.task-metadata-body .field-label { color: var(--text-secondary); font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.task-metadata-body .field-value { color: var(--text-primary); font-size: 15px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+
+.task-history-body .log-entry { padding: 14px 16px; border: 1px solid var(--panel-border); border-radius: 14px; background: #FBFCFE; }
+.task-history-body .log-entry + .log-entry { margin-top: 10px; }
+.task-history-body .log-header { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 6px; }
+.task-history-body .log-timestamp { color: var(--text-secondary); font-size: 11px; font-weight: 500; }
+.task-history-body .log-user { color: var(--text-primary); font-size: 12px; font-weight: 700; }
+.task-history-body .log-summary { color: var(--text-primary); font-size: 13px; line-height: 1.45; margin-bottom: 8px; overflow-wrap: anywhere; }
+.task-history-body .log-details { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; padding: 8px 10px; border-radius: 7px; background: #F8FAFC; color: var(--text-secondary); font-size: 12px; line-height: 20px; }
+.task-history-body .log-details .field { font-size: 12px; line-height: 20px; }
+.task-history-body .log-details .field strong { color: var(--text-primary); font-weight: 650; }
+
+.view-document-workflow-btn { display: inline-flex; align-items: center; gap: 7px; height: 34px; margin-right: 10px; padding: 0 13px; border: 1px solid var(--color-workflow-button-border, #CBD5E1); border-radius: 8px; background: var(--color-workflow-button-bg, #fff); color: var(--color-workflow-button-text, #334155); font-size: 13px; font-weight: 600; }
+.view-document-workflow-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--color-workflow-button-bg-hover, #F1F5FF); color: var(--primary-dark); }
+
+
+.task-workflow-eyebrow { color: #64748B; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+
+.task-workflow-header p { margin: 0; color: #64748B; font-size: 13px; }
+.task-workflow-state, .task-workflow-error, .task-workflow-empty { padding: 28px; color: #64748B; }
+.task-workflow-error { color: #B91C1C; }
+.task-workflow-list, .task-workflow-detail { padding: 24px 28px 30px; }
+.task-workflow-list > p { margin: 0 0 16px; color: #64748B; font-size: 13px; }
+.task-workflow-card { display: flex; width: 100%; align-items: center; gap: 16px; margin-top: 10px; padding: 16px; border: 1px solid #E2E8F0; border-radius: 12px; background: var(--color-panel-light); text-align: left; }
+.task-workflow-card:hover { border-color: #93C5FD; background: #F8FBFF; }
+.task-workflow-card-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 11px; background: #EFF6FF; color: #2563EB; }
+.task-workflow-card-main { display: grid; min-width: 180px; flex: 1; gap: 5px; }
+.task-workflow-card-main strong { color: #0F172A; }
+.task-workflow-card small, .task-workflow-card-meta small { color: #64748B; font-size: 11px; }
+.task-workflow-card-meta { display: grid; min-width: 100px; gap: 5px; }
+.task-workflow-card-meta strong { color: #334155; font-size: 12px; }
+.task-workflow-card-arrow { color: #2563EB; font-size: 20px; }
+
+
+.task-workflow-summary small { color: #64748B; font-size: 11px; }
+.task-workflow-summary strong { overflow-wrap: anywhere; color: #0F172A; font-size: 13px; }
+.task-workflow-diagram-section, .task-workflow-tasks { margin-top: 24px; }
+
+.task-workflow-diagram { width: 100%; height: 300px; overflow: hidden; border-radius: 12px; background: radial-gradient(circle at center, rgba(37, 99, 235, .035), transparent 65%); }
+.task-workflow-lines { display: block; width: 100%; height: 100%; overflow: hidden; }
+.task-workflow-edge { stroke: #94A3B8; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.task-workflow-edge-label { fill: #64748B; font-size: 10px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #F8FAFC; stroke-width: 5px; stroke-linejoin: round; }
+.task-workflow-node { position: relative; box-sizing: border-box; width: 100%; height: 100%; overflow: hidden; padding: 10px 12px; border: 1px solid #D5DCE7; border-radius: 11px; background: var(--color-panel-light); box-shadow: 0 4px 12px rgba(15, 23, 42, .07); }
+.task-workflow-node.current { border-color: #60A5FA; background: #EFF6FF; box-shadow: 0 0 0 2px rgba(37, 99, 235, .12); }
+.task-workflow-node.pending { border-color: #60A5FA; background: #EFF6FF; }
+.task-workflow-node.completed { border-color: #22C55E; background: #F0FDF4; }
+.task-workflow-node.rejected { border-color: #EF4444; background: #FEF2F2; }
+.task-workflow-node.end-node { display: flex; flex-direction: column; justify-content: center; padding: 8px; text-align: center; }
+.task-workflow-node .node-type { color: #64748B; font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+.task-workflow-node .node-label { margin-top: 5px; color: #1E293B; font-size: 11px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.task-workflow-node .node-status { display: inline-block; margin-top: 5px; padding: 3px 6px; border-radius: 999px; background: #F1F5F9; color: #475569; font-size: 7px; font-weight: 800; line-height: 1; }
+.task-workflow-node.current .node-status { background: #DBEAFE; color: #1D4ED8; }
+.task-workflow-node.completed .node-status { background: #DCFCE7; color: #15803D; }
+.task-workflow-node.rejected .node-status { background: #FEE2E2; color: #B91C1C; }
+.task-workflow-node .node-decision { margin-top: 4px; color: #475569; font-size: 8px; font-weight: 700; }
+.task-workflow-node .current-marker { position: absolute; top: 5px; right: 6px; color: #1D4ED8; font-size: 7px; font-weight: 800; }
+
+.task-workflow-task-number { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 50%; background: #EFF6FF; color: #2563EB; font-size: 12px; font-weight: 700; }
+.task-workflow-task-main { display: grid; flex: 1; gap: 5px; }
+.task-workflow-task-main strong { color: #1E293B; font-size: 13px; }
+.task-workflow-task-main small { color: #64748B; font-size: 12px; }
+.task-workflow-task-status { color: #475569; font-size: 12px; font-weight: 700; }
+
+@media (max-width: 700px) {
+    .task-workflow-overlay { padding: 10px; }
+    .task-workflow-header, .task-workflow-list, .task-workflow-detail { padding: 18px; }
+    .task-workflow-card { flex-wrap: wrap; }
+    .task-workflow-card-meta { flex: 1; }
+    .task-workflow-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .task-workflow-diagram-scroll { overflow-x: auto; }
+    .task-workflow-diagram { min-width: 650px; }
+}
+
+/* Keep the task workflow viewer consistent with the records and review viewers. */
+.task-workflow-overlay { 
+    position: fixed; 
+    inset: 0; 
+    z-index: 12000; 
+    display: grid; 
+    place-items: center;
+    padding: 14px;
+    background: rgba(14, 30, 54, .46);
+    backdrop-filter: blur(5px);
+}
+.task-workflow-modal { 
+    border: 1px solid #E6ECF5; 
+    box-shadow: 0 24px 70px rgba(15, 23, 42, .24); 
+    height: 70% !important;
+    display: flex;
+    width: min(1400px, 100%);
+    max-height: none;
+    flex-direction: column;
+    overflow: hidden;
+    border-color: #d7e4f5;
+    border-radius: 16px;
+    background: #f8fbff;
+}
+.task-workflow-header { 
+    position: sticky;
+     top: 0; 
+     z-index: 1; 
+     display: flex; 
+     align-items: flex-start;
+     justify-content: space-between; 
+     gap: 20px;  
+    border-bottom: 1px solid #E6ECF5;
+    flex: 0 0 auto;
+    padding: 16px 24px;
+    background: linear-gradient(110deg, #f4f9ff, #fff 72%);
+}
+
+.task-workflow-detail {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+    padding: 14px 16px 16px;
+    background: #f8fbff;
+}
+.task-workflow-summary { 
+    display: grid; 
+    grid-template-columns: repeat(4, minmax(0, 1fr)); 
+    gap: 12px;
+    order: 1;
+    flex: 0 0 auto;
+}
+.task-workflow-summary > div {
+    border: 1px solid #E2E8F0; 
+    border-radius: 11px; 
+    display: flex;
+    align-items: center;
+    min-height: 64px;
+    gap: 12px;
+    padding: 11px 14px;
+    border-color: #d9e7f8;
+    background: var(--color-panel-light);
+}
+
+.task-workflow-summary > div > .task-workflow-summary-icon {
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    border-radius: 13px;
+    line-height: 1;
+}
+
+.task-workflow-summary-icon.status-icon { background: #dcf8e9; color: #18834c; }
+.task-workflow-summary-icon.user-icon { background: #e5f1ff; color: #3983e8; }
+.task-workflow-summary-icon.key-icon { background: #eeebff; color: #6e5bdb; }
+.task-workflow-summary-icon.version-icon { background: #eaf0f8; color: #526b8b; }
+.task-workflow-summary .summary-copy { display: grid; min-width: 0; gap: 4px; margin: 0; }
+.task-workflow-summary .summary-copy small { color: #7588a1; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.task-workflow-summary .summary-copy strong { color: #1c3553; font-size: 15px; }
+.task-workflow-summary .summary-copy .summary-status-value { display: inline-flex; width: fit-content; padding: 4px 11px; border-radius: 999px; background: #d9f7e8; color: #156d43; font-size: 13px; }
+.task-workflow-summary-icon lucide-icon { display: flex; align-items: center; justify-content: center; }
+
+.task-workflow-diagram-section {
+    order: 2;
+    flex: 1 0 330px;
+    min-height: 0;
+    margin-top: 0;
+    padding: 12px;
+    border: 1px solid #d9e7f8;
+    border-radius: 12px;
+    background: #f3f8ff;
+}
+.task-workflow-diagram-section h3, 
+.task-workflow-tasks h3 { 
+    margin: 0 0 12px; 
+    margin-bottom: 10px;
+    color: #193453;
+    font-size: 17px;
+}
+.task-workflow-diagram-scroll { 
+    width: 100%; 
+    overflow: hidden; 
+    border: 1px solid #E2E8F0; 
+    border-radius: 12px;
+    height: calc(100% - 30px);
+    min-height: 280px;
+    border-color: #d7e6f8;
+    background: #f7fbff;
+}
+
+.task-workflow-tasks {
+    order: 3;
+    flex: 0 0 auto;
+    margin-top: 0;
+    padding: 14px;
+    border: 1px solid #d9e7f8;
+    border-radius: 12px;
+    background: var(--color-panel-light);
+}
+.task-workflow-task { 
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    border-top: 1px solid #E2E8F0; 
+    margin-top: 6px;
+    padding: 8px 10px;
+    border: 1px solid #d7e6f8;
+    border-radius: 8px;
+    background: #f6faff;
+}
+
+@media (max-width: 700px) {
+    .task-workflow-overlay { padding: 8px; }
+    .task-workflow-modal { height: calc(100dvh - 16px); }
+    .task-workflow-header, .task-workflow-detail { padding: 10px; }
+    .task-workflow-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .task-workflow-diagram-section { flex-basis: 315px; }
+    .task-workflow-diagram-scroll { overflow-x: auto; }
+    .task-workflow-diagram { min-width: 650px; }
+}
+
+.task-workflow-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 22px;
+    color: #3479d8;
+}
+
+.task-workflow-breadcrumb > lucide-icon:first-child,
+.task-workflow-breadcrumb .breadcrumb-chevron {
+    display: flex;
+    flex: 0 0 auto;
+}
+
+.task-workflow-breadcrumb .breadcrumb-chevron { color: #91a5bf; }
+.task-workflow-back {border: 0; background: none; display: inline-flex; margin: 0; padding: 0; color: #3479d8; font-size: 12px; font-weight: 700; cursor: pointer; }
+.task-workflow-breadcrumb .task-workflow-eyebrow { margin: 0; color: #8295ae; font-size: 10px; }
+.task-workflow-title-row { display: flex; align-items: center; gap: 13px; margin-top: 5px; }
+.task-workflow-title-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 10px; background: #e5f0ff; color: #3479d8; }
+.task-workflow-title-icon lucide-icon { display: flex; align-items: center; justify-content: center; }
+.task-workflow-header h2 { color: #0F172A;  margin: 0; font-size: 22px; letter-spacing: -.02em; }
+.task-workflow-title-row p { margin-top: 3px; font-size: 12px; }
+.task-workflow-close {display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex: 0 0 34px; padding: 0; border: 1px solid #dbe2ea; border-radius: 8px; background: var(--color-panel-light); color: #334155; font-size: 22px; line-height: 1; text-align: center;padding-bottom: 8px; }
+
+@media (max-width: 700px) {
+    .task-workflow-title-icon { width: 36px; height: 36px; flex-basis: 36px; }
+}
+.decision-comment-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.decision-comment-wrapper .decision-comments {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.decision-mention-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 1000;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 5px;
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+.decision-mention-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.decision-mention-option:hover,
+.decision-mention-option.active {
+  background: var(--color-primary-light, #eef2ff);
+}
+
+.decision-mention-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.decision-mention-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+}

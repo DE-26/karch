@@ -1,0 +1,1253 @@
+<!-- =========================================================
+     PAGE HEADER
+     ========================================================= -->
+
+<div class="page-header" data-testid="tasks-header">
+
+    <div class="header-row" data-testid="tasks-header-row">
+
+        <div class="header-title" data-testid="tasks-header-title">
+            <h2 data-testid="tasks-title">
+                My Tasks
+            </h2>
+        </div>
+
+        <!-- Phone only: back to the full task list + View Workflow -->
+        @if (mobileTab() === 'review') {
+            <div class="mobile-header-actions" data-testid="tasks-mobile-header-actions">
+
+                @if (document()) {
+                    <button
+                        type="button"
+                        class="all-tasks-btn"
+                        aria-label="View workflow" data-testid="tasks-mobile-workflow-btn"
+                        [disabled]="loadingWorkflow() || workflowViewLoading()"
+                        (click)="openDocumentWorkflow()">
+
+                        <lucide-icon
+                            [img]="Workflow"
+                            [size]="16">
+                        </lucide-icon>
+
+                        <span>Workflow</span>
+
+                    </button>
+                }
+
+                <button
+                    type="button"
+                    class="all-tasks-btn"
+                    aria-label="All tasks" data-testid="tasks-mobile-all-tasks-btn"
+                    (click)="mobileTab.set('queue')">
+
+                    <lucide-icon
+                        [img]="List"
+                        [size]="16">
+                    </lucide-icon>
+
+                    <span>All tasks</span>
+
+                </button>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     EMPTY / ERROR
+     ========================================================= -->
+
+@if (
+    loadingTasks()
+) {
+
+    <div class="page-state" data-testid="tasks-loading">
+
+        <div class="state-card" data-testid="tasks-loading-card">
+
+            <div class="state-spinner" data-testid="tasks-loading-spinner"></div>
+
+            <strong data-testid="tasks-loading-title">
+                Loading tasks
+            </strong>
+
+            <span data-testid="tasks-loading-message">
+                Checking your workflow inbox...
+            </span>
+
+        </div>
+
+    </div>
+
+} @else if (
+    taskError()
+) {
+
+    <div class="page-state" data-testid="tasks-error">
+
+        <div class="state-card error" data-testid="tasks-error-card">
+
+            <lucide-icon
+                [img]="AlertCircle"
+                [size]="28">
+            </lucide-icon>
+
+            <strong data-testid="tasks-error-title">
+                Unable to load tasks
+            </strong>
+
+            <span data-testid="tasks-error-message">
+                {{ taskError() }}
+            </span>
+
+            <button
+                type="button"
+                class="retry-btn refresh-btn" data-testid="tasks-error-retry-btn"
+                (click)="loadTasks()">
+
+                <lucide-icon
+                    [img]="RefreshCw"
+                    [size]="15">
+                </lucide-icon>
+
+                Try again
+
+            </button>
+
+        </div>
+
+    </div>
+
+} @else if (
+    tasks().length === 0
+) {
+
+    <div class="page-state" data-testid="tasks-empty">
+
+        <div class="state-card empty" data-testid="tasks-empty-card">
+
+            <div class="empty-icon" data-testid="tasks-empty-icon">
+
+                <lucide-icon
+                    [img]="CheckCircle2"
+                    [size]="30">
+                </lucide-icon>
+
+            </div>
+
+            <strong data-testid="tasks-empty-title">
+                No pending tasks
+            </strong>
+
+            <span data-testid="tasks-empty-message">
+                You don't have any workflow tasks waiting for your review.
+            </span>
+
+            <button
+                type="button"
+                class="retry-btn refresh-btn" data-testid="tasks-empty-refresh-btn"
+                (click)="loadTasks()">
+
+                <lucide-icon
+                    [img]="RefreshCw"
+                    [size]="15">
+                </lucide-icon>
+
+                Refresh
+
+            </button>
+
+        </div>
+
+    </div>
+
+} @else {
+
+
+    <!-- =========================================================
+         THREE PANEL REVIEW PAGE
+         ========================================================= -->
+
+    <div
+        class="task-page" data-testid="tasks-page"
+        [attr.data-tab]="mobileTab()"
+        #taskPage>
+
+
+        <!-- PHONE TABS -->
+
+        <div class="mobile-tabs-wrap" data-testid="tasks-mobile-tabs-wrap">
+            <div class="mobile-tabs" data-testid="tasks-mobile-tabs" role="tablist" aria-label="Task sections">
+                <button type="button" role="tab" [class.active]="mobileTab() === 'queue'" [attr.aria-selected]="mobileTab() === 'queue'" data-testid="tasks-mobile-inbox-tab" (click)="mobileTab.set('queue')">Inbox</button>
+                <button type="button" role="tab" [class.active]="mobileTab() === 'review'" [attr.aria-selected]="mobileTab() === 'review'" [disabled]="!activeTask()" data-testid="tasks-mobile-review-tab" (click)="mobileTab.set('review')">Review</button>
+            </div>
+        </div>
+
+
+        <!-- RESIZE OVERLAY -->
+
+        @if (resizing()) {
+
+            <div
+                class="resize-overlay" data-testid="tasks-resize-overlay"
+                (mousemove)="onMouseMove($event)"
+                (mouseup)="stopResize()">
+            </div>
+
+        }
+
+
+       <!-- =====================================================
+     LEFT — TASK QUEUE
+     ===================================================== -->
+
+<aside
+     class="task-queue-panel" data-testid="tasks-queue-panel"
+      aria-label="Task Queue"
+    [style.flexBasis.px]="queueWidth()"
+>
+    <!-- =================================================
+         QUEUE HEADER
+         ================================================= -->
+
+    <div class="queue-header" data-testid="tasks-queue-header">
+
+        <div>
+
+            <h2 data-testid="tasks-queue-title">
+                Inbox
+            </h2>
+
+            <p data-testid="tasks-queue-count">
+                {{ tasks().length }}
+                pending
+                {{ tasks().length === 1 ? 'task' : 'tasks' }}
+            </p>
+
+        </div>
+
+
+        <button
+            type="button"
+            class="icon-btn refresh-btn" data-testid="tasks-queue-refresh-btn"
+            title="Refresh tasks"
+            [disabled]="loadingTasks()"
+            (click)="loadTasks()">
+
+            <lucide-icon
+                [img]="RefreshCw"
+                [size]="16"
+                [class.spin]="loadingTasks()">
+            </lucide-icon>
+
+        </button>
+
+    </div>
+
+
+    <!-- =================================================
+         DOCUMENT LIST
+         Same structure/look as Filing
+         ================================================= -->
+
+    <div class="queue-list" data-testid="tasks-queue-list">
+
+        @for (
+            task of tasks();
+            track task.taskId
+        ) {
+
+            <div
+                class="queue-card" [attr.data-testid]="'tasks-queue-item-' + task.taskId"
+                [class.active]="task.taskId === activeTaskId()"
+                (click)="selectTask(task); mobileTab.set('review')">
+
+                <div class="card-header">
+
+                    <div class="document-info">
+
+                        <div class="title-row">
+
+                        <h4 [attr.data-testid]="'tasks-queue-item-name-' + task.taskId">
+                            {{ task.workflowDesc || 'Workflow Task' }}
+                        </h4>
+
+                        </div>
+
+
+                        <p class="doc-meta" [attr.data-testid]="'tasks-queue-item-date-' + task.taskId">
+
+                            {{ task.createdAt | date:'MMM d, y • h:mm a' }}
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        }
+
+    </div>
+
+
+    <!-- =================================================
+         FOOTER
+         ================================================= -->
+
+    <div class="queue-footer" data-testid="tasks-queue-footer">
+
+        {{ tasks().length }} items
+
+    </div>
+
+</aside>
+
+
+        <!-- LEFT SPLITTER -->
+
+        <div
+            class="splitter"
+            data-testid="tasks-left-splitter" [class.active]="resizing() === 'left'"
+            (mousedown)="startResize($event, 'left')">
+        </div>
+
+
+        <!-- =====================================================
+             CENTER — DOCUMENT VIEWER
+             ===================================================== -->
+
+        <section class="document-panel" data-testid="tasks-viewer-panel">
+
+
+            <div class="viewer-header" data-testid="tasks-viewer-header">
+
+                <div class="viewer-title" data-testid="tasks-viewer-title-box">
+
+                    <h2 data-testid="tasks-viewer-title">
+                        {{ documentTitle() }}
+                    </h2>
+
+                    <p data-testid="tasks-viewer-subtitle">
+
+                        @if (documentType()) {
+
+                            {{ documentType() }}
+
+                            <span>
+                                ·
+                            </span>
+
+                        }
+
+                        Document #{{ activeTask()?.businessKey }}
+
+                    </p>
+
+                </div>
+
+
+                <div class="viewer-header-right" data-testid="tasks-viewer-header-right">
+
+                    @if (document()) {
+                        <button
+                            type="button"
+                            class="view-document-workflow-btn" data-testid="tasks-view-workflow-btn"
+                            [disabled]="loadingWorkflow() || workflowViewLoading()"
+                            (click)="openDocumentWorkflow()">
+                            <lucide-icon [img]="Workflow" [size]="15"></lucide-icon>
+                            <span>View Workflow</span>
+                        </button>
+                    }
+
+                    @if (loadingDocument()) {
+
+                        <span class="viewer-loading-label" data-testid="tasks-viewer-loading-label">
+
+                            Loading document...
+
+                        </span>
+
+                    }
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 PDF TOOLBAR
+                 ================================================= -->
+
+            @if (
+                fileKind() === 'pdf'
+            ) {
+
+                <div class="pdf-toolbar" data-testid="tasks-pdf-toolbar">
+
+
+                    <div class="toolbar-group">
+
+                        <button
+                            type="button"
+                            [class.active-tool]="handToolActive()"
+                            data-testid="tasks-pdf-scroll-tool-btn" (click)="setHandTool(true)">
+
+                            <lucide-icon
+                                [img]="Hand"
+                                [size]="15">
+                            </lucide-icon>
+
+                            <span>
+                                Scroll
+                            </span>
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            [class.active-tool]="!handToolActive()"
+                            data-testid="tasks-pdf-select-tool-btn" (click)="setHandTool(false)">
+
+                            <lucide-icon
+                                [img]="Type"
+                                [size]="15">
+                            </lucide-icon>
+
+                            <span>
+                                Select
+                            </span>
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="toolbar-group">
+
+                        <button
+                            type="button"
+                            data-testid="tasks-pdf-find-btn">
+
+                            <lucide-icon
+                                [img]="Search"
+                                [size]="15">
+                            </lucide-icon>
+
+                            <span>
+                                Find
+                            </span>
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="toolbar-group page-group">
+
+                        <button
+                            type="button"
+                            [disabled]="currentPage() <= 1"
+                            data-testid="tasks-pdf-prev-page-btn" (click)="previousPage()">
+
+                            <lucide-icon
+                                [img]="ChevronLeft"
+                                [size]="17">
+                            </lucide-icon>
+
+                        </button>
+
+
+                        <input
+                            class="page-input" data-testid="tasks-pdf-page-input"
+                            type="number"
+                            min="1"
+                            [max]="totalPages()"
+                            [value]="currentPage()"
+                            (change)="goToPage($event)">
+
+
+                        <span data-testid="tasks-pdf-total-pages">
+                            of
+                            {{ totalPages() }}
+                        </span>
+
+
+                        <button
+                            type="button"
+                            [disabled]="
+                                currentPage() >= totalPages()
+                            "
+                            data-testid="tasks-pdf-next-page-btn" (click)="nextPage()">
+
+                            <lucide-icon
+                                [img]="ChevronRight"
+                                [size]="17">
+                            </lucide-icon>
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="toolbar-group">
+
+                        <button
+                            type="button"
+                            data-testid="tasks-pdf-zoom-out-btn" (click)="zoomOut()">
+
+                            −
+
+                        </button>
+
+
+                        <span class="zoom-label" data-testid="tasks-pdf-zoom-level">
+
+                            {{
+                                zoom() === 'auto'
+                                    ? 'Fit'
+                                    : zoom() + '%'
+                            }}
+
+                        </span>
+
+
+                        <button
+                            type="button"
+                            data-testid="tasks-pdf-zoom-in-btn" (click)="zoomIn()">
+
+                            +
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="toolbar-group">
+
+                        <button
+                            type="button"
+                            [class.active-tool]="fitActive()"
+                            aria-label="Fit to width" data-testid="tasks-pdf-fit-btn"
+                            (click)="fitWidth()">
+
+                            <lucide-icon
+                                class="fit-icon"
+                                [img]="Maximize2"
+                                [size]="15">
+                            </lucide-icon>
+
+                            <span class="fit-text">Fit</span>
+
+                        </button>
+
+
+                        <button
+                            type="button"
+                            data-testid="tasks-pdf-rotate-btn" (click)="rotate()">
+
+                            <lucide-icon
+                                [img]="RotateCw"
+                                [size]="15">
+                            </lucide-icon>
+
+                        </button>
+
+                    </div>
+
+
+                </div>
+
+            }
+
+
+            <!-- =================================================
+                 DOCUMENT AREA
+                 ================================================= -->
+
+            <div class="document-canvas" data-testid="tasks-document-canvas">
+
+
+                @if (
+                    loadingPdf() ||
+                    loadingDocument()
+                ) {
+
+                    <div class="pdf-loading-overlay" data-testid="tasks-pdf-loading">
+
+                        <div class="pdf-loading-box">
+
+                            <div class="pdf-loader"></div>
+
+                            <div class="pdf-loading-title">
+                                Loading document
+                            </div>
+
+                            <div class="pdf-loading-subtitle">
+                                Please wait...
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                }
+
+
+                @if (
+                    documentError()
+                ) {
+
+                    <div class="document-state error" data-testid="tasks-document-error">
+
+                        <lucide-icon
+                            [img]="AlertCircle"
+                            [size]="28">
+                        </lucide-icon>
+
+                        <strong data-testid="tasks-document-error-title">
+                            Document unavailable
+                        </strong>
+
+                        <span data-testid="tasks-document-error-message">
+                            {{ documentError() }}
+                        </span>
+
+                    </div>
+
+                } @else if (
+                    pdfError()
+                ) {
+
+                    <div class="document-state error" data-testid="tasks-preview-error">
+
+                        <lucide-icon
+                            [img]="AlertCircle"
+                            [size]="28">
+                        </lucide-icon>
+
+                        <strong data-testid="tasks-preview-error-title">
+                            Preview unavailable
+                        </strong>
+
+                        <span data-testid="tasks-preview-error-message">
+                            {{ pdfError() }}
+                        </span>
+
+                    </div>
+
+                } @else if (
+                    fileKind() === 'pdf' &&
+                    pdfSrc()
+                ) {
+
+                  <ngx-extended-pdf-viewer
+                      data-testid="tasks-pdf-viewer"
+                      [src]="pdfSrc()!"
+                      [httpHeaders]="pdfHttpHeaders()"
+                      [height]="'100%'"
+                      [zoom]="zoom()"
+                      [rotation]="rotation()"
+                      [handTool]="handToolActive()"
+                      [showToolbar]="false"
+                      [showSidebarButton]="false"
+                      [showFindButton]="false"
+                      [showPagingButtons]="false"
+                      [showZoomButtons]="false"
+                      [showPresentationModeButton]="false"
+                      [showOpenFileButton]="false"
+                      [showPrintButton]="false"
+                      [showDownloadButton]="false"
+                      [showSecondaryToolbarButton]="false"
+                      (pdfLoaded)="pdfLoaded($event)"
+                      (pageRendered)="onPageRendered($event)"
+                      [sidebarVisible]="false">
+                  </ngx-extended-pdf-viewer>
+
+                } @else if (
+                    fileKind() === 'image' &&
+                    imagePreviewUrl()
+                ) {
+
+                    <img
+                        class="image-preview" data-testid="tasks-image-preview"
+                        [src]="imagePreviewUrl()!"
+                        [style.transform]="
+                            'rotate(' + rotation() + 'deg)'
+                        "
+                        alt="Document preview">
+
+                } @else if (
+                    fileKind() === 'unsupported'
+                ) {
+
+                    <div class="document-state" data-testid="tasks-unsupported">
+
+                        <lucide-icon
+                            [img]="FileText"
+                            [size]="32">
+                        </lucide-icon>
+
+                        <strong data-testid="tasks-unsupported-title">
+                            Preview not available
+                        </strong>
+
+                        <span data-testid="tasks-unsupported-message">
+                            This document type cannot be displayed here.
+                        </span>
+
+                        <button
+                            type="button"
+                            class="download-state-btn" data-testid="tasks-download-document-btn"
+                            (click)="downloadDocument()">
+
+                            <lucide-icon
+                                [img]="Download"
+                                [size]="15">
+                            </lucide-icon>
+
+                            Download document
+
+                        </button>
+
+                    </div>
+
+                }
+
+
+            </div>
+
+
+        </section>
+
+
+        <!-- RIGHT SPLITTER -->
+
+        <div
+            class="splitter"
+            data-testid="tasks-right-splitter" [class.active]="resizing() === 'right'"
+            (mousedown)="startResize($event, 'right')">
+        </div>
+
+
+<!-- =====================================================
+     RIGHT — TASK REVIEW
+     ===================================================== -->
+
+<aside
+    class="review-panel" data-testid="tasks-review-panel"
+    aria-label="review panel"
+    [style.flexBasis.px]="metadataWidth()">
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="review-header" data-testid="tasks-review-header">
+
+        <div>
+
+            <h2 data-testid="tasks-review-title">
+                {{ documentType() || 'Document' }}
+            </h2>
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         TOP 2/3 — METADATA / HISTORY
+         ===================================================== -->
+
+    <div class="review-body" data-testid="tasks-review-body">
+
+        <!-- =================================================
+             TABS
+             ================================================= -->
+
+        <div class="review-tabs" data-testid="tasks-review-tabs">
+
+            <button
+                type="button"
+                class="review-tab"
+                [class.active]="activeReviewTab() === 'metadata'"
+                data-testid="tasks-metadata-tab" (click)="setReviewTab('metadata')">
+
+                Metadata
+
+            </button>
+
+
+            <button
+                type="button"
+                class="review-tab"
+                [class.active]="activeReviewTab() === 'history'"
+                data-testid="tasks-history-tab" (click)="setReviewTab('history')">
+
+                History
+
+            </button>
+
+        </div>
+
+
+        <!-- =================================================
+             TAB CONTENT
+             ================================================= -->
+
+        <div class="review-tab-content" data-testid="tasks-review-tab-content">
+
+
+            <!-- =============================================
+                 METADATA
+                 ============================================= -->
+
+            @if (activeReviewTab() === 'metadata') {
+
+                <div class="metadata-body task-metadata-body" data-testid="tasks-metadata-body">
+
+                    @if (loadingMetadata()) {
+
+                        <div class="meta-state-msg" data-testid="tasks-metadata-loading">
+                            Loading fields…
+                        </div>
+
+                    }
+
+
+                    @if (
+                        !loadingMetadata() &&
+                        metadataFields().length === 0
+                    ) {
+
+                        <div class="meta-state-msg" data-testid="tasks-metadata-empty">
+                            No metadata fields found for this document type.
+                        </div>
+
+                    }
+
+
+                    @if (
+                        !loadingMetadata() &&
+                        metadataFields().length > 0
+                    ) {
+
+                        <div class="metadata-list" data-testid="tasks-metadata-list">
+
+                            @for (
+                                field of metadataFields();
+                                track field.label
+                            ) {
+
+                                <div class="metadata-field" [attr.data-testid]="'tasks-metadata-field-' + field.label">
+
+                                    <div class="field-top">
+
+                                        <span class="field-label" [attr.data-testid]="'tasks-metadata-field-label-' + field.label">
+                                            {{ field.label }}
+                                        </span>
+
+                                    </div>
+
+                                    <div class="field-value" [attr.data-testid]="'tasks-metadata-field-value-' + field.label">
+                                        {{ field.value }}
+                                    </div>
+
+                                </div>
+
+                            }
+
+                        </div>
+
+                    }
+
+                </div>
+
+            }
+
+
+            <!-- =============================================
+                 HISTORY
+                 ============================================= -->
+
+            @if (activeReviewTab() === 'history') {
+
+                <div class="metadata-body task-history-body" data-testid="tasks-history-body">
+
+
+                    <!-- Loading -->
+
+                    @if (loadingHistory()) {
+
+                        <div class="meta-state-msg" data-testid="tasks-history-loading">
+                            Loading history…
+                        </div>
+
+                    }
+
+
+                    <!-- History entries -->
+
+                    @if (
+                        !loadingHistory() &&
+                        processedLogs().length > 0
+                    ) {
+
+                        @for (
+                            entry of processedLogs();
+                            track $index
+                        ) {
+
+                            <div class="log-entry" [attr.data-testid]="'tasks-history-entry-' + $index">
+
+                                <div class="log-header" [attr.data-testid]="'tasks-history-header-' + $index">
+
+                                    <span class="log-timestamp" [attr.data-testid]="'tasks-history-timestamp-' + $index">
+                                        {{ entry.created | date: 'dd/MM/yyyy HH:mm' }}
+                                    </span>
+
+                                    <span class="log-user" [attr.data-testid]="'tasks-history-user-' + $index">
+                                        {{ entry.user }}
+                                    </span>
+
+                                    <span
+                                        [attr.data-testid]="'tasks-history-action-' + $index" [class]="badgeClass(entry.action)">
+
+                                        {{ badgeLabel(entry.action) }}
+
+                                    </span>
+
+                                </div>
+
+
+                                <div class="log-summary" [attr.data-testid]="'tasks-history-summary-' + $index">
+                                    {{ entry.summary }}
+                                </div>
+
+
+                                @if (entry.fields.length > 0) {
+
+                                    <div class="log-details" [attr.data-testid]="'tasks-history-details-' + $index">
+
+                                        @for (
+                                            field of entry.fields;
+                                            track field.key
+                                        ) {
+
+                                            <div class="field">
+
+                                                <strong>
+                                                    {{ field.key }}:
+                                                </strong>
+
+                                                {{ field.value }}
+
+                                            </div>
+
+                                        }
+
+                                    </div>
+
+                                }
+
+                            </div>
+
+                        }
+
+                    }
+
+
+                    <!-- Empty -->
+
+                    @if (
+                        !loadingHistory() &&
+                        processedLogs().length === 0
+                    ) {
+
+                        <div class="meta-state-msg" data-testid="tasks-history-empty">
+                            No history for this document yet.
+                        </div>
+
+                    }
+
+                </div>
+
+            }
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         BOTTOM 1/3 — DECISION
+         FIXED / DOES NOT SCROLL
+         ===================================================== -->
+
+    <section class="decision-section" data-testid="tasks-decision-section">
+
+        <div class="section-heading" data-testid="tasks-decision-heading">
+
+            <lucide-icon
+                [img]="CheckCircle2"
+                [size]="16">
+            </lucide-icon>
+
+            <span data-testid="tasks-decision-title">
+                Your Decision
+            </span>
+
+        </div>
+
+
+        <!-- =============================================
+             COMMENTS
+             ============================================= -->
+
+        <label class="comments-label" data-testid="tasks-comments-label">
+        <span data-testid="tasks-comments-label-text">Comments</span>
+        <span class="comments-optional" data-testid="tasks-comments-hint">
+            Optional · Mention at least one user with @ if commenting
+        </span>
+        </label>
+
+        <div class="decision-comment-wrapper" data-testid="tasks-comment-wrapper">
+
+        <textarea
+            #decisionCommentInput
+            class="decision-comments" data-testid="tasks-comment-input"
+            placeholder="Add a comment about your decision... Type @ to mention someone."
+            [ngModel]="decisionComments()"
+            (ngModelChange)="decisionComments.set($event)"
+            (input)="onDecisionCommentInput($event)"
+            (keydown)="onDecisionCommentKeydown($event)"
+            (blur)="onDecisionCommentBlur()"
+            [disabled]="submittingDecision()">
+        </textarea>
+
+        @if (
+            decisionMentionQuery() !== null &&
+            decisionMentionResults().length > 0
+        ) {
+            <div class="decision-mention-dropdown" data-testid="tasks-mention-dropdown">
+
+            @for (
+                member of decisionMentionResults();
+                track member.id;
+                let i = $index
+            ) {
+                <button
+                type="button"
+                class="decision-mention-option" [attr.data-testid]="'tasks-mention-option-' + i"
+                [class.active]="i === decisionMentionActiveIndex()"
+                (mousedown)="$event.preventDefault()"
+                (click)="selectDecisionMention(member)">
+
+                <span
+                    class="decision-mention-avatar" [attr.data-testid]="'tasks-mention-avatar-' + i"
+                    [style.backgroundColor]="member.color">
+                    {{ member.initials }}
+                </span>
+
+                <span class="decision-mention-name" [attr.data-testid]="'tasks-mention-name-' + i">
+                    {{ member.name }}
+                </span>
+
+                </button>
+            }
+
+            </div>
+        }
+
+        </div>
+
+
+        <!-- =============================================
+             ERROR
+             ============================================= -->
+
+        @if (decisionError()) {
+
+            <div class="decision-error" data-testid="tasks-decision-error">
+
+                <lucide-icon
+                    [img]="AlertCircle"
+                    [size]="15">
+                </lucide-icon>
+
+                <span>
+                    {{ decisionError() }}
+                </span>
+
+            </div>
+
+        }
+
+
+        <!-- =============================================
+             ACTION BUTTONS
+             ============================================= -->
+
+        <div class="decision-actions" data-testid="tasks-decision-actions">
+
+            <button
+                type="button"
+                class="reject-btn" data-testid="tasks-reject-btn"
+                [disabled]="submittingDecision()"
+                (click)="rejectTask()">
+
+                <lucide-icon
+                    [img]="X"
+                    [size]="16">
+                </lucide-icon>
+
+                <span>
+                    Reject
+                </span>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="approve-btn" data-testid="tasks-approve-btn"
+                [disabled]="submittingDecision()"
+                (click)="approveTask()">
+
+                @if (submittingDecision()) {
+
+                    <lucide-icon
+                        [img]="RefreshCw"
+                        [size]="16"
+                        class="spin">
+                    </lucide-icon>
+
+                    <span>
+                        Processing...
+                    </span>
+
+                } @else {
+
+                    <lucide-icon
+                        [img]="Check"
+                        [size]="16">
+                    </lucide-icon>
+
+                    <span>
+                        Approve
+                    </span>
+
+                }
+
+            </button>
+
+        </div>
+
+    </section>
+
+</aside>
+
+@if (workflowPopupOpen()) {
+    <div class="task-workflow-overlay" data-testid="tasks-workflow-overlay" (click)="closeWorkflowView()">
+        <section class="task-workflow-modal" data-testid="tasks-workflow-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+            <header class="task-workflow-header" data-testid="tasks-workflow-header">
+                <div>
+                    @if (selectedWorkflowForView()) {
+                        <div class="task-workflow-breadcrumb" data-testid="tasks-workflow-breadcrumb">
+
+                            <lucide-icon
+                                [img]="Folder"
+                                [size]="15">
+                            </lucide-icon>
+
+                            @if (documentWorkflows().length > 1) {
+
+                                <button
+                                    type="button"
+                                    class="task-workflow-back" data-testid="tasks-workflow-back-btn"
+                                    (click)="backToWorkflowList()">
+
+                                    Back to workflows
+
+                                </button>
+
+                                <lucide-icon
+                                    class="breadcrumb-chevron"
+                                    [img]="ChevronRight"
+                                    [size]="13">
+                                </lucide-icon>
+
+                            }
+
+                            <span class="task-workflow-eyebrow" data-testid="tasks-workflow-eyebrow">
+                                WORKFLOW
+                            </span>
+
+                        </div>
+                    } @else {
+                        <span class="task-workflow-eyebrow" data-testid="tasks-workflow-list-eyebrow">WORKFLOWS</span>
+                    }
+                    <div class="task-workflow-title-row" data-testid="tasks-workflow-title-row">
+                        <span class="task-workflow-title-icon"><lucide-icon [img]="FileText" [size]="21"></lucide-icon></span>
+                        <div>
+                            <h2 data-testid="tasks-workflow-title">{{ selectedWorkflowDefinition()?.description || selectedWorkflowForView()?.workflowDesc || selectedWorkflowForView()?.workflowName || 'Document workflows' }}</h2>
+                            <p data-testid="tasks-workflow-document-number">Document #{{ selectedWorkflowForView()?.businessKey || document()?.id }}</p>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="task-workflow-close" data-testid="tasks-workflow-close-btn" aria-label="Close workflows" (click)="closeWorkflowView()">×</button>
+            </header>
+
+            @if (workflowViewLoading()) {
+                <div class="task-workflow-state" data-testid="tasks-workflow-loading">Loading workflow...</div>
+            } @else if (workflowViewError()) {
+                <div class="task-workflow-error" data-testid="tasks-workflow-error">{{ workflowViewError() }}</div>
+            } @else if (!selectedWorkflowForView() && documentWorkflows().length > 1) {
+                <div class="task-workflow-list" data-testid="tasks-workflow-list">
+                    <p data-testid="tasks-workflow-list-count">{{ documentWorkflows().length }} workflows found. Select a workflow to view its diagram and tasks.</p>
+                    @for (item of documentWorkflows(); track item.workflowId || item.businessKey) {
+                        <button type="button" class="task-workflow-card" [attr.data-testid]="'tasks-workflow-card-' + (item.workflowId || item.businessKey)" (click)="selectWorkflowForView(item)">
+                            <span class="task-workflow-card-icon"><lucide-icon [img]="Workflow" [size]="20"></lucide-icon></span>
+                            <span class="task-workflow-card-main"><strong [attr.data-testid]="'tasks-workflow-card-name-' + (item.workflowId || item.businessKey)">{{ item.workflowDesc || item.workflowName }}</strong><small>Workflow ID: {{ item.workflowId }}</small></span>
+                            <span class="task-workflow-card-meta"><small>Status</small><strong [attr.data-testid]="'tasks-workflow-card-status-' + (item.workflowId || item.businessKey)">{{ item.status || 'UNKNOWN' }}</strong></span>
+                            <span class="task-workflow-card-meta"><small>Current step</small><strong [attr.data-testid]="'tasks-workflow-card-step-' + (item.workflowId || item.businessKey)">{{ item.currentNode || '—' }}</strong></span>
+                            <span class="task-workflow-card-meta"><small>Created</small><strong [attr.data-testid]="'tasks-workflow-card-created-' + (item.workflowId || item.businessKey)">{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</strong></span>
+                            <span class="task-workflow-card-arrow">→</span>
+                        </button>
+                    }
+                </div>
+            } @else if (selectedWorkflowForView(); as selected) {
+                <div class="task-workflow-detail" data-testid="tasks-workflow-detail">
+                    <div class="task-workflow-summary" data-testid="tasks-workflow-summary">
+                        <div><span class="task-workflow-summary-icon status-icon"><lucide-icon [img]="Clock" [size]="20"></lucide-icon></span><span class="summary-copy"><small>Status</small><strong class="summary-status-value" data-testid="tasks-workflow-summary-status">{{ selected.status || 'UNKNOWN' }}</strong></span></div>
+                        <div><span class="task-workflow-summary-icon user-icon"><lucide-icon [img]="User" [size]="19"></lucide-icon></span><span class="summary-copy"><small>Current step</small><strong data-testid="tasks-workflow-summary-current-step">{{ selected.currentNode || '—' }}</strong></span></div>
+                        <div><span class="task-workflow-summary-icon key-icon"><lucide-icon [img]="KeyRound" [size]="19"></lucide-icon></span><span class="summary-copy"><small>Business key</small><strong data-testid="tasks-workflow-summary-business-key">{{ selected.businessKey }}</strong></span></div>
+                        <div><span class="task-workflow-summary-icon version-icon"><lucide-icon [img]="Tag" [size]="18"></lucide-icon></span><span class="summary-copy"><small>Version</small><strong data-testid="tasks-workflow-summary-version">{{ selected.version }}</strong></span></div>
+                    </div>
+
+                    @if (selectedWorkflowDefinition()?.nodes?.length) {
+                        <section class="task-workflow-diagram-section" data-testid="tasks-workflow-diagram-section">
+                            <h3 data-testid="tasks-workflow-diagram-title">Workflow</h3>
+                            <div class="task-workflow-diagram-scroll">
+                                <div class="task-workflow-diagram" data-testid="tasks-workflow-diagram">
+                                    <app-workflow-diagram [definition]="selectedWorkflowDefinition()" [workflow]="selected"></app-workflow-diagram>
+                                </div>
+                            </div>
+                        </section>
+                    }
+
+                </div>
+            }
+        </section>
+    </div>
+}
+
+    </div>
+
+}

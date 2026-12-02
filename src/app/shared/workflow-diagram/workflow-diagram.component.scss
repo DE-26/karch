@@ -1,0 +1,347 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+
+.workflow-diagram-shared,
+.workflow-diagram-shared-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.workflow-diagram-shared {
+  overflow: hidden;
+  border-radius: 12px;
+  background: radial-gradient(circle at center, rgba(37, 99, 235, .035), transparent 65%);
+}
+
+.workflow-diagram-shared-svg {
+  overflow: hidden;
+}
+
+.workflow-diagram-shared-edge {
+  stroke: #94a3b8;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    stroke .2s ease,
+    stroke-width .2s ease,
+    opacity .2s ease;
+}
+
+
+.workflow-diagram-shared-edge-label {
+  fill: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #f8fafc;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+
+.workflow-diagram-shared-edge-label.active:not(.rejected) {
+  fill: #15803d;
+}
+
+
+.workflow-diagram-shared-node {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: visible;
+  padding: 10px 12px;
+  border: 1px solid #d5dce7;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, .07);
+}
+
+.workflow-diagram-shared-node.current {
+  border-color: #60a5fa;
+  background: #eff6ff;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, .12);
+}
+
+.workflow-diagram-shared-node.pending {
+  border-color: #60a5fa;
+  background: #eff6ff;
+}
+
+.workflow-diagram-shared-node.completed,
+.workflow-diagram-shared-node.accepted {
+  border-color: #22c55e;
+  background: #f0fdf4;
+}
+
+.workflow-diagram-shared-node.rejected {
+  border-color: #ef4444;
+  background: #fef2f2;
+}
+
+.workflow-diagram-shared-node .node-type {
+  color: #64748b;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.workflow-diagram-shared-node .node-label {
+  margin-top: 5px;
+  color: #1e293b;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+
+
+
+.workflow-diagram-shared-node.current .node-status,
+.workflow-diagram-shared-node.pending .node-status {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.workflow-diagram-shared-node.completed .node-status,
+.workflow-diagram-shared-node.accepted .node-status {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.workflow-diagram-shared-node.rejected .node-status {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.workflow-diagram-shared-node .node-decision {
+  margin-top: 4px;
+  color: #475569;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.workflow-diagram-shared-node .node-completion-time {
+  margin-top: 3px;
+  color: #64748b;
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.workflow-diagram-shared-node .node-outcome {
+  display: inline-block;
+  align-self: center;
+  margin-top: 4px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 7px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.workflow-diagram-shared-node.rejected .node-outcome {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Workflow popup node styling follows the shared blue, green, and red design. */
+.workflow-diagram-shared-edge.active {
+  stroke-width: 3;
+ stroke: #16a34a;
+}
+.workflow-diagram-shared-edge.active.rejected {
+  stroke: #dc2626;
+  stroke-width: 3;
+}
+.workflow-diagram-shared-edge-label.active { fill: #15803d; font-weight: 800; }
+.workflow-diagram-shared-edge-label.active.rejected { fill: #b91c1c; }
+
+.workflow-diagram-shared-node.start-node {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: 8px;
+  padding: 10px;
+}
+.workflow-diagram-shared-node.start-node .start-icon {
+  grid-row: 1 / span 2;
+  align-self: center;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8f1ff;
+  color: #3982ed;
+  font-size: 11px;
+}
+.workflow-diagram-shared-node.start-node .node-type,
+.workflow-diagram-shared-node.start-node .node-label { margin: 0; }
+
+.workflow-diagram-shared-node.approval-node {
+  padding: 9px 11px;
+  border-color: #cfddf1;
+  box-shadow: 0 3px 10px rgba(31, 69, 119, .07);
+}
+.workflow-diagram-shared-node.approval-node.current {
+  border-color: #3483f6;
+  background: #edf5ff;
+  box-shadow: 0 0 0 2px rgba(52, 131, 246, .14), 0 5px 14px rgba(31, 69, 119, .1);
+}
+
+.workflow-diagram-shared-node.gateway-node {
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.gateway-shape {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  transform: rotate(45deg);
+  border: 1px solid #7aa7e8;
+  border-radius: 5px;
+  background: #eaf3ff;
+  box-shadow: 0 3px 9px rgba(31, 69, 119, .08);
+}
+.gateway-label {
+  position: relative;
+  z-index: 1;
+  color: #1d5fae;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .03em;
+}
+.approval-icon.node-icon {
+  display: grid;
+  width: 23px;
+  height: 23px;
+  margin-bottom: 5px;
+  place-items: center;
+  border-radius: 50%;
+  background: #dcecff;
+position: relative; 
+}
+.approval-icon::before { content: ''; position: absolute; top: 4px; left: 8px; width: 7px; height: 7px; border-radius: 50%; background: #347fe3; }
+.approval-icon::after { content: ''; position: absolute; bottom: 4px; left: 5px; width: 13px; height: 7px; border-radius: 8px 8px 5px 5px; background: #347fe3; }
+.approval-copy .node-type { color: #7186a2; font-size: 8px; }
+.approval-copy .node-label { max-width: 100%; margin-top: 3px; overflow: hidden; color: #183452; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.approval-copy .node-status { text-transform: uppercase; }
+.workflow-diagram-shared-node .node-status {
+  display: inline-block;
+  border-radius: 999px;
+  font-weight: 800;
+  line-height: 1;
+ margin-top: 6px; 
+ padding: 4px 8px; 
+ background: #edf2f8; 
+ color: #718096; 
+ font-size: 7px; 
+}
+.workflow-diagram-shared-node.current .node-status { background: #dcecff; color: #1765cf; }
+.workflow-diagram-shared-node.completed .node-status { background: #d8f5e8; color: #12834a; }
+.workflow-diagram-shared-node.rejected:not(.end-node) .node-status { background: #fee2e2; color: #b91c1c; }
+.workflow-diagram-shared-node .current-marker {
+  position: absolute;
+  font-weight: 800;
+ top: -5px; 
+ right: -4px; 
+ padding: 8px 7px; 
+ border-radius: 5px; 
+ background: #3478ed; 
+ color: #fff; 
+ font-size: 7px; 
+}
+.workflow-diagram-shared-node.end-node {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 7px 8px;
+  border-color: #b9e7cc;
+  border-radius: 9px;
+  background: #f1fcf5;
+  text-align: left;
+}
+.workflow-diagram-shared-node.end-node.accepted { border-color: #b9e7cc; background: #f1fcf5; }
+.workflow-diagram-shared-node.end-node.rejected { border-color: #fecaca; background: #fff5f5; }
+.workflow-diagram-shared-node .end-icon {
+  display: grid;
+  width: 23px;
+  height: 23px;
+  flex: 0 0 23px;
+  place-items: center;
+  border-radius: 50%;
+  background: #39a963;
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+}
+.end-icon span{padding-bottom: 8px;}
+.workflow-diagram-shared-node.end-node.rejected .end-icon { background: #e64c58; }
+.workflow-diagram-shared-node.end-node .node-type { font-size: 7px; }
+.workflow-diagram-shared-node.end-node .node-label {
+ margin-top: 2px; 
+ color: #234263; 
+ font-size: 10px; 
+}
+.node-task-time {
+  margin-top: 4px;
+  font-size: 6px;
+  line-height: 1.3;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.time-label {
+  font-weight: 600;
+  color: #475569;
+}
+.node-received-time {
+  margin-top: 3px;
+  color: #2563eb;
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.node-received-time .time-label {
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+.node-completion-time {
+  margin-top: 3px;
+  color: #64748b;
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.node-completion-time .time-label {
+  color: #475569;
+  font-weight: 700;
+}

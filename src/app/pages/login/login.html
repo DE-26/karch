@@ -1,0 +1,54 @@
+<div class="login-page">
+  <div class="login-card">
+    <div class="brand-panel">
+      <div class="logo-tile">
+        <img [src]="logoUrl()" alt="Logo" />
+      </div>
+    </div>
+
+    <div class="form-panel">
+      <h1>Welcome to Everstore</h1>
+
+      <form (ngSubmit)="onSubmit()">
+        <div class="fields">
+        <label for="email">Username</label>
+        <input
+          id="email"
+          data-testid="login-username-input"
+          type="email"
+          [(ngModel)]="email"
+          name="email"
+          placeholder="you@company.com"
+        />
+
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input
+            id="password"
+            data-testid="login-password-input"
+            [type]="showPassword() ? 'text' : 'password'"
+            [(ngModel)]="password"
+            name="password"
+            placeholder="Enter your password"
+          />
+          <button type="button" class="toggle-eye" data-testid="login-password-toggle-btn" (click)="togglePassword()">
+            <lucide-icon [img]="showPassword() ? Eye : EyeOff" [size]="18"></lucide-icon>
+          </button>
+        </div>
+
+        @if (errorMsg()) {
+          <p class="error" data-testid="login-error">{{ errorMsg() }}</p>
+        }
+        </div>
+
+        <div class="actions">
+        <button type="submit" class="btn-primary" data-testid="login-submit-btn">Sign In</button>
+
+        <div class="divider"><span>OR</span></div>
+
+        <button type="button" class="btn-sso" data-testid="login-sso-btn" (click)="onSSO()" [disabled]="true">Sign In with SSO</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

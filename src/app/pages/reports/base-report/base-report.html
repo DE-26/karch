@@ -1,0 +1,42 @@
+<div class="report-page" data-testid="report-filters-page">
+
+  <!-- Breadcrumb -->
+  <button class="back-link" type="button" data-testid="report-filters-back-btn" (click)="goBack()">
+    
+    ← All reports
+  </button>
+
+  <!-- Header -->
+  <div class="page-header" data-testid="report-filters-header">
+    <div>
+      <h2 data-testid="report-filters-title">{{ reportConfig?.title || 'Report' }}</h2>
+      <p data-testid="report-filters-description">{{ reportConfig?.description }}</p>
+    </div>
+
+    
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-card" data-testid="report-filters-card">
+    <div class="filters-grid" data-testid="report-filters-grid">
+      @for(filter of parsedFilters; track filter.fieldName) {
+        <div class="filter-group" [attr.data-testid]="'report-filters-group-' + filter.fieldName">
+          <label [attr.data-testid]="'report-filters-label-' + filter.fieldName">{{ filter.fieldLabel }}</label>
+          <select [attr.data-testid]="'report-filters-select-' + filter.fieldName" [(ngModel)]="filterValues[filter.fieldName]">
+            @for(option of filter.options; track option.value) {
+              <option [attr.data-testid]="'report-filters-option-' + filter.fieldName + '-' + option.value" [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+      }
+
+      <div class="run-btn-wrapper" data-testid="report-filters-run-btn-wrapper">
+        <button class="run-btn" data-testid="report-filters-run-btn" (click)="runReport()" [disabled]="isLoading">
+          {{ isLoading ? 'Running...' : 'Run Report' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  
+</div>

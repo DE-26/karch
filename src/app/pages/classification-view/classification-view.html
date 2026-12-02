@@ -1,0 +1,357 @@
+<div class="records-page classification-header" data-testid="classification-page-header">
+  <div class="records-header main-page-header">
+    <div class="classification-header-row">
+      <div>
+        <h2 data-testid="classification-title">Classification</h2>
+        <p data-testid="classification-subtitle">View document classifications to keep records organized and easy to find.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="classification-page" data-testid="classification-page">
+
+  <!-- LEFT PANEL — COLLECTIONS + CLASSIFICATION TREE -->
+  <aside class="class-panel" data-testid="classification-tree-panel">
+    <div class="class-header">
+      <h2 data-testid="classification-tree-title">Document Types ({{ docTypeNodes().length }})</h2>
+    </div>
+
+    <div class="class-body">
+
+      <button type="button" class="tree-row bookmark-root" data-testid="classification-saved-paths-toggle" [class.open]="savedPathsOpen()" (click)="toggleSavedPaths()">
+        <span class="chevron">{{ savedPathsOpen() ? '▾' : '▸' }}</span>
+        <span class="row-icon"><lucide-icon [img]="FolderTree" [size]="15"></lucide-icon></span>
+        <span class="row-name">Saved Paths</span>
+        <span class="bm-count" data-testid="classification-saved-paths-count">{{ bookmarkService.pathBookmarks().length }}</span>
+      </button>
+
+      <!-- phone / tablet: saved paths listed right under the Saved Paths row -->
+      <div class="inline-files inline-saved" data-testid="classification-inline-saved-paths" *ngIf="savedPathsOpen()">
+        <ng-container *ngIf="bookmarkService.pathBookmarks().length > 0; else noInlineSaved">
+          <div class="inline-file" [attr.data-testid]="'classification-inline-saved-path-' + path.id" *ngFor="let path of bookmarkService.pathBookmarks()" (click)="restoreSavedPath(path)">
+            <lucide-icon class="inline-file-icon" [img]="FolderTree" [size]="16"></lucide-icon>
+            <span class="file-name" [attr.data-testid]="'classification-inline-saved-path-name-' + path.id" [title]="path.label">{{ path.label }}</span>
+            <button type="button" class="inline-view-btn inline-remove-btn" [attr.data-testid]="'classification-inline-saved-path-remove-btn-' + path.id" aria-label="Remove saved path" title="Remove saved path"
+              (click)="removePathBookmark(path, $event)">
+              <lucide-icon [img]="Trash2" [size]="16"></lucide-icon>
+            </button>
+          </div>
+        </ng-container>
+        <ng-template #noInlineSaved>
+          <div class="tree-msg info" data-testid="classification-inline-saved-paths-empty">No saved paths yet. Use the folder icon beside a classification to save a path.</div>
+        </ng-template>
+      </div>
+
+      <div class="tree-divider"></div>
+
+      <!-- DOC TYPES -->
+      <div class="tree-msg" data-testid="classification-types-loading" *ngIf="loadingTypes()">Loading document types…</div>
+
+      <div class="tree-msg error" data-testid="classification-types-error" *ngIf="typesError()">
+        {{ typesError() }}
+        <a class="retry-link" data-testid="classification-types-retry-link" (click)="loadDocTypes()">Retry</a>
+      </div>
+
+      <ng-container *ngFor="let n of docTypeNodes()">
+        <ng-container *ngTemplateOutlet="nodeTpl; context: { $implicit: n, depth: 0 }"></ng-container>
+      </ng-container>
+
+      <div class="tree-msg" data-testid="classification-types-empty" *ngIf="!loadingTypes() && !typesError() && docTypeNodes().length === 0">
+        No document types available.
+      </div>
+    </div>
+  </aside>
+
+  <!-- RECURSIVE NODE TEMPLATE -->
+  <ng-template #nodeTpl let-node let-depth="depth">
+    <div class="tree-node-entry" [attr.data-testid]="'classification-node-' + node.docTypeId + (node.selections.length ? '-' + node.selections.join('-') : '')">
+      <div class="tree-node-header">
+        <button
+          type="button"
+          class="tree-row" [attr.data-testid]="'classification-node-toggle-' + node.docTypeId + (node.selections.length ? '-' + node.selections.join('-') : '')"
+          [class.open]="node.expanded()"
+          [style.paddingLeft.px]="10 + depth * 16"
+          [title]="node.field || node.label"
+          (click)="toggleNode(node)">
+          <span class="chevron">{{ node.expanded() ? '▾' : '▸' }}</span>
+          <span class="row-icon" [attr.data-testid]="'classification-node-icon-' + node.docTypeId + (node.selections.length ? '-' + node.selections.join('-') : '')">{{ node.kind === 'docType' ? '📁' : '📂' }}</span>
+          <span class="row-name" [attr.data-testid]="'classification-node-name-' + node.docTypeId + (node.selections.length ? '-' + node.selections.join('-') : '')">{{ node.label }}</span>
+          <span class="row-spinner" [attr.data-testid]="'classification-node-spinner-' + node.docTypeId + (node.selections.length ? '-' + node.selections.join('-') : '')" *ngIf="node.loading()"></span>
+        </button>
+        <button
+          type="button"
+          class="node-bookmark-btn" [attr.data-testid]="'classification-node-save-path-btn-' + node.docTypeId + (node.selections.length ? '-' + node.selections.join('-') : '')"
+          [class.on]="isPathBookmarked(node)"
+          [attr.aria-label]="isPathBookmarked(node) ? 'Remove saved path' : 'Save classification path'"
+          [title]="isPathBookmarked(node) ? 'Remove saved path' : 'Save classification path'"
+          (click)="togglePathBookmark(node, $event)">
+          <lucide-icon [img]="FolderTree" [size]="14"></lucide-icon>
+        </button>
+      </div>
+
+      <ng-container *ngIf="node.expanded()">
+
+        <div class="tree-msg error" [attr.data-testid]="'classification-node-error-' + node.docTypeId + (node.selections.length ? '-' + node.selections.join('-') : '')" [style.paddingLeft.px]="34 + depth * 16" *ngIf="node.error()">
+          {{ node.error() }}
+          <a class="retry-link" [attr.data-testid]="'classification-node-retry-link-' + node.docTypeId + (node.selections.length ? '-' + node.selections.join('-') : '')" (click)="retry(node)">Retry</a>
+        </div>
+
+        <!-- CHILD LEVELS -->
+        <ng-container *ngFor="let child of node.children()">
+          <ng-container *ngTemplateOutlet="nodeTpl; context: { $implicit: child, depth: depth + 1 }"></ng-container>
+        </ng-container>
+
+        <div class="tree-msg info" [attr.data-testid]="'classification-node-empty-' + node.docTypeId + (node.selections.length ? '-' + node.selections.join('-') : '')" [style.paddingLeft.px]="34 + depth * 16" *ngIf="isEmpty(node)">
+          No classification
+        </div>
+
+        <!-- phone / tablet: documents listed right under the selected node -->
+        <div class="inline-files" [attr.data-testid]="'classification-inline-files-' + node.docTypeId + (node.selections.length ? '-' + node.selections.join('-') : '')" *ngIf="selectedFileNode() === node && !savedPathsOpen()">
+          <div class="tree-msg" [attr.data-testid]="'classification-inline-files-loading-' + node.docTypeId + (node.selections.length ? '-' + node.selections.join('-') : '')" *ngIf="node.loading()">Loading documents…</div>
+
+          <ng-container *ngIf="!node.loading() && !node.error()">
+            <div
+              class="inline-file" [attr.data-testid]="'classification-inline-file-' + f.id"
+              *ngFor="let f of node.files()"
+              [class.active]="f.id === activeFile()?.id"
+              (click)="openPreview(f)">
+              <lucide-icon class="inline-file-icon" [img]="FileText" [size]="16"></lucide-icon>
+              <span class="file-name" [attr.data-testid]="'classification-inline-file-name-' + f.id" [title]="f.fileName">{{ f.fileName }}</span>
+              <button type="button" class="inline-view-btn" [attr.data-testid]="'classification-inline-file-view-btn-' + f.id" aria-label="View document" title="View document"
+                (click)="$event.stopPropagation(); openPreview(f)">
+                <lucide-icon [img]="Eye" [size]="17"></lucide-icon>
+              </button>
+            </div>
+
+            <div class="tree-msg" [attr.data-testid]="'classification-inline-files-empty-' + node.docTypeId + (node.selections.length ? '-' + node.selections.join('-') : '')" *ngIf="node.loaded() && node.files().length === 0">No documents in this node.</div>
+
+            <div class="inline-pagination" [attr.data-testid]="'classification-inline-pagination-' + node.docTypeId + (node.selections.length ? '-' + node.selections.join('-') : '')" *ngIf="totalFilePages() > 1">
+              <button type="button" [attr.data-testid]="'classification-inline-prev-btn-' + node.docTypeId + (node.selections.length ? '-' + node.selections.join('-') : '')" [disabled]="currentFilePage() <= 1" (click)="goToFilePage(currentFilePage() - 1)">Previous</button>
+              <span>Page {{ currentFilePage() }} of {{ totalFilePages() }}</span>
+              <button type="button" [attr.data-testid]="'classification-inline-next-btn-' + node.docTypeId + (node.selections.length ? '-' + node.selections.join('-') : '')" [disabled]="currentFilePage() >= totalFilePages()" (click)="goToFilePage(currentFilePage() + 1)">Next</button>
+            </div>
+          </ng-container>
+        </div>
+
+      </ng-container>
+    </div>
+  </ng-template>
+
+  <!-- MIDDLE PANEL — SELECTED END-NODE FILES -->
+  <section class="files-panel" data-testid="classification-files-panel">
+    <div class="files-header" data-testid="classification-saved-paths-header" *ngIf="savedPathsOpen()">
+      <h2 data-testid="classification-saved-paths-title">Saved Paths</h2>
+      <span> data-testid="classification-saved-paths-count-text"{{ bookmarkService.pathBookmarks().length }} saved paths</span>
+    </div>
+
+    <div class="files-header" data-testid="classification-files-header" *ngIf="!savedPathsOpen() && selectedFileNode()">
+      <h2 data-testid="classification-files-title" [title]="selectedFileNode()?.label">{{ selectedFileNode()?.label }}</h2>
+      <span> data-testid="classification-files-total"{{ selectedFileNode()?.total() }} documents</span>
+    </div>
+
+    <div class="files-body" data-testid="classification-saved-paths-body" *ngIf="savedPathsOpen()">
+      <section class="saved-paths" data-testid="classification-saved-paths-list" *ngIf="bookmarkService.pathBookmarks().length > 0; else noSavedPaths">
+        <div class="saved-path-row" [attr.data-testid]="'classification-saved-path-' + path.id" *ngFor="let path of bookmarkService.pathBookmarks()">
+          <button type="button" class="saved-path-open" [attr.data-testid]="'classification-saved-path-open-btn-' + path.id" (click)="restoreSavedPath(path)">
+            <lucide-icon [img]="FolderTree" [size]="15"></lucide-icon>
+            <span [title]="path.label">{{ path.label }}</span>
+          </button>
+          <button type="button" class="saved-path-remove" [attr.data-testid]="'classification-saved-path-remove-btn-' + path.id" aria-label="Remove saved path" title="Remove saved path" (click)="removePathBookmark(path, $event)">
+            <lucide-icon [img]="Trash2" [size]="14"></lucide-icon>
+          </button>
+        </div>
+      </section>
+      <ng-template #noSavedPaths>
+        <div class="tree-msg info" data-testid="classification-saved-paths-empty">No saved paths yet. Use the folder icon beside a classification to save a path.</div>
+      </ng-template>
+    </div>
+
+    <ng-container *ngIf="!savedPathsOpen()">
+      <div class="files-body" data-testid="classification-files-body" *ngIf="selectedFileNode() as filesNode">
+        <div class="tree-msg" data-testid="classification-files-loading" *ngIf="filesNode.loading()">Loading documents…</div>
+
+        <div class="tree-msg error" data-testid="classification-files-error" *ngIf="filesNode.error()">
+          {{ filesNode.error() }}
+          <a class="retry-link" data-testid="classification-files-retry-link" (click)="retry(filesNode)">Retry</a>
+        </div>
+
+        <div class="file-list" data-testid="classification-file-list" *ngIf="!filesNode.loading() && !filesNode.error()">
+          <div
+            class="file-list-item" [attr.data-testid]="'classification-file-' + f.id"
+            *ngFor="let f of filesNode.files()"
+            [class.active]="f.id === activeFile()?.id"
+            (click)="selectFile(f)">
+            <app-bookmark-button [attr.data-testid]="'classification-file-bookmark-' + f.id"
+              [doc]="{ id: f.id, fileName: f.fileName, docType: f.docType }"
+              [size]="16">
+            </app-bookmark-button>
+            <span class="file-icon" [attr.data-testid]="'classification-file-icon-' + f.id">📄</span>
+            <span class="file-name" [attr.data-testid]="'classification-file-name-' + f.id" [title]="f.fileName">{{ f.fileName }}</span>
+          </div>
+
+          <div class="tree-msg" data-testid="classification-files-empty" *ngIf="filesNode.loaded() && filesNode.files().length === 0">
+            No documents in this node.
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <div class="files-empty" data-testid="classification-files-placeholder" *ngIf="!savedPathsOpen() && !selectedFileNode()">
+      Select an end node or classification to view documents.
+    </div>
+
+    <ng-container *ngIf="!savedPathsOpen()">
+      <div class="files-pagination" data-testid="classification-pagination" *ngIf="selectedFileNode() as filesNode">
+      <button
+        type="button" data-testid="classification-prev-btn"
+        [disabled]="currentFilePage() <= 1 || filesNode.loading()"
+        (click)="goToFilePage(currentFilePage() - 1)">
+        Previous
+      </button>
+      <span> data-testid="classification-page-indicator"Page {{ currentFilePage() }} of {{ totalFilePages() }}</span>
+      <button
+        type="button" data-testid="classification-next-btn"
+        [disabled]="currentFilePage() >= totalFilePages() || filesNode.loading()"
+        (click)="goToFilePage(currentFilePage() + 1)">
+        Next
+      </button>
+      </div>
+    </ng-container>
+  </section>
+
+  <!-- RIGHT PANEL — DOCUMENT DETAILS -->
+  <div class="preview-backdrop" data-testid="classification-preview-backdrop" *ngIf="previewOpen()" (click)="closePreview()"></div>
+
+  <section class="pdf-panel" data-testid="classification-preview-panel" [class.mobile-open]="previewOpen()">
+
+    <div class="pdf-modal-header" data-testid="classification-preview-header">
+      <lucide-icon class="pdf-modal-icon" [img]="FileText" [size]="22"></lucide-icon>
+      <span class="pdf-modal-title" data-testid="classification-preview-title" [title]="activeFile()?.fileName">{{ activeFile()?.fileName }}</span>
+      <button type="button" class="pdf-modal-close" data-testid="classification-preview-close-btn" aria-label="Close preview" (click)="closePreview()">
+        <lucide-icon [img]="X" [size]="20"></lucide-icon>
+      </button>
+    </div>
+
+    <div class="detail-tabs" data-testid="classification-detail-tabs" role="tablist" aria-label="Document details" *ngIf="activeFile()">
+      <button type="button" data-testid="classification-tab-document" role="tab" [attr.aria-selected]="detailTab() === 'document'" [class.active]="detailTab() === 'document'" (click)="setDetailTab('document')">Document</button>
+      <button type="button" data-testid="classification-tab-metadata" role="tab" [attr.aria-selected]="detailTab() === 'metadata'" [class.active]="detailTab() === 'metadata'" (click)="setDetailTab('metadata')">Metadata</button>
+      <button type="button" data-testid="classification-tab-history" role="tab" [attr.aria-selected]="detailTab() === 'history'" [class.active]="detailTab() === 'history'" (click)="setDetailTab('history')">History</button>
+    </div>
+
+    <ng-container *ngIf="detailTab() === 'document'">
+      <div class="pdf-toolbar" data-testid="classification-pdf-toolbar" *ngIf="pdfSrc()">
+        <div class="toolbar-group page-group">
+          <button type="button" data-testid="classification-pdf-prev-page-btn" (click)="previousPage()">‹</button>
+          <span class="page-indicator" data-testid="classification-pdf-page-indicator">{{ currentPage() }} of {{ totalPages() }}</span>
+          <button type="button" data-testid="classification-pdf-next-page-btn" (click)="nextPage()">›</button>
+        </div>
+
+        <div class="toolbar-group zoom-group">
+          <button type="button" data-testid="classification-pdf-zoom-out-btn" (click)="zoomOut()">−</button>
+          <span> data-testid="classification-pdf-zoom-indicator"{{ zoom() === 'auto' ? 'Auto' : zoom() + '%' }}</span>
+          <button type="button" data-testid="classification-pdf-zoom-in-btn" (click)="zoomIn()">+</button>
+        </div>
+
+        <div class="toolbar-group">
+          <button type="button" data-testid="classification-pdf-fit-btn" [class.active-tool]="fitActive()" (click)="fitWidth()">Fit</button>
+          <button type="button" data-testid="classification-pdf-rotate-btn" (click)="rotate()">⟳</button>
+        </div>
+
+        <div class="toolbar-group open-group">
+          <button type="button" class="open-btn" data-testid="classification-pdf-open-btn" (click)="openInDocumentReview()" [disabled]="!activeFile()">
+            <lucide-icon [img]="ExternalLink" [size]="14"></lucide-icon>
+            <span>Open</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pdf-canvas" data-testid="classification-pdf-canvas">
+
+        <div class="pdf-loading-overlay" data-testid="classification-pdf-loading" *ngIf="loadingPdf()">
+          <div class="pdf-loading-box">
+            <div class="pdf-loader"></div>
+            <div class="pdf-loading-title">Loading document</div>
+            <div class="pdf-loading-subtitle">Preparing document preview…</div>
+          </div>
+        </div>
+
+        <div class="pdf-state-msg error" data-testid="classification-pdf-error" *ngIf="!loadingPdf() && pdfError()">
+          {{ pdfError() }}
+        </div>
+
+        <div class="pdf-state-msg" data-testid="classification-pdf-placeholder" *ngIf="!loadingPdf() && !pdfError() && !pdfSrc()">
+          <div class="preview-placeholder">
+            <div class="preview-icon">📄</div>
+            <div class="preview-title">Click a file to preview</div>
+            <div class="preview-sub">Select a document from the list to preview it here.</div>
+          </div>
+        </div>
+
+        <ngx-extended-pdf-viewer data-testid="classification-pdf-viewer"
+          *ngIf="pdfSrc() as src"
+          [src]="src"
+          [httpHeaders]="pdfHttpHeaders()"
+          [page]="currentPage()"
+          [zoom]="zoom()"
+          [rotation]="rotation()"
+          [textLayer]="true"
+          (pageRendered)="onPageRendered($event)"
+          (pdfLoaded)="pdfLoaded($event)"
+          height="100%"
+          [showToolbar]="false"
+          [showSidebarButton]="false"
+          [showFindButton]="false"
+          [showOpenFileButton]="false"
+          [showPrintButton]="false"
+          [showDownloadButton]="false"
+          [showPresentationModeButton]="false"
+          [showPropertiesButton]="false"
+          [showSecondaryToolbarButton]="false"
+          [sidebarVisible]="false">
+        </ngx-extended-pdf-viewer>
+
+      </div>
+    </ng-container>
+
+    <div class="detail-content" data-testid="classification-metadata-content" *ngIf="detailTab() === 'metadata'">
+      <div class="detail-message" data-testid="classification-metadata-no-document" *ngIf="!activeFile()">Select a document to view metadata.</div>
+      <div class="detail-message" data-testid="classification-metadata-loading" *ngIf="activeFile() && loadingMetadata()">Loading metadata…</div>
+      <div class="detail-message error" data-testid="classification-metadata-error" *ngIf="metadataError()">{{ metadataError() }}</div>
+      <div class="metadata-list" data-testid="classification-metadata-list" *ngIf="activeFile() && !loadingMetadata()">
+        <div class="metadata-item" data-testid="classification-metadata-doc-id">
+          <div class="metadata-label" data-testid="classification-metadata-doc-id-label">Doc ID</div>
+          <div class="metadata-value" data-testid="classification-metadata-doc-id-value">{{ documentInfoId() }}</div>
+        </div>
+        <ng-container *ngIf="!metadataError()">
+          <div class="metadata-item" [attr.data-testid]="'classification-metadata-field-' + field.label" *ngFor="let field of metadataFields()">
+            <div class="metadata-label" [attr.data-testid]="'classification-metadata-label-' + field.label">{{ field.label }}</div>
+            <div class="metadata-value" [attr.data-testid]="'classification-metadata-value-' + field.label">{{ field.value }}</div>
+          </div>
+          <div class="detail-message" data-testid="classification-metadata-empty" *ngIf="metadataFields().length === 0">No metadata fields found.</div>
+        </ng-container>
+      </div>
+    </div>
+
+    <div class="detail-content history-list" data-testid="classification-history-content" *ngIf="detailTab() === 'history'">
+      <div class="detail-message" data-testid="classification-history-no-document" *ngIf="!activeFile()">Select a document to view history.</div>
+      <div class="detail-message" data-testid="classification-history-loading" *ngIf="activeFile() && loadingHistory()">Loading history…</div>
+      <div class="detail-message error" data-testid="classification-history-error" *ngIf="historyError()">{{ historyError() }}</div>
+      <ng-container *ngIf="activeFile() && !loadingHistory() && !historyError()">
+        <article class="history-entry" data-testid="classification-history-entry" *ngFor="let entry of historyEntries()">
+          <div class="history-entry-header">
+            <time> data-testid="classification-history-timestamp"{{ entry.created | date: 'dd/MM/yyyy HH:mm' }}</time>
+            <span class="history-user" data-testid="classification-history-user">{{ entry.user }}</span>
+            <span class="history-action" data-testid="classification-history-action">{{ historyActionLabel(entry.action) }}</span>
+          </div>
+          <div class="history-summary" data-testid="classification-history-summary">{{ entry.summary }}</div>
+          <div class="history-fields" data-testid="classification-history-fields" *ngIf="entry.fields.length">
+            <div *ngFor="let field of entry.fields"><strong>{{ field.key }}:</strong> {{ field.value }}</div>
+          </div>
+        </article>
+        <div class="detail-message" data-testid="classification-history-empty" *ngIf="historyEntries().length === 0">No history for this document yet.</div>
+      </ng-container>
+    </div>
+  </section>
+
+</div>

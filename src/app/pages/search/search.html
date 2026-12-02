@@ -1,0 +1,543 @@
+
+
+<div class="search-container">
+  <div class="search-page">
+
+
+  <!-- ==========================================================
+       HERO SEARCH AREA
+       ========================================================== -->
+
+  @if (!hasSearched()) {
+
+    <section class="search-hero">
+
+      <div class="hero-brand">
+
+        <div class="hero-logo">
+          @if (logoUrl()) {
+            <img
+              [src]="logoUrl()"
+              alt="Everstore DMS">
+          }
+        </div>
+
+        <div class="hero-brand-name">
+          <span>Everstore</span>
+          <strong>DMS</strong>
+        </div>
+
+        <div class="hero-links">
+          <span>Docs</span>
+          <span>Images</span>
+          <span>Users</span>
+          <span>Settings</span>
+        </div>
+
+      </div>
+
+      <div class="hero-search">
+
+        <span class="hero-search-icon">⌕</span>
+
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          (keydown.enter)="runSmartSearch()"
+          placeholder="Search all documents, tags, or team members..."
+          maxlength="256"
+          aria-label="Search all documents">
+
+        <button
+          type="button"
+          class="hero-filter"
+          (click)="toggleAdvanced()"
+          aria-label="Advanced search">
+          <lucide-icon [img]="SlidersHorizontal" [size]="21"></lucide-icon>
+        </button>
+
+      </div>
+
+      <div class="hero-actions">
+
+        <button
+          type="button"
+          class="hero-primary-btn"
+          (click)="runSmartSearch()">
+          DMS Search
+        </button>
+
+        <button
+          type="button"
+          class="hero-secondary-btn"
+          (click)="searchText.set('')">
+          I'm Feeling Organized
+        </button>
+
+      </div>
+
+    </section>
+
+  }
+
+
+  <!-- ==========================================================
+       ADVANCED SEARCH
+       ========================================================== -->
+
+  @if (advancedOpen()) {
+
+   
+    <section class="advanced-panel">
+
+      <div class="advanced-panel-header">
+
+        <div>
+          <span class="advanced-eyebrow">Filters</span>
+          <h3>Advanced search</h3>
+          <p>
+            Refine your search using document metadata and content.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="clear-all-btn"
+          (click)="clearAll()">
+          Clear all
+        </button>
+
+      </div>
+
+
+      <div class="advanced-grid">
+
+        <div class="field">
+          <label>Doc name</label>
+
+          <input
+            type="text"
+            [(ngModel)]="docNameFilter"
+            placeholder="Search document name">
+        </div>
+
+        <div class="field">
+          <label>Filed by</label>
+
+          <input
+            type="text"
+            [(ngModel)]="filedByFilter"
+            placeholder="Search filer / assignee">
+        </div>
+
+        <div class="field">
+          <label>Date from</label>
+
+          <input
+            type="date"
+            [(ngModel)]="dateFrom">
+        </div>
+
+        <div class="field">
+          <label>Date to</label>
+
+          <input
+            type="date"
+            [(ngModel)]="dateTo">
+        </div>
+
+      </div>
+
+      <p class="hint">
+        Leave either side blank for an open date range.
+      </p>
+
+
+      <div class="advanced-grid two-col">
+
+        <div class="field">
+          <label>Document type</label>
+
+          <select
+            [ngModel]="selectedDocType()"
+            (ngModelChange)="onDocTypeChange($event)">
+
+            <option value="">Any document type</option>
+
+            @for (dt of documentTypes(); track dt.id) {
+              <option [value]="dt.id">
+                {{ dt.name }}
+              </option>
+            }
+
+          </select>
+        </div>
+
+
+        <div class="field">
+          <label>Document contents</label>
+
+          <input
+            type="text"
+            [(ngModel)]="documentContents"
+            placeholder="Search OCR / document body text...">
+        </div>
+
+      </div>
+
+      <p class="hint">
+        Select a document type to reveal its specific metadata fields.
+      </p>
+
+
+      <!-- ========================================================
+           DYNAMIC DOCUMENT TYPE FIELDS
+           ======================================================== -->
+
+      @if (loadingFields()) {
+
+        <div class="doctype-fieldset">
+          <p class="loading-fields">
+            Loading fields...
+          </p>
+        </div>
+
+      } @else if (activeFields().length > 0) {
+
+        <div class="doctype-fieldset">
+
+          <h4>Document type fields</h4>
+
+          <div class="advanced-grid three-col">
+
+            @for (f of activeFields(); track f.fieldName) {
+
+              <div class="field">
+
+                <label>{{ f.label }}</label>
+
+                @if (f.fieldType === 'select') {
+
+                  <div
+                    class="combo-select"
+                    (focusout)="closeFieldDropdown()">
+
+                    <input
+                      type="text"
+                      [ngModel]="dynamicFieldValues[f.fieldName]"
+                      (input)="onFieldInput(f.fieldName, $event)"
+                      (focus)="onFieldFocus(f.fieldName)"
+                      [placeholder]="'Search ' + f.label"
+                      autocomplete="off">
+
+                    @if (openFieldDropdown === f.fieldName) {
+
+                      <div class="combo-dropdown">
+
+                        @if (getFilteredOptions(f).length > 0) {
+
+                          @for (
+                            opt of getFilteredOptions(f);
+                            track opt
+                          ) {
+
+                            <div
+                              class="combo-option"
+                              (mousedown)="selectFieldOption(f.fieldName, opt)">
+                              {{ opt }}
+                            </div>
+
+                          }
+
+                        } @else {
+
+                          <div class="combo-empty">
+                            No matches
+                          </div>
+
+                        }
+
+                      </div>
+
+                    }
+
+                  </div>
+
+                } @else if (f.fieldType === 'date') {
+
+                  <input
+                    type="date"
+                    [(ngModel)]="dynamicFieldValues[f.fieldName]">
+
+                } @else if (f.fieldType === 'popup') {
+
+                  <app-browse
+                    [field]="f"
+                    [value]="getDynamicFieldValue(f.fieldName)"
+                    (valueChange)="onDynamicPopupValueChange(f, $event)"
+                    (selected)="onDynamicPopupSelected(f, $event)">
+                  </app-browse>
+
+                } @else {
+
+                  <input
+                    type="text"
+                    [(ngModel)]="dynamicFieldValues[f.fieldName]"
+                    [placeholder]="'Search ' + f.label">
+
+                }
+
+              </div>
+
+            }
+
+          </div>
+
+        </div>
+
+      }
+
+
+      <div class="advanced-actions">
+
+        <button
+          type="button"
+          class="btn-apply"
+          (click)="applyFilters()">
+          Apply filters
+        </button>
+
+        <button
+          type="button"
+          class="btn-reset"
+          (click)="resetAdvanced()">
+          Reset
+        </button>
+
+      </div>
+
+    </section>
+
+  }
+
+
+  <!-- ==========================================================
+       SEARCH RESULTS
+       ========================================================== -->
+
+   @if (hasSearched()) {
+
+    <div class="results-section">
+
+      <div class="results-header">
+
+        <div>
+          @if (!advancedOpen()) {
+            <a class="back-link" (click)="goBack()">← Back to search</a>
+          }
+          
+          <h2 style="margin: 0; font-size: 20px; font-weight: 700;">Search results</h2>
+          <p class="results-count">
+            Showing
+            <strong>{{ records().length }}</strong>
+            of
+            <strong>{{ totalRecords() }}</strong>
+            records
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="results-clear"
+          (click)="resetAdvanced()">
+          New search
+        </button>
+
+      </div>
+
+
+      <div class="records-table-card">
+        <div class="table-scroll">
+          <table class="records-table">
+          <caption class="visually-hidden">
+              Search
+          </caption>
+            <thead>
+              <tr>
+                <th><button type="button" class="table-sort" (click)="toggleSort('title')">Title {{ sortIndicator('title') }}</button></th>
+                <th><button type="button" class="table-sort" (click)="toggleSort('type')">Type {{ sortIndicator('type') }}</button></th>
+                <th><button type="button" class="table-sort" (click)="toggleSort('status')">Status {{ sortIndicator('status') }}</button></th>
+                <th><button type="button" class="table-sort" (click)="toggleSort('filedByName')">Filed by {{ sortIndicator('filedByName') }}</button></th>
+                <th><button type="button" class="table-sort" (click)="toggleSort('filingDate')">Filing date {{ sortIndicator('filingDate') }}</button></th>
+                <th><button type="button" class="table-sort" (click)="toggleSort('confidence')">Filing Health {{ sortIndicator('confidence') }}</button></th>
+                <th>Download</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @if (loading()) {
+
+                <tr>
+                  <td colspan="7" class="loading-row">
+                    <span class="loading-spinner"></span>
+                    Loading records...
+                  </td>
+                </tr>
+
+              } @else if (records().length === 0) {
+
+                <tr>
+                  <td colspan="7" class="empty-row">
+                    No records found.
+                  </td>
+                </tr>
+
+              } @else {
+
+                @for (row of records(); track row.id) {
+
+                  <tr
+                    class="record-row"
+                    (click)="goToDocumentReview(row.id)">
+
+                    <td>
+
+                      <div class="title-cell">
+
+                        <a
+                          class="title"
+                          href="#"
+                          (click)="$event.preventDefault(); $event.stopPropagation(); goToDocumentReview(row.id)">
+                          {{ row.title }}
+                        </a>
+
+                        <span class="time-ago">
+                          {{ row.timeAgo }}
+                        </span>
+
+                      </div>
+
+                    </td>
+
+                    <td class="type-cell">
+                      {{ row.type }}
+                    </td>
+
+                    <td>
+
+                      <span
+                        class="status-pill pill-success"
+                        [class.pill-ai-indexed]="row.status === 'AI Indexed'"
+                      >
+                        {{ row.status }}
+                      </span>
+
+                    </td>
+
+                    <td>
+
+                      <div class="filed-by-cell">
+
+                        <div
+                          class="avatar"
+                          [style.background]="row.filedByColor">
+                          {{ row.filedByInitials }}
+                        </div>
+
+                        <span>
+                          {{ row.filedByName }}
+                        </span>
+
+                      </div>
+
+                    </td>
+
+                    <td class="date-cell">
+                      {{ row.filingDate }}
+                    </td>
+
+                    <td>
+
+                      <div
+                        class="confidence-ring"
+                        [style.--ring-color]="confidenceColor(row.confidence)">
+                        {{ row.confidence }}
+                      </div>
+
+                    </td>
+
+                    <td class="download-cell">
+                      <button
+                        type="button"
+                        class="download-btn"
+                        title="Download record"
+                        (click)="$event.stopPropagation(); downloadRecord(row)">
+                        <lucide-icon [img]="Download" [size]="20"></lucide-icon>
+                      </button>
+                    </td>
+
+                  </tr>
+
+                }
+
+              }
+
+            </tbody>
+
+          </table>
+        </div>
+
+        <div class="table-footer">
+
+          <span class="showing-text">
+            Showing {{ records().length }} of {{ totalRecords() }}
+          </span>
+
+          <div class="pagination">
+
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="currentPage() === 1"
+              (click)="prevPage()">
+
+              <lucide-icon
+                [img]="ChevronLeft"
+                [size]="14">
+              </lucide-icon>
+
+              Prev
+
+            </button>
+
+            <span class="page-indicator">
+              {{ currentPage() }} / {{ totalPages }}
+            </span>
+
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="currentPage() === totalPages"
+              (click)="nextPage()">
+
+              Next
+
+              <lucide-icon
+                [img]="ChevronRight"
+                [size]="14">
+              </lucide-icon>
+
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

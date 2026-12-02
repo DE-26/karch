@@ -1,0 +1,62 @@
+{
+  "/mdm-rule": {
+    "target": "https://devim.yoorsdigital.com",
+    "secure": true,
+    "changeOrigin": true,
+    "cookieDomainRewrite": {
+      "*": ""
+    },
+    "headers": {
+      "Origin": "https://devim.yoorsdigital.com"
+    },
+    "logLevel": "debug"
+  },
+  "/paperless": {
+    "target": "https://devim.yoorsdigital.com",
+    "secure": true,
+    "changeOrigin": true,
+    "cookieDomainRewrite": {
+      "*": ""
+    },
+    "headers": {
+      "Origin": "https://devim.yoorsdigital.com"
+    },
+    "logLevel": "debug"
+  },
+  "/api": {
+    "target": "https://devim.yoorsdigital.com",
+    "secure": true,
+    "changeOrigin": true,
+    "cookieDomainRewrite": {
+      "*": ""
+    },
+    "headers": {
+      "Origin": "https://devim.yoorsdigital.com"
+    },
+    "logLevel": "debug"
+  },
+  "/security-services": {
+    "target": "https://devim.yoorsdigital.com",
+    "secure": true,
+    "changeOrigin": true,
+    "cookieDomainRewrite": {
+      "*": ""
+    },
+    "headers": {
+      "Origin": "https://devim.yoorsdigital.com"
+    },
+    "logLevel": "debug"
+  },
+  "/im-services": {
+    "target": "https://devim.yoorsdigital.com",
+    "secure": true,
+    "changeOrigin": true,
+    "cookieDomainRewrite": {
+      "*": ""
+    },
+    "headers": {
+      "Origin": "https://devim.yoorsdigital.com"
+    },
+    "logLevel": "debug"
+  }
+}

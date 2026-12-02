@@ -1,0 +1,234 @@
+<header class="topbar" data-testid="topbar-root">
+
+  <div class="topbar-main" data-testid="topbar-main">
+    <button class="menu-btn" data-testid="topbar-menu-btn" type="button" (click)="layout.toggleNav()" aria-label="Open menu">
+      <lucide-icon [img]="Menu" [size]="26"></lucide-icon>
+    </button>
+    <img class="mobile-logo" data-testid="topbar-mobile-logo" [src]="logoUrl()" alt="Logo">
+
+  <div class="topbar-actions" data-testid="topbar-actions">
+    <button class="icon-btn" type="button" (click)="goToMessages()" data-testid="topbar-messages-btn" data-tooltip="Messages">
+      <lucide-icon [img]="Bell" [size]="18"></lucide-icon>
+      @if (notificationCount() > 0) {
+        <span class="badge" data-testid="topbar-notification-badge">{{ notificationCount() }}</span>
+      }
+    </button>
+
+    <button class="icon-btn" type="button" (click)="onSettingsClick()" data-tooltip="Settings" data-testid="topbar-settings-btn">
+      <lucide-icon [img]="Settings" [size]="18"></lucide-icon>
+    </button>
+
+    <div class="user-card" data-testid="topbar-user-card">
+      <div class="profile-menu-wrapper" data-testid="topbar-profile-menu-wrapper">
+      <button class="avatar avatar-button"
+      data-testid="topbar-avatar-btn"
+      type="button"
+      (click)="toggleProfileMenu()"
+      [attr.aria-expanded]="isProfileOpen"
+      aria-label="Open profile menu">{{ getUserInitials(userName()) }}</button>
+      <lucide-icon class="avatar-chevron" data-testid="topbar-avatar-chevron" [img]="ChevronDown" [size]="20" (click)="toggleProfileMenu()"></lucide-icon>
+       @if (isProfileOpen) {
+        <div class="profile-dropdown" data-testid="topbar-profile-dropdown">
+ 
+          <div class="profile-user-name" data-testid="topbar-profile-user-name">{{ userName() }}</div>
+
+          <div class="profile-section-title" data-testid="topbar-profile-section-title">Manage</div>
+ 
+          <button class="profile-menu-item" type="button" data-testid="topbar-change-password-menu-item" (click)="openChangePassword()">
+            <lucide-icon [img]="RotateCcwKey" [size]="18"></lucide-icon>
+            <span>Change Password</span>
+          </button>
+
+          <button class="profile-menu-item" type="button" data-testid="topbar-user-manual-menu-item" (click)="openUserManual()">
+            <lucide-icon [img]="BookOpen" [size]="18"></lucide-icon>
+            <span>User Manual</span>
+          </button>
+
+          <button class="profile-menu-item mobile-only" type="button" data-testid="topbar-mobile-sign-out-menu-item" (click)="isProfileOpen = false; onLogout()">
+            <lucide-icon [img]="LogOut" [size]="18"></lucide-icon>
+            <span>Sign out</span>
+          </button>
+        </div>
+      }
+      </div>
+      <div class="user-text" data-testid="topbar-user-text">
+        <span class="name" data-testid="topbar-user-name">{{ userName() }}</span>
+      </div>
+      <button class="logout-btn" type="button" data-testid="topbar-logout-btn" (click)="onLogout()" data-tooltip="Sign out">
+        <lucide-icon [img]="LogOut" [size]="16"></lucide-icon>
+      </button>
+    </div>
+  </div>
+  </div>
+
+    @if (AI_SEARCH) {
+    <div class="smart-search-wrapper" data-testid="topbar-search-wrapper">
+    <div class="search-bar" data-testid="topbar-search-bar">
+
+      <lucide-icon
+        [img]="Sparkles"
+        [size]="16"
+        class="search-lead-icon"
+        data-testid="topbar-search-lead-icon">
+      </lucide-icon>
+
+      <input
+        type="text"
+        data-testid="topbar-search-input"
+        [value]="searchText"
+        (input)="onSearch($event)"
+        (keydown)="onSearchKeydown($event)"
+        placeholder="Smart Search for records..."
+        maxlength="256"
+      />
+
+      <button
+        class="search-icon-btn"
+        data-testid="topbar-search-btn"
+        type="button"
+        [disabled]="isSearching"
+        (click)="onSearchTrigger()"
+      >
+        @if (isSearching) {
+          <span class="spinner" data-testid="topbar-search-spinner"></span>
+        } @else {
+          <lucide-icon
+            [img]="Search"
+            [size]="17">
+          </lucide-icon>
+        }
+      </button>
+
+      <button
+        class="advanced-link"
+        data-testid="topbar-advanced-search-btn"
+        type="button"
+        (click)="onAdvancedClick()">
+        Advanced
+      </button>
+
+    </div>
+    <div class="smart-search-disclaimer" data-testid="topbar-search-disclaimer">
+      <lucide-icon [img]="Info" [size]="12"></lucide-icon>
+      <span>AI can make mistakes. Please review the results before taking action.</span>
+    </div>
+    </div>
+  }
+
+  @if (isChangePasswordOpen) {
+    <div class="change-password-overlay" data-testid="topbar-change-password-overlay" (click)="closeChangePassword()">
+      <div class="change-password-modal" data-testid="topbar-change-password-modal" (click)="$event.stopPropagation()">
+        <div class="change-password-header" data-testid="topbar-change-password-header">
+          <div>
+            <h2 data-testid="topbar-change-password-title">Change Password</h2>
+            <p data-testid="topbar-change-password-subtitle">Update the password for your account.</p>
+          </div>
+        </div>
+ 
+        <form
+          class="change-password-fields"
+          data-testid="topbar-change-password-form"
+          [formGroup]="passwordForm"
+          (ngSubmit)="changePassword()"
+        >
+          <div class="change-password-field">
+  <label for="oldPassword" data-testid="topbar-change-password-current-label">Current Password<span class="required-asterisk">*</span></label>
+  <div class="password-control">
+    <input
+      id="oldPassword"
+      data-testid="topbar-change-password-current-input"
+      [type]="showOldPassword ? 'text' : 'password'"
+      formControlName="oldPassword"
+      autocomplete="current-password"
+      placeholder="Enter current password"
+    />
+    <button
+      type="button"
+      (click)="showOldPassword = !showOldPassword"
+      data-testid="topbar-change-password-current-toggle-btn"
+      [attr.aria-label]="showOldPassword ? 'Hide password' : 'Show password'"
+    >
+      <lucide-icon [img]="showOldPassword ? Eye : EyeOff" [size]="17"></lucide-icon>
+    </button>
+  </div>
+  @if (passwordForm.get('oldPassword')?.touched && passwordForm.get('oldPassword')?.hasError('required')) {
+    <span class="password-error" data-testid="topbar-change-password-current-error">Current password is required.</span>
+  }
+</div>
+ 
+          <div class="change-password-field">
+            <label for="newPassword" data-testid="topbar-change-password-new-label">New Password <span class="required-asterisk">*</span></label>
+            <div class="password-control">
+              <input
+                id="newPassword"
+                data-testid="topbar-change-password-new-input"
+                [type]="showNewPassword ? 'text' : 'password'"
+                formControlName="newPassword"
+                (input)="onNewPasswordInput()"
+                (blur)="validateNewPassword()"
+                autocomplete="new-password"
+                placeholder="Enter new password"
+              />
+              <button
+                type="button"
+                (click)="showNewPassword = !showNewPassword"
+                data-testid="topbar-change-password-new-toggle-btn"
+                [attr.aria-label]="showNewPassword ? 'Hide password' : 'Show password'"
+              >
+                <lucide-icon [img]="showNewPassword ? Eye : EyeOff" [size]="17"></lucide-icon>
+              </button>
+            </div>
+            @if (passwordForm.get('newPassword')?.touched && passwordForm.get('newPassword')?.hasError('required')) {
+              <span class="password-error" data-testid="topbar-change-password-new-error">New password is required.</span>
+            }
+            @if (isValidatingPassword) {
+              <span class="password-validation-status" data-testid="topbar-change-password-validating-status">Validating password…</span>
+            }
+            @if (passwordValidationErrors.length > 0) {
+              <div class="password-rules-errors" data-testid="topbar-change-password-rules-errors">
+                @for (error of passwordValidationErrors; track error) {
+                  <div>{{ error }}</div>
+                }
+              </div>
+            }
+          </div>
+ 
+          <div class="change-password-field confirm-password-field" data-testid="topbar-change-password-confirm-field">
+            <label for="confirmPassword" data-testid="topbar-change-password-confirm-label">Confirm New Password <span class="required-asterisk">*</span></label>
+            <div class="password-control">
+              <input
+                id="confirmPassword"
+                data-testid="topbar-change-password-confirm-input"
+                [type]="showConfirmPassword ? 'text' : 'password'"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+                placeholder="Confirm new password"
+              />
+              <button
+                type="button"
+                (click)="showConfirmPassword = !showConfirmPassword"
+                data-testid="topbar-change-password-confirm-toggle-btn"
+                [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'"
+              >
+                <lucide-icon [img]="showConfirmPassword ? Eye : EyeOff" [size]="17"></lucide-icon>
+              </button>
+            </div>
+            @if (passwordsDoNotMatch) {
+              <span class="password-error" data-testid="topbar-change-password-confirm-error">New passwords do not match.</span>
+            }
+          </div>
+ 
+          <div class="change-password-actions" data-testid="topbar-change-password-actions">
+            <button type="button" class="btn-cancel" data-testid="topbar-change-password-cancel-btn" (click)="closeChangePassword()">
+              Cancel
+            </button>
+ 
+            <button type="submit" class="btn-submit" data-testid="topbar-change-password-submit-btn" [disabled]="!canChangePassword">
+              {{ isChangingPassword ? 'Saving...' : 'Change Password' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</header>

@@ -1,0 +1,1673 @@
+<div class="page-header">
+    <a class="back-link" data-testid="review-back-link" (click)="goBack()">← Back to {{routefrom}}</a>
+
+    <div class="header-row">
+        <h2 data-testid="review-document-title">{{ documentTitle() }}</h2>
+
+            <div class="header-right">
+
+                <span class="workflow-lookup-status" data-testid="review-workflow-lookup-status" *ngIf="WORKFLOW && workflowLookupError()">
+                    {{ workflowLookupError() }}
+                    <button type="button" (click)="retryWorkflowLookup()" data-testid="review-workflow-lookup-retry-btn">Retry</button>
+                </span>
+                <button
+                    type="button"
+                    class="download-btn versioning-header-btn" data-testid="review-add-versioning-btn"
+                    [disabled]="!activeRecord()"
+                    (click)="openVersioningPopup()">
+
+                    <lucide-icon [img]="FileText" [size]="14"></lucide-icon>
+
+                    <span>Add Versioning</span>
+                </button>
+                <button
+                    *ngIf="hasStartWorkflowPermission()"
+                    type="button"
+                    class="workflow-header-btn" data-testid="review-add-workflow-btn"
+                    (click)="openWorkflowAction()"
+                    [disabled]="workflowLoading() || !activeRecord()">
+
+                    <lucide-icon [img]="Workflow" [size]="15"></lucide-icon>
+                    <span>Add Workflow</span>
+                </button>
+                <button
+                    *ngIf="WORKFLOW && hasWorkflow()"
+                    type="button"
+                    class="workflow-header-btn workflow-view-header-btn" data-testid="review-view-workflow-btn"
+                    (click)="viewWorkflow()"
+                    [disabled]="workflowLoading()">
+
+                    <lucide-icon [img]="Workflow" [size]="15"></lucide-icon>
+                    <span>
+                        View Workflow{{ workflowList().length > 1 ? 's' : '' }}
+                    </span>
+                </button>
+
+                <button
+                    type="button"
+                    class="download-btn comments-header-btn" data-testid="review-add-comments-btn"
+                    [disabled]="!activeRecord()"
+                    (click)="openCommentsPopup()">
+                    <lucide-icon [img]="MessageSquare" [size]="14"></lucide-icon>
+                    Add Comments
+                </button>
+
+                <button
+                    type="button"
+                    class="download-btn" data-testid="review-download-btn"
+                    (click)="downloadActiveRecord()">
+
+                    <lucide-icon
+                        [img]="Download"
+                        [size]="14">
+                    </lucide-icon>
+
+                    <span class="btn-label">Download</span>
+
+                </button>
+
+            </div>
+    </div>
+</div>
+ <div class="meta-state-msg" data-testid="review-no-document-message" *ngIf="!loadingMetadata() && !activeRecord()">
+                No document selected.
+            </div>
+
+<!-- MOBILE TABS (visible only on small screens) -->
+<nav class="mobile-tabs" data-testid="review-mobile-tabs" *ngIf="activeRecord()" aria-label="Document sections">
+    <button type="button" data-testid="review-mobile-tab-document" [class.active]="mobileView() === 'document'" (click)="setMobileTab('document')">Document</button>
+    <button type="button" data-testid="review-mobile-tab-metadata" [class.active]="mobileView() === 'panel' && activeTab() === 'metadata'" (click)="setMobileTab('metadata')">Meta Data</button>
+    <button type="button" data-testid="review-mobile-tab-edit" *ngIf="hasEditPermission()" [class.active]="mobileView() === 'panel' && activeTab() === 'edit'" (click)="setMobileTab('edit')">Edit</button>
+    <button type="button" data-testid="review-mobile-tab-versions" [class.active]="mobileView() === 'panel' && activeTab() === 'versions'"(click)="setMobileTab('versions')">Versions</button>
+    <button type="button" data-testid="review-mobile-tab-history" [class.active]="mobileView() === 'panel' && activeTab() === 'history'" (click)="setMobileTab('history')">History</button>
+</nav>
+
+<div class="review-page" data-testid="review-page" #reviewPage
+     [class.mobile-doc]="mobileView() === 'document'"
+     [class.mobile-panel]="mobileView() === 'panel'"
+     *ngIf="!(!loadingMetadata() && !activeRecord())">
+     <div
+        class="resize-overlay"
+        *ngIf="resizing()"
+        (mousemove)="onMouseMove($event)"
+        (mouseup)="stopResize()">
+    </div>
+
+    <!-- LEFT PANEL — DOCUMENT LIST (multi-doc mode) OR COMMENTS (single-doc mode) -->
+    <aside class="doc-list-panel" data-testid="review-doc-list" aria-label="Document list" [style.flexBasis.px]="queueWidth()" *ngIf="!singleDocMode()">
+        <div class="comments-header">
+            <h2 data-testid="review-doc-list-title">Documents ({{ selectedRecords().length }})</h2>
+            <span class="save-tag" data-testid="review-doc-list-tag">From bulk selection</span>
+        </div>
+
+        <div class="doc-list-body full-height">
+            <div
+                class="doc-list-item" [attr.data-testid]="'review-doc-item-' + r.id"
+                *ngFor="let r of selectedRecords()"
+                [class.active]="r.id === activeRecordId()"
+                (click)="selectRecord(r)">
+                <div class="doc-icon">📄</div>
+                <div class="doc-info">
+                    <span class="doc-name" [attr.data-testid]="'review-doc-item-name-' + r.id">{{ r.fileName }}</span>
+                    <span class="doc-type" [attr.data-testid]="'review-doc-item-type-' + r.id">{{ r.docType }}</span>
+                </div>
+            </div>
+
+            <div class="no-docs" data-testid="review-doc-list-empty" *ngIf="selectedRecords().length === 0">
+                No documents selected. Go back to Records and tick some rows, then click Bulk action.
+            </div>
+        </div>
+    </aside>
+
+    <!-- LEFT PANEL — COMMENTS (single-doc mode) -->
+    <aside class="doc-list-panel comments-panel-left" data-testid="review-comments-panel" aria-label="Comments" [style.flexBasis.px]="queueWidth()" *ngIf="singleDocMode()">
+        <div class="comments-header">
+            <h2 data-testid="review-comments-panel-title">Comments</h2>
+            <p data-testid="review-comments-panel-hint">Type @ to mention a teammate, or yourself for a reminder.</p>
+        </div>
+
+        <div class="comments-body">
+            <div class="comment-input-wrap">
+                <textarea
+                    #commentInput data-testid="review-comments-panel-input"
+                    rows="3"
+                    placeholder="e.g. @Maya Chen — confirm invoice total against PO…"
+                    [(ngModel)]="newCommentText"
+                    (input)="onCommentInput($event)"
+                    (keydown)="onCommentKeydown($event)"
+                    (blur)="onCommentBlur()">
+                </textarea>
+
+                <div class="mention-dropdown" data-testid="review-comments-panel-mention-dropdown" *ngIf="mentionQuery() !== null && mentionResults().length">
+                    <button
+                        type="button"
+                        class="mention-option" [attr.data-testid]="'review-comments-panel-mention-option-' + m.name"
+                        *ngFor="let m of mentionResults(); let i = index"
+                        [class.active]="i === mentionActiveIndex()"
+                        (mousedown)="$event.preventDefault(); selectMention(m)">
+                        <span class="mention-avatar" [style.background]="m.color">{{ m.initials }}</span>
+                        <span class="mention-name">{{ m.name }}</span>
+                    </button>
+                </div>
+            </div>
+
+            <button
+                type="button"
+                class="add-comment-btn" data-testid="review-comments-panel-add-btn"
+                [disabled]="!newCommentText.trim()"
+                (click)="addComment()">
+                Add comment
+            </button>
+
+            <div class="comment-list" data-testid="review-comments-panel-list">
+                <div *ngIf="loadingComments()" data-testid="review-comments-panel-loading" class="meta-state-msg">
+                    Loading comments…
+                </div>
+
+                <div class="comment-item" [attr.data-testid]="'review-comments-panel-item-' + c.id" *ngFor="let c of comments()">
+                    <div class="comment-avatar" [attr.data-testid]="'review-comments-panel-avatar-' + c.id" [style.background]="c.color">{{ c.initials }}</div>
+                    <div class="comment-content">
+                        <div class="comment-top">
+                            <span class="comment-author" [attr.data-testid]="'review-comments-panel-author-' + c.id">{{ c.author }}</span>
+                            <button type="button" class="delete-link" [attr.data-testid]="'review-comments-panel-delete-btn-' + c.id" (click)="deleteComment(c)">Delete</button>
+                        </div>
+                        <div class="comment-date" [attr.data-testid]="'review-comments-panel-date-' + c.id">{{ formatRelativeTime(c.createdAt) }}</div>
+                        <p class="comment-text" [attr.data-testid]="'review-comments-panel-text-' + c.id">{{ c.text }}</p>
+                    </div>
+                </div>
+
+                <div class="meta-state-msg" data-testid="review-comments-panel-empty" *ngIf="!loadingComments() && comments().length === 0">
+                    No comments yet.
+                </div>
+            </div>
+        </div>
+    </aside>
+   
+<div
+    class="splitter" data-testid="review-splitter-left"
+    tabindex="0"
+    role="separator"
+    aria-orientation="vertical"
+    [class.active]="resizing() === 'left'"
+    (mousedown)="startResize($event, 'left')">
+</div>
+
+    <!-- CENTER PANEL — PDF VIEWER (ngx-extended-pdf-viewer) -->
+    <section class="pdf-panel" data-testid="review-pdf-panel">
+
+        <div class="pdf-toolbar" data-testid="review-pdf-toolbar">
+            <div class="toolbar-group">
+                <button type="button" data-testid="review-pdf-scroll-btn" [class.active-tool]="handToolActive()" (click)="setHandTool(true)" title="Scroll" aria-label="Scroll">
+                    <lucide-icon [img]="Hand" [size]="16"></lucide-icon><span class="btn-label">Scroll</span>
+                </button>
+                <button type="button" data-testid="review-pdf-select-text-btn" [class.active-tool]="!handToolActive()" (click)="setHandTool(false)" title="Select text" aria-label="Select text">
+                    <lucide-icon [img]="TypeIcon" [size]="16"></lucide-icon><span class="btn-label">Select text</span>
+                </button>
+            </div>
+
+            <div class="toolbar-group page-group">
+                <button type="button" data-testid="review-pdf-prev-page-btn" (click)="previousPage()">‹</button>
+                <span class="page-indicator" data-testid="review-pdf-page-indicator">{{ currentPage() }} of {{ totalPages() }}</span>
+                <button type="button" data-testid="review-pdf-next-page-btn" (click)="nextPage()">›</button>
+            </div>
+
+            <div class="toolbar-group zoom-group">
+                <button type="button" data-testid="review-pdf-zoom-out-btn" (click)="zoomOut()">−</button>
+                <span data-testid="review-pdf-zoom-indicator">{{ zoom() === 'auto' ? 'Auto' : zoom() + '%' }}</span>
+                <button type="button" data-testid="review-pdf-zoom-in-btn" (click)="zoomIn()">+</button>
+            </div>
+
+            <div class="toolbar-group">
+                <button type="button" data-testid="review-pdf-fit-btn" [class.active-tool]="fitActive()" (click)="fitWidth()" title="Fit" aria-label="Fit"><lucide-icon [img]="Maximize" [size]="16"></lucide-icon><span class="btn-label">Fit</span></button>
+                <button type="button" data-testid="review-pdf-rotate-btn" (click)="rotate()">⟳</button>
+            </div>
+
+            <div class="toolbar-group">
+                <button
+                    type="button"
+                    class="magnifier-toggle" data-testid="review-pdf-magnifier-btn"
+                    [class.active-tool]="magnifierEnabled()"
+                    [attr.aria-pressed]="magnifierEnabled()"
+                    [title]="magnifierEnabled() ? 'Turn magnifier off' : 'Turn magnifier on'"
+                    (click)="toggleMagnifier()">
+                    <lucide-icon [img]="ZoomIn" size="16"></lucide-icon>
+                    <span>Magnifier {{ magnifierEnabled() ? 'On' : 'Off' }}</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="pdf-canvas" data-testid="review-pdf-canvas" [class.magnifier-active]="magnifierEnabled()">
+
+            <!-- PDF LOADING OVERLAY -->
+            <div class="pdf-loading-overlay" data-testid="review-pdf-loading" *ngIf="loadingPdf()">
+                <div class="pdf-loading-box">
+                    <div class="pdf-loader"></div>
+
+                    <div class="pdf-loading-title">
+                        Loading document
+                    </div>
+
+                    <div class="pdf-loading-subtitle">
+                        Preparing document preview…
+                    </div>
+                </div>
+            </div>
+
+            <!-- PDF ERROR -->
+            <div class="pdf-state-msg error" data-testid="review-pdf-error" *ngIf="!loadingPdf() && pdfError()">
+                {{ pdfError() }}
+            </div>
+
+            <!-- EMPTY STATE -->
+            <div
+                class="pdf-state-msg" data-testid="review-pdf-empty"
+                *ngIf="!loadingPdf() && !pdfError() && !pdfSrc() && !imagePreviewUrl()">
+                Select a document from the list to preview it.
+            </div>
+
+            <img
+                *ngIf="imagePreviewUrl() as imageUrl"
+                [src]="imageUrl"
+                [alt]="activeRecord()?.fileName || 'Document preview'"
+                class="image-preview" data-testid="review-image-preview" />
+
+            <ngx-extended-pdf-viewer data-testid="review-pdf-viewer"
+                *ngIf="pdfSrc() as src"
+                [src]="src"
+                [httpHeaders]="pdfHttpHeaders()"
+                [page]="currentPage()"
+                [zoom]="zoom()"
+                [rotation]="rotation()"
+                [textLayer]="true"
+                [handTool]="handToolActive()"
+                [showHandToolButton]="false"
+                (pageRendered)="onPageRendered($event)"
+                (pdfLoaded)="pdfLoaded($event)"
+                height="100%"
+                [showToolbar]="false"
+                [showSidebarButton]="false"
+                [showFindButton]="false"
+                [showOpenFileButton]="false"
+                [showPrintButton]="false"
+                [showDownloadButton]="false"
+                [showPresentationModeButton]="false"
+                [showPropertiesButton]="false"
+                [showSecondaryToolbarButton]="false"
+                (mousemove)="onPdfMouseMove($event)"
+                (mouseleave)="onPdfMouseLeave()">
+            </ngx-extended-pdf-viewer>
+<div
+  #pdfMagnifierContainer
+  class="pdf-magnifier-container">
+
+  <div
+    *ngIf="magnifier() as mag"
+    class="pdf-magnifier" data-testid="review-pdf-magnifier"
+    [style.left.px]="mag.left"
+    [style.top.px]="mag.top"
+    [style.width.px]="MAG_WIDTH"
+    [style.height.px]="MAG_HEIGHT"
+    [style.background-image]="'url(' + mag.image + ')'"
+    [style.background-size]="mag.backgroundSize"
+    [style.background-position]="mag.backgroundPosition">
+
+    <div
+      *ngIf="mag.highlight as h"
+      class="magnifier-highlight"
+      [style.left.px]="h.left"
+      [style.top.px]="h.top"
+      [style.width.px]="h.width"
+      [style.height.px]="h.height">
+    </div>
+
+  </div>
+</div>
+        </div>
+        
+    </section>
+        <div
+        class="splitter" data-testid="review-splitter-right"
+        role="separator"
+        aria-label="Resize metadata panel"
+        aria-orientation="vertical"
+        [class.active]="resizing() === 'right'"
+        (mousedown)="startResize($event, 'right')">
+    </div>
+
+
+    <!-- RIGHT PANEL — TABBED: Metadata / Edit / History (NO COMMENTS in single doc mode) -->
+    <aside class="metadata-panel" data-testid="review-metadata-panel" aria-label="Document metadata" [style.flexBasis.px]="metadataWidth()">
+
+        <div class="meta-header">
+            <div>
+                <h2 data-testid="review-doc-type-label">{{ docTypeLabel() || 'Document' }}</h2>
+            </div>
+        </div>
+
+        <div class="tab-row" data-testid="review-tabs">
+
+            <button
+                type="button"
+                [class.tab-active]="activeTab() === 'metadata'" data-testid="review-tab-metadata"
+                (click)="setTab('metadata')">
+                Metadata
+            </button>
+
+            <button
+                *ngIf="hasEditPermission()"
+                type="button"
+                [class.tab-active]="activeTab() === 'edit'" data-testid="review-tab-edit"
+                (click)="setTab('edit')">
+                Edit
+            </button>
+
+            <!-- VERSIONS TAB -->
+            <button
+                type="button"
+                [class.tab-active]="activeTab() === 'versions'" data-testid="review-tab-versions"
+                (click)="setTab('versions')">
+
+                Versions
+
+                <span
+                    class="version-tab-count" data-testid="review-tab-versions-count"
+                    *ngIf="documentVersions().length > 0">
+                    {{ documentVersions().length }}
+                </span>
+
+            </button>
+
+            <button
+                type="button"
+                [class.tab-active]="activeTab() === 'history'" data-testid="review-tab-history"
+                (click)="setTab('history')">
+                History
+            </button>
+
+            <button
+                type="button"
+                [class.tab-active]="activeTab() === 'comments'" data-testid="review-tab-comments"
+                (click)="setTab('comments')"
+                *ngIf="!singleDocMode()">
+                Comments
+            </button>
+
+        </div>
+
+
+        <!-- METADATA TAB -->
+        <div class="metadata-body" data-testid="review-metadata-body" *ngIf="activeTab() === 'metadata'">
+
+            <div class="meta-state-msg" data-testid="review-metadata-loading" *ngIf="loadingMetadata()">
+                Loading fields…
+            </div>
+
+           
+
+            <div class="meta-state-msg" data-testid="review-metadata-empty" *ngIf="!loadingMetadata() && activeRecord() && metadataFields().length === 0">
+                No metadata fields found for this document type.
+            </div>
+
+            <div class="metadata-field" [attr.data-testid]="'review-meta-field-' + f.label" *ngFor="let f of metadataFields()">
+                <div class="field-top">
+                    <span class="field-label" [attr.data-testid]="'review-meta-label-' + f.label">{{ f.label }}</span>
+                    <span class="field-check" [attr.data-testid]="'review-meta-verified-' + f.label" *ngIf="f.verified">✓</span>
+                </div>
+                <div class="field-value" [attr.data-testid]="'review-meta-value-' + f.label">{{ f.value }}</div>
+            </div>
+        </div>
+
+
+        <!-- EDIT TAB -->
+        <div
+            class="metadata-body" data-testid="review-edit-body"
+            *ngIf="activeTab() === 'edit' && hasEditPermission()">
+
+            <div class="meta-state-msg" data-testid="review-edit-loading" *ngIf="loadingEditFields()">
+                Loading fields…
+            </div>
+
+            <ng-container *ngIf="!loadingEditFields()">
+
+                <div class="form-group" [attr.data-testid]="'review-edit-' + field.fieldName + '-group'" *ngFor="let field of editFields()">
+                    <label [attr.data-testid]="'review-edit-' + field.fieldName + '-label'">
+                        {{ field.label }}
+                        <span class="required" [attr.data-testid]="'review-edit-' + field.fieldName + '-required'" *ngIf="field.required">*</span>
+                    </label>
+
+                    <input
+                        *ngIf="field.fieldType === 'text'" [attr.data-testid]="'review-edit-' + field.fieldName + '-input'"
+                        type="text"
+                        [readonly]="field.disabled"
+                        [maxlength]="field.maxLen || 9999"
+                        [ngModel]="getEditValue(field.fieldName)"
+                        (ngModelChange)="setEditValue(field.fieldName, $event)">
+
+                    <input
+                        *ngIf="field.fieldType === 'number'" [attr.data-testid]="'review-edit-' + field.fieldName + '-input'"
+                        type="number"
+                        [ngModel]="getEditValue(field.fieldName)"
+                        (ngModelChange)="setEditValue(field.fieldName, $event)">
+
+                    <input
+                        *ngIf="field.fieldType === 'date'" [attr.data-testid]="'review-edit-' + field.fieldName + '-input'"
+                        type="date"
+                        [ngModel]="getEditValue(field.fieldName)"
+                        (ngModelChange)="setEditValue(field.fieldName, $event)">
+
+                   <div class="autocomplete-wrapper" *ngIf="field.fieldType === 'select'">
+    <input
+        type="text" [attr.data-testid]="'review-edit-' + field.fieldName + '-input'"
+        [placeholder]="'Search ' + field.label.toLowerCase() + '...'"
+        [ngModel]="getEditValue(field.fieldName)"
+        (input)="filterEditOptions(field, $event)"
+        (focus)="activeEditField.set(field.fieldName)"
+        (blur)="onEditFieldBlur(field)"
+        autocomplete="off">
+
+    <div class="autocomplete-options" [attr.data-testid]="'review-edit-' + field.fieldName + '-options'" *ngIf="activeEditField() === field.fieldName">
+        <div
+            class="autocomplete-option" [attr.data-testid]="'review-edit-' + field.fieldName + '-option-' + opt"
+            *ngFor="let opt of getFilteredEditOptions(field)"
+            (mousedown)="onEditOptionSelected(field, opt)">
+            {{ opt }}
+        </div>
+
+        <div class="autocomplete-empty" [attr.data-testid]="'review-edit-' + field.fieldName + '-no-results'" *ngIf="getFilteredEditOptions(field).length === 0">
+            No results found
+        </div>
+    </div>
+</div>
+
+ <div class="toggle-row" *ngIf="field.fieldType === 'checkbox'">
+                        <button
+                            type="button"
+                            class="toggle-switch" [attr.data-testid]="'review-edit-' + field.fieldName + '-toggle'"
+                            [class.on]="isEditCheckboxOn(field)"
+                            (click)="toggleEditCheckboxField(field)"
+                            role="switch"
+                            [attr.aria-checked]="isEditCheckboxOn(field)">
+                            <span class="toggle-knob"></span>
+                        </button>
+                        <span class="toggle-text" [attr.data-testid]="'review-edit-' + field.fieldName + '-toggle-text'" [class.on]="isEditCheckboxOn(field)">
+                            {{ isEditCheckboxOn(field) ? field.onLabel : field.offLabel }}
+                        </span>
+                    </div>
+
+                    <app-browse [attr.data-testid]="'review-edit-' + field.fieldName + '-browse'"
+                        *ngIf="field.fieldType === 'popup'"
+                        [field]="field"
+                        [value]="getEditValue(field.fieldName)"
+                        [displayHint]="editLookupText(field.fieldName)"
+                        (valueChange)="onEditPopupValueChange(field, $event)"
+                        (selected)="onEditPopupSelected(field, $event)">
+                    </app-browse>
+                </div>
+
+                <div class="meta-state-msg" data-testid="review-edit-empty" *ngIf="editFields().length === 0">
+                    No editable fields for this document type.
+                </div>
+
+            </ng-container>
+
+            <div class="filing-error" data-testid="review-edit-error" *ngIf="editSaveError()">
+                {{ editSaveError() }}
+            </div>
+
+        </div>
+
+<!-- ==================================================
+     VERSIONS TAB
+================================================== -->
+
+<div
+    class="metadata-body versions-body" data-testid="review-versions-body"
+    *ngIf="activeTab() === 'versions'">
+
+    <!-- LOADING -->
+    <div
+        class="meta-state-msg" data-testid="review-versions-loading"
+        *ngIf="loadingVersions()">
+
+        <span>Loading document versions...</span>
+
+    </div>
+
+    <!-- ERROR -->
+    <div
+        class="versions-error" data-testid="review-versions-error"
+        *ngIf="!loadingVersions() && versionsError()">
+
+        {{ versionsError() }}
+
+        <button
+            type="button" data-testid="review-versions-retry-btn"
+            (click)="loadVersionsAgain()">
+
+            Retry
+
+        </button>
+
+    </div>
+
+    <!-- EMPTY -->
+    <div
+        class="meta-state-msg" data-testid="review-versions-empty"
+        *ngIf="
+            !loadingVersions() &&
+            !versionsError() &&
+            documentVersions().length === 0">
+
+        No versions found for this document.
+
+    </div>
+
+    <!-- VERSION SUMMARY -->
+    <div
+        class="versions-summary" data-testid="review-versions-summary"
+        *ngIf="!loadingVersions() && documentVersions().length > 0">
+
+        <div class="versions-summary-icon">
+            <lucide-icon [img]="FileText" [size]="20"></lucide-icon>
+        </div>
+
+        <div class="versions-summary-text">
+
+            <strong data-testid="review-versions-count">
+                {{ documentVersions().length }} Versions
+            </strong>
+
+            <span data-testid="review-versions-latest">
+                Latest version:
+                {{ latestVersion()?.versionNo }}
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- VERSION LIST -->
+    <div
+        class="version-list" data-testid="review-version-list"
+        *ngIf="!loadingVersions() && documentVersions().length > 0">
+
+        <div
+            class="version-card" [attr.data-testid]="'review-version-card-' + version.versionNo"
+            *ngFor="let version of documentVersions()"
+            [class.latest-version-card]="isLatestVersion(version)"
+            [class.current-version-card]="version.isCurrent"
+            [class.selected-version-card]="selectedVersionId() === version.id.toString()"
+            role="button"
+            tabindex="0"
+            (click)="selectDocumentVersion(version)"
+            (keydown.enter)="selectDocumentVersion(version)">
+
+            <!-- VERSION HEADER -->
+            <div class="version-card-header">
+
+                <div class="version-number">
+
+                    <div class="version-file-icon">
+                        <lucide-icon
+                            [img]="FileText"
+                            [size]="19">
+                        </lucide-icon>
+                    </div>
+
+                    <div>
+                        <strong [attr.data-testid]="'review-version-title-' + version.versionNo">
+                            Version {{ version.versionNo }}
+                        </strong>
+
+                        <span [attr.data-testid]="'review-version-doc-id-' + version.versionNo">
+                            Document ID: {{ version.id }}
+                        </span>
+                    </div>
+
+                </div>
+
+                <!-- STATUS BADGES -->
+                <div class="version-status">
+
+                    <span
+                        class="version-badge latest" [attr.data-testid]="'review-version-badge-latest-' + version.versionNo"
+                        *ngIf="isLatestVersion(version)">
+
+                        Latest
+
+                    </span>
+
+                    <span
+                        class="version-badge current" [attr.data-testid]="'review-version-badge-current-' + version.versionNo"
+                        *ngIf="isCurrentVersion(version)">
+
+                        Current
+
+                    </span>
+
+                    <span
+                        class="version-badge previous" [attr.data-testid]="'review-version-badge-previous-' + version.versionNo"
+                        *ngIf="!isCurrentVersion(version) && !isLatestVersion(version)">
+
+                        Previous
+
+                    </span>
+
+                    <button
+                        type="button"
+                        class="make-current-btn"
+                        *ngIf="!isCurrentVersion(version)"
+                        [disabled]="revertingVersionId() !== null"
+                        (click)="makeVersionCurrent(version, $event)">
+                        {{ revertingVersionId() === version.id ? 'Restoring…' : 'Make current' }}
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- FILE NAME -->
+            <div class="version-filename" [attr.data-testid]="'review-version-filename-' + version.versionNo">
+
+                <lucide-icon
+                    [img]="FileText"
+                    [size]="15">
+                </lucide-icon>
+
+                <span>{{ version.filename }}</span>
+
+            </div>
+
+            <!-- VERSION DETAILS -->
+            <div class="version-details">
+
+                <div class="version-detail-item">
+
+                    <span class="version-detail-label">
+                        Versioned By
+                    </span>
+
+                    <strong [attr.data-testid]="'review-version-by-' + version.versionNo">
+                        {{ version.versionedBy || version.filedby || 'Unknown' }}
+                    </strong>
+
+                </div>
+
+                <div class="version-detail-item">
+
+                    <span class="version-detail-label">
+                        Versioned At
+                    </span>
+
+                    <strong [attr.data-testid]="'review-version-at-' + version.versionNo">
+                        {{
+                            version.versionedAt || version.created
+                                ? (version.versionedAt || version.created | date:'dd/MM/yyyy HH:mm')
+                                : 'Unknown'
+                        }}
+                    </strong>
+
+                </div>
+
+                <div class="version-detail-item">
+
+                    <span class="version-detail-label">
+                        File Size
+                    </span>
+
+                    <strong [attr.data-testid]="'review-version-size-' + version.versionNo">
+                        {{ formatVersionSize(version.documentSize) }}
+                    </strong>
+
+                </div>
+
+                <div class="version-detail-item">
+
+                    <span class="version-detail-label">
+                        File Type
+                    </span>
+
+                    <strong [attr.data-testid]="'review-version-type-' + version.versionNo">
+                        {{ version.mimeType || 'Unknown' }}
+                    </strong>
+
+                </div>
+
+                <div class="version-detail-item">
+
+                    <span class="version-detail-label">
+                        Metadata Form
+                    </span>
+
+                    <strong [attr.data-testid]="'review-version-form-' + version.versionNo">
+                        {{ version.metadataFormName?.formName || 'Unknown' }}
+                    </strong>
+
+                </div>
+
+                <div class="version-detail-item">
+
+                    <span class="version-detail-label">
+                        AI Indexed
+                    </span>
+
+                    <strong [attr.data-testid]="'review-version-ai-indexed-' + version.versionNo">
+                        {{ version.isAiindex ? 'Yes' : 'No' }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <!-- CURRENT VERSION STATUS -->
+            <div class="version-current-info">
+
+                <!-- <span
+                    class="current-indicator"
+                    [class.current-true]="version.isCurrent"
+                    [class.current-false]="!version.isCurrent">
+
+                    <span class="status-dot"></span>
+
+                    isCurrent: {{ version.isCurrent }}
+
+                </span> -->
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+        <!-- HISTORY TAB -->
+<div class="metadata-body" data-testid="review-history-body" *ngIf="activeTab() === 'history'">
+
+    <div class="meta-state-msg" data-testid="review-history-loading" *ngIf="loadingHistory()">
+        Loading history…
+    </div>
+
+    <div *ngFor="let entry of processedLogs()" class="log-entry" data-testid="review-history-entry">
+        <div class="log-header">
+            <span class="log-timestamp" data-testid="review-history-timestamp">{{ entry.created | date: 'dd/MM/yyyy HH:mm' }}</span>
+            <span class="log-user" data-testid="review-history-user">{{ entry.user }}</span>
+            <span [class]="badgeClass(entry.action)" data-testid="review-history-action">{{ badgeLabel(entry.action) }}</span>
+        </div>
+        <div class="log-summary" data-testid="review-history-summary">{{ entry.summary }}</div>
+        <div class="log-details" data-testid="review-history-details" *ngIf="entry.fields.length > 0">
+            <div *ngFor="let field of entry.fields" class="field" data-testid="review-history-field">
+                <strong>{{ field.key }}:</strong> {{ historyValue(field.key, field.value) }}
+            </div>
+        </div>
+    </div>
+
+    <div class="meta-state-msg" data-testid="review-history-empty" *ngIf="!loadingHistory() && processedLogs().length === 0">
+        No history for this document yet.
+    </div>
+
+</div>
+
+
+        <!-- COMMENTS TAB — only shown in multi-doc mode -->
+        <div class="metadata-body form-group " data-testid="review-comments-tab-body" *ngIf="activeTab() === 'comments' && !singleDocMode()">
+
+            <div class="comment-input-wrap">
+                <textarea
+                    #commentInput data-testid="review-comments-tab-input"
+                    rows="3"
+                    placeholder="e.g. @Maya Chen — confirm invoice total against PO…"
+                    [(ngModel)]="newCommentText"
+                    (input)="onCommentInput($event)"
+                    (keydown)="onCommentKeydown($event)"
+                    (blur)="onCommentBlur()">
+                </textarea>
+
+                <div class="mention-dropdown" data-testid="review-comments-tab-mention-dropdown" *ngIf="mentionQuery() !== null && mentionResults().length">
+                    <button
+                        type="button"
+                        class="mention-option" [attr.data-testid]="'review-comments-tab-mention-option-' + m.name"
+                        *ngFor="let m of mentionResults(); let i = index"
+                        [class.active]="i === mentionActiveIndex()"
+                        (mousedown)="$event.preventDefault(); selectMention(m)">
+                        <span class="mention-avatar" [style.background]="m.color">{{ m.initials }}</span>
+                        <span class="mention-name">{{ m.name }}</span>
+                    </button>
+                </div>
+            </div>
+
+            <button
+                type="button"
+                class="add-comment-btn" data-testid="review-comments-tab-add-btn"
+                [disabled]="!newCommentText.trim()"
+                (click)="addComment()">
+                Add comment
+            </button>
+
+            <div class="comment-list" data-testid="review-comments-tab-list">
+                <div class="comment-item" [attr.data-testid]="'review-comments-tab-item-' + c.id" *ngFor="let c of comments()">
+                    <div class="comment-avatar" [attr.data-testid]="'review-comments-tab-avatar-' + c.id" [style.background]="c.color">{{ c.initials }}</div>
+                    <div class="comment-content">
+                        <div class="comment-top">
+                            <span class="comment-author" [attr.data-testid]="'review-comments-tab-author-' + c.id">{{ c.author }}</span>
+                            <button type="button" class="delete-link" [attr.data-testid]="'review-comments-tab-delete-btn-' + c.id" (click)="deleteComment(c)">Delete</button>
+                        </div>
+                        <div class="comment-date" [attr.data-testid]="'review-comments-tab-date-' + c.id">{{ formatRelativeTime(c.createdAt) }}</div>
+                        <p class="comment-text" [attr.data-testid]="'review-comments-tab-text-' + c.id">{{ c.text }}</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- FOOTER — only shown on Edit tab -->
+        <div class="edit-panel-footer" data-testid="review-edit-footer" *ngIf="activeTab() === 'edit'">
+            <button type="button" class="save-btn" data-testid="review-edit-save-btn" [disabled]="savingEdit()" (click)="saveEdit()">
+                {{ savingEdit() ? 'Saving…' : 'Save changes' }}
+            </button>
+        </div>
+
+    </aside>
+
+
+</div>
+
+<!-- ADD COMMENTS POPUP -->
+<div class="comments-popup-overlay" *ngIf="commentsPopupOpen()" (click)="closeCommentsPopup()">
+    <section class="comments-popup" data-testid="review-comments-popup" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <header class="comments-popup-header">
+            <div>
+                <h2 data-testid="review-comments-popup-title">Comments</h2>
+                <p data-testid="review-comments-popup-hint">Type @ to mention a teammate.</p>
+            </div>
+            <button type="button" class="workflow-close-btn" aria-label="Close" data-testid="review-comments-popup-close-btn" (click)="closeCommentsPopup()"><lucide-icon [img]="XIcon" [size]="16"></lucide-icon></button>
+        </header>
+
+        <div class="comments-popup-body">
+            <div class="comment-input-wrap">
+                <textarea
+                    #popupCommentInput data-testid="review-comments-popup-input"
+                    rows="3"
+                    placeholder="Write a comment…"
+                    [(ngModel)]="newCommentText"
+                    (input)="onCommentInput($event)"
+                    (keydown)="onCommentKeydown($event)"
+                    (blur)="onCommentBlur()"></textarea>
+
+                <div class="mention-dropdown" data-testid="review-comments-popup-mention-dropdown" *ngIf="mentionQuery() !== null && mentionResults().length">
+                    <button
+                        type="button"
+                        class="mention-option" [attr.data-testid]="'review-comments-popup-mention-option-' + m.name"
+                        *ngFor="let m of mentionResults(); let i = index"
+                        [class.active]="i === mentionActiveIndex()"
+                        (mousedown)="$event.preventDefault(); selectMention(m)">
+                        <span class="mention-avatar" [style.background]="m.color">{{ m.initials }}</span>
+                        <span class="mention-name">{{ m.name }}</span>
+                    </button>
+                </div>
+            </div>
+
+            <button type="button" class="add-comment-btn" data-testid="review-comments-popup-add-btn" [disabled]="!newCommentText.trim()" (click)="addComment()">
+                Add comment
+            </button>
+
+            <div class="comment-list" data-testid="review-comments-popup-list">
+                <div *ngIf="loadingComments()" data-testid="review-comments-popup-loading" class="meta-state-msg">Loading comments…</div>
+
+                <div class="comment-item" [attr.data-testid]="'review-comments-popup-item-' + c.id" *ngFor="let c of comments()">
+                    <div class="comment-avatar" [attr.data-testid]="'review-comments-popup-avatar-' + c.id" [style.background]="c.color">{{ c.initials }}</div>
+                    <div class="comment-content">
+                        <div class="comment-top">
+                            <span class="comment-author" [attr.data-testid]="'review-comments-popup-author-' + c.id">{{ c.author }}</span>
+                            <button type="button" class="delete-link" [attr.data-testid]="'review-comments-popup-delete-btn-' + c.id" (click)="deleteComment(c)">Delete</button>
+                        </div>
+                        <div class="comment-date" [attr.data-testid]="'review-comments-popup-date-' + c.id">{{ formatRelativeTime(c.createdAt) }}</div>
+                        <p class="comment-text" [attr.data-testid]="'review-comments-popup-text-' + c.id">{{ c.text }}</p>
+                    </div>
+                </div>
+
+                <div class="meta-state-msg" data-testid="review-comments-popup-empty" *ngIf="!loadingComments() && comments().length === 0">No comments yet.</div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ADD VERSIONING POPUP -->
+<div
+    class="workflow-overlay"
+    *ngIf="versionToRestore() as restoreVersion"
+    (click)="cancelRestoreVersion()">
+    <section class="workflow-modal restore-version-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="workflow-modal-header">
+            <div>
+                <span class="workflow-modal-eyebrow">DOCUMENT VERSIONING</span>
+                <h2>Make this version current?</h2>
+                <p>Version {{ restoreVersion.versionNo }} ({{ restoreVersion.filename }}) will be copied into a new version. Your current version will stay in the history.</p>
+            </div>
+            <button type="button" class="workflow-modal-close" aria-label="Close" (click)="cancelRestoreVersion()">
+                <lucide-icon [img]="XIcon" [size]="18"></lucide-icon>
+            </button>
+        </div>
+        <div class="workflow-modal-footer">
+            <button type="button" class="workflow-cancel-btn" (click)="cancelRestoreVersion()">Cancel</button>
+            <button type="button" class="workflow-create-btn" (click)="confirmRestoreVersion()">Make current</button>
+        </div>
+    </section>
+</div>
+
+<!-- ADD VERSIONING POPUP -->
+<div
+    class="workflow-overlay"
+    *ngIf="versioningPopupOpen()"
+    (click)="closeVersioningPopup()">
+
+    <div
+        class="workflow-modal versioning-modal" data-testid="review-versioning-modal"
+        (click)="$event.stopPropagation()">
+
+        <div class="workflow-modal-header">
+            <div>
+                <span class="workflow-modal-eyebrow">
+                    DOCUMENT MANAGEMENT
+                </span>
+
+                <h2 data-testid="review-versioning-title">Add Versioning</h2>
+
+                <p>
+                    Upload a new version of the selected document.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="workflow-close-btn" data-testid="review-versioning-close-btn"
+                [disabled]="versioningLoading()"
+                (click)="closeVersioningPopup()">
+                ×
+            </button>
+        </div>
+
+        <div class="versioning-modal-body">
+
+           <!-- DOCUMENT METADATA -->
+            <div class="versioning-metadata-fields">
+
+                <div class="versioning-field">
+                    <label>Document Metadata</label>
+
+                    <small>
+                        Enter the metadata for this new document version.
+                    </small>
+                </div>
+
+                <div
+                    class="meta-state-msg" data-testid="review-versioning-fields-loading"
+                    *ngIf="versioningLoadingFields()">
+
+                    Loading metadata fields...
+                </div>
+
+                <div
+                    class="meta-state-msg" data-testid="review-versioning-fields-empty"
+                    *ngIf="!versioningLoadingFields() && versioningFields().length === 0">
+
+                    No metadata fields found for this document type.
+                </div>
+
+                <div
+                    class="versioning-dynamic-fields" data-testid="review-versioning-fields"
+                    *ngIf="!versioningLoadingFields()">
+
+                    <div
+                        class="versioning-field" [attr.data-testid]="'review-versioning-' + field.fieldName + '-group'"
+                        *ngFor="let field of versioningFields()">
+
+                        <label [attr.data-testid]="'review-versioning-' + field.fieldName + '-label'">
+                            {{ field.label }}
+
+                            <span
+                                class="required" [attr.data-testid]="'review-versioning-' + field.fieldName + '-required'"
+                                *ngIf="field.required">
+                                *
+                            </span>
+                        </label>
+
+                        <!-- TEXT -->
+                        <input
+                            *ngIf="field.fieldType === 'text'" [attr.data-testid]="'review-versioning-' + field.fieldName + '-input'"
+                            type="text"
+                            [maxlength]="field.maxLen || 9999"
+                            [readonly]="field.disabled"
+                            [ngModel]="getVersioningValue(field.fieldName)"
+                            (ngModelChange)="setVersioningValue(field.fieldName, $event)"
+                            [disabled]="versioningLoading()">
+
+                        <!-- NUMBER -->
+                        <input
+                            *ngIf="field.fieldType === 'number'" [attr.data-testid]="'review-versioning-' + field.fieldName + '-input'"
+                            type="number"
+                            [ngModel]="getVersioningValue(field.fieldName)"
+                            (ngModelChange)="setVersioningValue(field.fieldName, $event)"
+                            [disabled]="versioningLoading()">
+
+                        <!-- DATE -->
+                        <input
+                            *ngIf="field.fieldType === 'date'" [attr.data-testid]="'review-versioning-' + field.fieldName + '-input'"
+                            type="date"
+                            [ngModel]="getVersioningValue(field.fieldName)"
+                            (ngModelChange)="setVersioningValue(field.fieldName, $event)"
+                            [disabled]="versioningLoading()">
+
+                        <!-- SELECT -->
+                        <div
+                            class="autocomplete-wrapper"
+                            *ngIf="field.fieldType === 'select'">
+
+                            <input
+                                type="text" [attr.data-testid]="'review-versioning-' + field.fieldName + '-input'"
+                                [placeholder]="'Search ' + field.label.toLowerCase() + '...'"
+                                [ngModel]="getVersioningValue(field.fieldName)"
+                                (input)="filterVersioningOptions(field, $event)"
+                                (focus)="versioningActiveField.set(field.fieldName)"
+                                (blur)="onVersioningFieldBlur(field)"
+                                autocomplete="off"
+                                [disabled]="versioningLoading()">
+
+                            <div
+                                class="autocomplete-options" [attr.data-testid]="'review-versioning-' + field.fieldName + '-options'"
+                                *ngIf="versioningActiveField() === field.fieldName">
+
+                                <div
+                                    class="autocomplete-option" [attr.data-testid]="'review-versioning-' + field.fieldName + '-option-' + opt"
+                                    *ngFor="let opt of getFilteredVersioningOptions(field)"
+                                    (mousedown)="onVersioningOptionSelected(field, opt)">
+
+                                    {{ opt }}
+
+                                </div>
+
+                                <div
+                                    class="autocomplete-empty" [attr.data-testid]="'review-versioning-' + field.fieldName + '-no-results'"
+                                    *ngIf="getFilteredVersioningOptions(field).length === 0">
+
+                                    No results found
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- CHECKBOX -->
+                        <div
+                            class="toggle-row"
+                            *ngIf="field.fieldType === 'checkbox'">
+
+                            <button
+                                type="button"
+                                class="toggle-switch" [attr.data-testid]="'review-versioning-' + field.fieldName + '-toggle'"
+                                [class.on]="isVersioningCheckboxOn(field)"
+                                (click)="toggleVersioningCheckbox(field)"
+                                [disabled]="versioningLoading()"
+                                role="switch"
+                                [attr.aria-checked]="isVersioningCheckboxOn(field)">
+
+                                <span class="toggle-knob"></span>
+
+                            </button>
+
+                            <span
+                                class="toggle-text" [attr.data-testid]="'review-versioning-' + field.fieldName + '-toggle-text'"
+                                [class.on]="isVersioningCheckboxOn(field)">
+
+                                {{
+                                    isVersioningCheckboxOn(field)
+                                        ? field.onLabel
+                                        : field.offLabel
+                                }}
+
+                            </span>
+
+                        </div>
+
+                        <!-- LOOKUP / POPUP -->
+                        <app-browse [attr.data-testid]="'review-versioning-' + field.fieldName + '-browse'"
+                            *ngIf="field.fieldType === 'popup'"
+                            [field]="field"
+                            [value]="getVersioningValue(field.fieldName)"
+                            (valueChange)="onVersioningPopupValueChange(field, $event)"
+                            (selected)="onVersioningPopupSelected(field, $event)">
+                        </app-browse>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- FILE UPLOAD -->
+            <div class="versioning-field">
+
+                <label>Select New Document <span class="required">*</span></label>
+
+                <label class="versioning-file-upload" data-testid="review-versioning-file-upload">
+
+                    <input
+                        type="file" data-testid="review-versioning-file-input"
+                        (change)="onVersioningFileSelected($event)"
+                        [disabled]="versioningLoading()"
+                        hidden>
+
+                    <lucide-icon
+                        [img]="FileText"
+                        [size]="24">
+                    </lucide-icon>
+
+                    <strong data-testid="review-versioning-file-name">
+                        {{ versioningFile()?.name || 'Choose a document' }}
+                    </strong>
+
+                    <small>
+                        Click to browse your files
+                    </small>
+
+                </label>
+
+                <div *ngIf="versioningFile()" class="versioning-file-info" data-testid="review-versioning-file-info">
+
+                    {{ versioningFile()?.name }}
+
+                    <button
+                        type="button" data-testid="review-versioning-file-remove-btn"
+                        (click)="versioningFile.set(null)"
+                        [disabled]="versioningLoading()">
+                        Remove
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- ERROR -->
+            <div
+                class="workflow-create-error" data-testid="review-versioning-error"
+                *ngIf="versioningError()">
+
+                {{ versioningError() }}
+
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="workflow-modal-footer">
+
+            <button
+                type="button"
+                class="workflow-cancel-btn" data-testid="review-versioning-cancel-btn"
+                [disabled]="versioningLoading()"
+                (click)="closeVersioningPopup()">
+
+                Cancel
+
+            </button>
+
+            <button
+                type="button"
+                class="workflow-create-btn" data-testid="review-versioning-upload-btn"
+                [disabled]="
+                    versioningLoading() ||
+                    versioningLoadingFields() ||
+                    !versioningFile() ||
+                    !versioningFields().length
+                "
+                (click)="uploadNewVersion()">
+
+                {{
+                    versioningLoading()
+                        ? 'Uploading...'
+                        : 'Upload Version'
+                }}
+
+            </button>
+
+        </div>
+
+    </div>
+</div>
+<!-- =========================================================
+     VIEW WORKFLOW
+     ========================================================= -->
+
+<div class="review-workflow-overlay" *ngIf="WORKFLOW && workflowPopupOpen()" (click)="closeWorkflowView()">
+    <section class="review-workflow-modal" data-testid="review-workflow-view-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <header class="review-workflow-header">
+            <div>
+                <div *ngIf="selectedWorkflow()" class="review-workflow-breadcrumb" data-testid="review-workflow-view-breadcrumb">
+
+                    <lucide-icon
+                        [img]="Folder"
+                        [size]="15">
+                    </lucide-icon>
+
+                    <ng-container *ngIf="workflowList().length > 1">
+
+                        <button
+                            type="button"
+                            class="review-workflow-back" data-testid="review-workflow-view-back-btn"
+                            (click)="backToWorkflowList()">
+                            Back to workflows
+                        </button>
+
+                        <lucide-icon
+                            class="breadcrumb-chevron"
+                            [img]="ChevronRight"
+                            [size]="13">
+                        </lucide-icon>
+
+                    </ng-container>
+
+                    <span class="review-workflow-eyebrow">
+                        WORKFLOW
+                    </span>
+
+                </div>
+                <span *ngIf="!selectedWorkflow()" class="review-workflow-eyebrow">WORKFLOWS</span>
+                <div class="review-workflow-title-row">
+                    <span class="review-workflow-title-icon"><lucide-icon [img]="FileText" [size]="21"></lucide-icon></span>
+                    <div>
+                        <h2 data-testid="review-workflow-view-title">{{ selectedWorkflowDefinition()?.description || selectedWorkflow()?.workflowDesc || selectedWorkflow()?.workflowName || 'Document workflows' }}</h2>
+                        <p data-testid="review-workflow-view-subtitle">Document #{{ selectedWorkflow()?.businessKey || activeRecord()?.id }}</p>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="review-workflow-close" data-testid="review-workflow-view-close-btn" aria-label="Close workflows" (click)="closeWorkflowView()">×</button>
+        </header>
+
+        <div *ngIf="workflowViewLoading()" class="review-workflow-state" data-testid="review-workflow-view-loading">Loading workflow...</div>
+        <div *ngIf="!workflowViewLoading() && workflowViewError()" class="review-workflow-error" data-testid="review-workflow-view-error">{{ workflowViewError() }}</div>
+
+        <div *ngIf="!workflowViewLoading() && !workflowViewError() && !selectedWorkflow() && workflowList().length > 1" class="review-workflow-list" data-testid="review-workflow-list">
+            <p data-testid="review-workflow-list-message">{{ workflowList().length }} workflows found. Select a workflow to see its steps and tasks.</p>
+            <button type="button" class="review-workflow-card" [attr.data-testid]="'review-workflow-card-' + workflow.workflowId" *ngFor="let workflow of workflowList()" (click)="selectWorkflowForReview(workflow)">
+                <span class="review-workflow-card-icon"><lucide-icon [img]="Workflow" [size]="20"></lucide-icon></span>
+                <span class="review-workflow-card-main"><strong [attr.data-testid]="'review-workflow-card-title-' + workflow.workflowId">{{ workflow.workflowDesc || workflow.workflowName }}</strong><small>Workflow ID: {{ workflow.workflowId }}</small></span>
+                <span class="review-workflow-card-meta"><small>Status</small><strong [attr.data-testid]="'review-workflow-card-status-' + workflow.workflowId">{{ workflow.status || 'UNKNOWN' }}</strong></span>
+                <span class="review-workflow-card-meta"><small>Current step</small><strong [attr.data-testid]="'review-workflow-card-step-' + workflow.workflowId">{{ workflow.currentNode || '—' }}</strong></span>
+                <span class="review-workflow-card-meta"><small>Created</small><strong [attr.data-testid]="'review-workflow-card-created-' + workflow.workflowId">{{ workflow.createdAt | date:'dd/MM/yyyy HH:mm' }}</strong></span>
+                <span class="review-workflow-card-arrow">→</span>
+            </button>
+        </div>
+
+        <div *ngIf="!workflowViewLoading() && !workflowViewError() && selectedWorkflow() as workflow" class="review-workflow-detail" data-testid="review-workflow-detail">
+            <div class="review-workflow-summary">
+                <div><span class="review-workflow-summary-icon status-icon"><lucide-icon [img]="Clock" [size]="20"></lucide-icon></span><span class="summary-copy"><small>Status</small><strong class="summary-status-value" data-testid="review-workflow-status">{{ workflow.status || 'UNKNOWN' }}</strong></span></div>
+                <div><span class="review-workflow-summary-icon user-icon"><lucide-icon [img]="User" [size]="19"></lucide-icon></span><span class="summary-copy"><small>Current step</small><strong data-testid="review-workflow-current-step">{{ workflow.currentNode || '—' }}</strong></span></div>
+                <div><span class="review-workflow-summary-icon key-icon"><lucide-icon [img]="KeyRound" [size]="19"></lucide-icon></span><span class="summary-copy"><small>Business key</small><strong data-testid="review-workflow-business-key">{{ workflow.businessKey }}</strong></span></div>
+                <div><span class="review-workflow-summary-icon version-icon"><lucide-icon [img]="Tag" [size]="18"></lucide-icon></span><span class="summary-copy"><small>Version</small><strong data-testid="review-workflow-version">{{ workflow.version }}</strong></span></div>
+            </div>
+
+            <section *ngIf="selectedWorkflowDefinition()?.nodes?.length" class="review-workflow-diagram-section" data-testid="review-workflow-diagram-section">
+                <h3>Workflow</h3>
+                <div class="review-workflow-diagram-scroll">
+                    <div class="review-workflow-diagram">
+                        <app-workflow-diagram data-testid="review-workflow-diagram" [definition]="selectedWorkflowDefinition()" [workflow]="workflow"></app-workflow-diagram>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </section>
+</div>
+
+<!-- =========================================================
+     ADD WORKFLOW
+     ========================================================= -->
+
+<div
+    class="workflow-overlay"
+    *ngIf="hasStartWorkflowPermission() && workflowActionOpen()"
+    (click)="closeWorkflowAction()">
+
+    <div
+        class="workflow-modal" data-testid="review-add-workflow-modal"
+        (click)="$event.stopPropagation()">
+
+        <div class="workflow-modal-header">
+
+            <div>
+                <span class="workflow-modal-eyebrow">
+                    DOCUMENT WORKFLOW
+                </span>
+
+                <h2 data-testid="review-add-workflow-title">Add Workflow</h2>
+
+                <p>
+                    Select one or more approvers for sequential approval.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="workflow-close-btn" data-testid="review-add-workflow-close-btn"
+                (click)="closeWorkflowAction()">
+
+                ×
+
+            </button>
+
+        </div>
+
+
+<div class="workflow-modal-body">
+
+    <div class="workflow-modal-layout">
+
+        <!-- LEFT: WORKFLOW TYPE -->
+        <div class="workflow-modal-section workflow-type-section">
+
+            <label>Workflow Type</label>
+
+            <div class="workflow-type-options">
+
+                <!-- SERIAL APPROVAL -->
+                <button
+                    type="button"
+                    class="workflow-type-option" data-testid="review-add-workflow-serial-btn"
+                    [class.active]="workflowType() === 'SERIAL_APPROVAL_DYNAMIC'"
+                    (click)="workflowType.set('SERIAL_APPROVAL_DYNAMIC')">
+
+                    <div>
+                        <strong>Serial Approval</strong>
+
+                        <span>
+                            Approvers review one at a time in the order listed below.
+                            A rejection ends the workflow.
+                        </span>
+                    </div>
+
+                    <span
+                        class="workflow-type-check" data-testid="review-add-workflow-serial-check"
+                        *ngIf="workflowType() === 'SERIAL_APPROVAL_DYNAMIC'">
+                        ✓
+                    </span>
+
+                </button>
+
+
+                <!-- PARALLEL APPROVAL -->
+                <button
+                    type="button"
+                    class="workflow-type-option" data-testid="review-add-workflow-parallel-btn"
+                    [class.active]="workflowType() === 'PARALLEL_APPROVAL_DYNAMIC'"
+                    (click)="workflowType.set('PARALLEL_APPROVAL_DYNAMIC')">
+
+                    <div>
+                        <strong>Parallel Approval</strong>
+
+                        <span>
+                            All selected approvers will approve at the same time.
+                        </span>
+                    </div>
+
+                    <span
+                        class="workflow-type-check" data-testid="review-add-workflow-parallel-check"
+                        *ngIf="workflowType() === 'PARALLEL_APPROVAL_DYNAMIC'">
+                        ✓
+                    </span>
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT: APPROVERS -->
+        <div class="workflow-modal-section workflow-approvers-section">
+
+                <label>Approvers</label>
+
+                <p class="workflow-help" data-testid="review-add-workflow-help-serial" *ngIf="workflowType() === 'SERIAL_APPROVAL_DYNAMIC'">
+                    Add one or more approvers. They will approve in the order listed below.
+                </p>
+
+                <p class="workflow-help" data-testid="review-add-workflow-help-parallel" *ngIf="workflowType() === 'PARALLEL_APPROVAL_DYNAMIC'">
+                    Add one or more approvers. All selected approvers will review the document at the same time.
+                </p>
+
+                <div
+                    class="workflow-users-loading" data-testid="review-add-workflow-users-loading"
+                    *ngIf="workflowApproverPermissionsLoading()"
+                    title="Loading users with read access">
+                        <p class="workflow-help">
+                                    Loading users with read access
+                         </p>
+                    <span class="workflow-loading-spinner"></span>
+
+                </div>
+                    <!-- APPROVER SOURCE SELECTOR -->
+                    <div class="approver-source-selector">
+
+                        <button
+                            type="button" data-testid="review-add-workflow-source-users-btn"
+                            [class.active]="workflowApproverSource() === 'USER'"
+                            (click)="workflowApproverSource.set('USER')">
+
+                            Individual Users
+
+                        </button>
+
+                        <button
+                            type="button" data-testid="review-add-workflow-source-groups-btn"
+                            [class.active]="workflowApproverSource() === 'GROUP'"
+                            (click)="workflowApproverSource.set('GROUP')">
+
+                            Workflow Groups
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- WORKFLOW GROUP SELECTOR -->
+                    <div
+                        class="workflow-group-selector" data-testid="review-add-workflow-group-selector"
+                        *ngIf="workflowApproverSource() === 'GROUP'">
+
+                        <!-- GROUP DROPDOWN -->
+                        <ng-container *ngIf="!workflowGroupsLoading()">
+
+                            <select
+                                class="workflow-group-dropdown" data-testid="review-add-workflow-group-select"
+                                [ngModel]="selectedWorkflowGroupId()"
+                                (ngModelChange)="selectedWorkflowGroupId.set($event)">
+
+                                <option value="">Select a group...</option>
+
+                                <option
+                                    *ngFor="let group of filteredWorkflowGroups()"
+                                    [value]="group.id">
+
+                                    {{ group.groupName }}
+
+                                </option>
+
+                            </select>
+
+
+                            <div
+                                class="workflow-group-empty" data-testid="review-add-workflow-group-empty"
+                                *ngIf="filteredWorkflowGroups().length === 0">
+
+                                No matching workflow groups found.
+
+                            </div>
+
+                        </ng-container>
+
+
+                        <!-- ADD GROUP MEMBERS -->
+                        <button
+                            type="button"
+                            class="workflow-add-group-btn" data-testid="review-add-workflow-add-group-btn"
+                            [disabled]="
+                                !selectedWorkflowGroupId() ||
+                                workflowGroupMembersLoading() ||
+                                workflowGroupsLoading() ||
+                                workflowApproverPermissionsLoading()
+                            "
+                            (click)="addWorkflowGroupApprovers()">
+
+                            {{
+                                workflowGroupMembersLoading()
+                                    ? 'Adding members...'
+                                    : 'Add Group Approvers'
+                            }}
+
+                        </button>
+
+
+                        <!-- GROUP MESSAGE -->
+                        <div
+                            class="workflow-group-message" data-testid="review-add-workflow-group-message"
+                            *ngIf="workflowGroupMessage()">
+
+                            {{ workflowGroupMessage() }}
+
+                        </div>
+
+                    </div>
+
+               <div
+                    class="workflow-approver-input-wrap"
+                    *ngIf="workflowApproverSource() === 'USER'">
+
+                    <input
+                        type="text" data-testid="review-add-workflow-approver-input"
+                        placeholder="Type @ to select an approver..."
+                        [value]="workflowApproverText()"
+                        (input)="onWorkflowApproverInput($event)"
+                        (keydown)="onWorkflowApproverKeydown($event)"
+                        (blur)="onWorkflowApproverBlur()"
+                        autocomplete="off"
+                    />
+
+
+                    <div
+                        class="workflow-mention-dropdown" data-testid="review-add-workflow-mention-dropdown"
+                        *ngIf="
+                            workflowMentionQuery() !== null &&
+                            workflowMentionResults().length
+                        ">
+
+                        <button
+                            type="button"
+                            class="workflow-mention-option" [attr.data-testid]="'review-add-workflow-mention-option-' + member.name"
+                            *ngFor="
+                                let member of workflowMentionResults();
+                                let i = index
+                            "
+                            [class.active]="
+                                i === workflowMentionActiveIndex()
+                            "
+                            (mousedown)="
+                                $event.preventDefault();
+                                selectWorkflowApprover(member)
+                            ">
+
+                            <span
+                                class="mention-avatar"
+                                [style.background]="member.color">
+
+                                {{ member.initials }}
+
+                            </span>
+
+                            <span>
+                                {{ member.name }}
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="workflow-selected-users" data-testid="review-add-workflow-approvers"
+                    *ngIf="workflowApprovers().length">
+
+                    <div
+                        class="workflow-selected-user" [attr.data-testid]="'review-add-workflow-approver-' + member.name"
+                        *ngFor="
+                            let member of workflowApprovers();
+                            let i = index
+                        ">
+
+                        <span
+                            class="workflow-selected-user-avatar"
+                            [style.background]="member.color">
+
+                            {{ member.initials }}
+
+                        </span>
+
+                        <span>
+                            {{ member.name }}
+                        </span>
+
+                        <button
+                            type="button"
+                            class="workflow-remove-user" [attr.data-testid]="'review-add-workflow-approver-remove-btn-' + member.name"
+                            (click)="removeWorkflowApprover(i)">
+
+                            ×
+
+                        </button>
+
+                    </div>
+
+                            </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div
+        class="workflow-create-error" data-testid="review-add-workflow-error"
+        *ngIf="workflowCreateError()">
+
+        {{ workflowCreateError() }}
+
+    </div>
+
+<div class="workflow-modal-footer">
+
+            <button
+                type="button"
+                class="workflow-cancel-btn" data-testid="review-add-workflow-cancel-btn"
+                (click)="closeWorkflowAction()">
+
+                Cancel
+
+            </button>
+
+            <button
+                type="button"
+                class="workflow-create-btn" data-testid="review-add-workflow-submit-btn"
+                [disabled]="workflowApprovers().length < 1 || workflowLoading()"
+                (click)="createWorkflowFromDocument()">
+
+                {{ workflowLoading() ? 'Adding…' : 'Add Workflow' }}
+
+            </button>
+
+        </div>
+
+        </div>
+
+
+        

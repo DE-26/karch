@@ -1,0 +1,653 @@
+<div class="mm-page" data-testid="metadata-page" [class.document-types-page]="view() === 'docTypes'" [class.metadata-fields-page]="view() === 'docFields'" [class.ref-config-page]="view() === 'refConfig'" [class.lookup-selection-page]="view() === 'lookup'" [class.create-document-draft-page]="view() === 'docTypes' && !!draft()">
+
+  <!-- ====================== header ====================== -->
+  <div class="mm-header">
+    <a class="back-link" data-testid="metadata-back-link" (click)="goSettings()">← Back to Settings</a>
+    <div>
+      @if (view() === 'refList' || view() === 'refConfig' || view() === 'dbLookup' || view() === 'lookup') {
+        <div class="crumb">Settings / <a class="" data-testid="metadata-crumb-reference-link" (click)="showRefList()">Reference Data</a></div>
+      }
+      <h2 data-testid="metadata-page-title">
+        @switch (view()) {
+          @case ('docTypes') { Document Types }
+          @case ('docFields') { Metadata Fields }
+          @case ('refList') { Reference Data }
+          @case ('refConfig') { {{ selectedRef()?.sourceType === 'DATABASE' ? 'Database' : 'Excel' }} Reference Data }
+          @case ('dbLookup') { Database Lookup Editor }
+          @case ('lookup') { Lookup Selection }
+        }
+      </h2>
+      <p class="subtitle" data-testid="metadata-page-subtitle">
+        @switch (view()) {
+          @case ('docTypes') { {{ draft() ? 'Create a document type with all its metadata fields before saving.' : 'Select, create and edit document types and their fields.' }} }
+          @case ('docFields') { Manage metadata fields and lookup assignments. }
+          @case ('refList') { Manage database and Excel lookup definitions. }
+          @case ('refConfig') { Configure multi-column reference datasets. }
+          @case ('dbLookup') { Maintain reference keys and display values. }
+          @case ('lookup') { Search and select a reference value. }
+        }
+      </p>
+    </div>
+  </div>
+
+  <!-- ====================== 1 + 2: DOCUMENT TYPES ====================== -->
+  @if (view() === 'docTypes') {
+    <div class="mm-split">
+      <div class="mm-card">
+        <h3 data-testid="doctype-list-title">Document Types ({{ docTypes().length }})</h3>
+        <button class="btn btn-primary full" type="button" data-testid="doctype-new-btn" (click)="newDoc()">+ New Document Type</button>
+        <ul class="nav-list" data-testid="doctype-list">
+          @if (draft()) { <li class="active" data-testid="doctype-draft-item">+ New (Unsaved)</li> }
+          @for (d of docTypes(); track d.formName) {
+            <li [attr.data-testid]="'doctype-item-' + d.formName" [class.active]="!draft() && selectedDoc()?.formName === d.formName" (click)="selectDoc(d)">{{ d.name }}</li>
+          }
+        </ul>
+      </div>
+
+      <div class="mm-card" [class.create-doc-card]="draft()">
+        <!-- create draft -->
+        @if (draft(); as d) {
+          <div class="card-head">
+            <h3 data-testid="doctype-create-title">Create Document Type</h3>
+            <span class="draft-badge" data-testid="doctype-draft-badge">UNSAVED DRAFT</span>
+          </div>
+          <label class="lbl">Document Type Name
+            <input class="inp" data-testid="doctype-create-name-input" maxlength="32" [ngModel]="d.formName" (ngModelChange)="updateDraftFormName(d, $event)" placeholder="Employee_Records" />
+            <span class="field-error" data-testid="doctype-create-name-hint">Each word must start with a capital letter. Separate words with underscores, for example Employee_Records.</span>
+            @if (hasDuplicateNameInput(d.formName)) { <span class="field-error" data-testid="doctype-create-name-duplicate-error">A document type with this name already exists.</span> }
+          </label>
+
+          <div class="card-head sub">
+            <div>
+              <h3>Metadata Fields</h3>
+              <p class="hint">Add all fields before saving the document type.</p>
+            </div>
+            <button class="btn btn-primary" type="button" data-testid="doctype-create-add-field-btn" (click)="openField('draft')">+ Add Field</button>
+          </div>
+
+          <ng-container *ngTemplateOutlet="fieldTable; context: { target: 'draft', refCol: false }"></ng-container>
+
+          @if (!d.fields.length) {
+            <span class="field-error" role="alert" data-testid="doctype-create-no-fields-error">Add at least one metadata field to enable Save Document Type &amp; Fields.</span>
+          }
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button" [disabled]="!canSaveDraft()" data-testid="doctype-create-save-btn" (click)="saveDraft()">Save Document Type &amp; Fields</button>
+            <button class="btn btn-outline" type="button" data-testid="doctype-create-cancel-btn" (click)="cancelDraft()">Cancel</button>
+          </div>
+        }
+
+        @else { <div class="placeholder" data-testid="doctype-placeholder">Select a document type, or create a new one.</div> }
+      </div>
+    </div>
+  }
+
+  <!-- ====================== 3: METADATA FIELDS ====================== -->
+  @if (view() === 'docFields') {
+    @if (selectedDoc(); as d) {
+      <div class="mm-card metadata-fields-card">
+        <div class="card-head">
+          <div>
+            <h3 data-testid="fields-doctype-title">{{ d.name }}</h3>
+            <p class="hint" data-testid="fields-count">{{ d.fields.length }} metadata fields</p>
+          </div>
+          <div class="metadata-field-actions">
+            <button class="btn btn-outline back-btn" type="button" data-testid="fields-back-btn" (click)="backToDocTypes()">Back to Document Types</button>
+            <button class="btn btn-outline" type="button" data-testid="fields-deactivate-btn" (click)="deactivateDoc()">Deactivate</button>
+            @if (hasDocChanges()) {
+              <button class="btn btn-outline" type="button" data-testid="fields-discard-btn" (click)="discardDocChanges()">Discard Changes</button>
+            }
+            <button class="btn btn-primary" type="button" [disabled]="!canSaveDocName()" data-testid="fields-save-btn" (click)="saveDocName()">Save Document Type</button>
+            <button class="btn btn-primary" type="button" data-testid="fields-add-btn" (click)="openField('doc')">+ Add Field</button>
+          </div>
+        </div>
+        <label class="lbl fields-name-lbl">Document Type Name
+          <input class="inp" data-testid="fields-name-input" maxlength="32" [(ngModel)]="editName" placeholder="Employee_Records" />
+          <span class="field-error" data-testid="fields-name-hint">Each word must start with a capital letter; separate words with underscores. Example: Employee_Records.</span>
+          @if (hasDuplicateNameInput(editName, d.formName)) { <span class="field-error" data-testid="fields-name-duplicate-error">A document type with this name already exists.</span> }
+        </label>
+        <ng-container *ngTemplateOutlet="fieldTable; context: { target: 'doc', refCol: true }"></ng-container>
+      </div>
+    }
+  }
+
+  <!-- ====================== 4: REFERENCE DATA LIST ====================== -->
+  @if (view() === 'refList') {
+    <div class="mm-card">
+      <div class="card-head">
+        <h3 data-testid="ref-list-title">Reference Data</h3>
+        <button class="btn btn-primary" type="button" data-testid="ref-new-btn" (click)="newRef()">+ New Reference Data</button>
+      </div>
+      <div class="table-wrap">
+        <table class="mm-table" data-testid="ref-table">
+          <caption class="sr-only">Reference data list</caption>
+          <thead><tr><th>Reference Name</th><th>Source</th><th>Records</th><th>Action</th></tr></thead>
+          <tbody>
+            @for (r of refList(); track r.id) {
+              <tr [attr.data-testid]="'ref-row-' + r.name">
+                <td class="strong" data-testid="ref-name-cell">{{ r.name }}</td>
+                <td data-testid="ref-source-cell">{{ r.sourceType === 'EXCEL' ? 'Excel' : 'Database' }}</td>
+                <td data-testid="ref-records-cell">{{ refCounts()[r.id!] ?? '–' }}</td>
+                <td><a class="link" [attr.data-testid]="'ref-manage-link-' + r.name" (click)="openRef(r)">Manage &gt;</a></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="empty" data-testid="ref-table-empty">No reference data yet</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- ====================== 5: EXCEL / REFERENCE CONFIG ====================== -->
+  @if (view() === 'refConfig') {
+    @if (selectedRef(); as r) {
+      <div class="mm-card ref-config-card">
+        <div class="card-head">
+          <h3 data-testid="refconfig-title">{{ r.name }}</h3>
+          <div class="ref-config-actions">
+            <button class="btn btn-outline back-btn btn-reference-back" type="button" data-testid="refconfig-back-btn" (click)="showRefList()">Back to Reference Data</button>
+            <button class="btn btn-delete" type="button" data-testid="refconfig-delete-btn" (click)="deleteRef()">Delete</button>
+          </div>
+        </div>
+
+        <div class="file-box">
+          <span><strong data-testid="refconfig-file-info">{{ fileInfo() }}</strong></span>
+          @if (r.sourceType === 'EXCEL') {
+            <label class="btn btn-primary upload-btn" data-testid="refconfig-upload-btn" [class.disabled]="uploading()">
+              <lucide-icon [img]="Upload" [size]="15"></lucide-icon>
+              {{ uploading() ? 'Uploading…' : 'Upload / Replace' }}
+              <input type="file" accept=".xlsx,.xls" hidden data-testid="refconfig-upload-input" [disabled]="uploading()" (change)="onFileSelected($event)" />
+            </label>
+          }
+        </div>
+
+        <div class="row2">
+          <label class="lbl">Key Column
+            @if (columns().length) {
+              <select class="inp" data-testid="refconfig-key-select" [(ngModel)]="cfgKey">
+                @for (c of columns(); track c.columnName) { <option [value]="c.columnName">{{ c.columnLabel || c.columnName }}</option> }
+              </select>
+            } @else { <input class="inp" data-testid="refconfig-key-input" [(ngModel)]="cfgKey" placeholder="DepartmentCode" /> }
+          </label>
+          <label class="lbl">Display Column
+            @if (columns().length) {
+              <select class="inp" data-testid="refconfig-display-select" [(ngModel)]="cfgDisplay">
+                @for (c of columns(); track c.columnName) { <option [value]="c.columnName">{{ c.columnLabel || c.columnName }}</option> }
+              </select>
+            } @else { <input class="inp" data-testid="refconfig-display-input" [(ngModel)]="cfgDisplay" placeholder="DepartmentName" /> }
+          </label>
+        </div>
+
+        @if (columns().length) {
+          <div class="lbl">Searchable Columns
+            <div class="check-row">
+              @for (c of columns(); track c.columnName) {
+                <label class="check"><input type="checkbox" [attr.data-testid]="'refconfig-searchable-' + c.columnName" [(ngModel)]="c.searchable" /> {{ c.columnLabel || c.columnName }}</label>
+              }
+            </div>
+          </div>
+
+          <div class="lbl">Data Preview</div>
+          <div class="table-wrap ref-preview-wrap">
+            <table class="mm-table" data-testid="refconfig-preview-table">
+              <caption class="sr-only">Reference data preview</caption>
+              <thead><tr>@for (c of columns(); track c.columnName) { <th [attr.data-testid]="'refconfig-preview-header-' + c.columnName">{{ c.columnLabel || c.columnName }}</th> }</tr></thead>
+              <tbody>
+                @for (v of previewRows(); track v.id) {
+                  <tr data-testid="refconfig-preview-row">@for (c of columns(); track c.columnName; let first = $first) { <td [class.strong]="first" [attr.data-testid]="'refconfig-preview-cell-' + c.columnName">{{ cell(v, c.columnName) }}</td> }</tr>
+                } @empty {
+                  <tr><td [attr.colspan]="columns().length" class="empty" data-testid="refconfig-preview-empty">No rows</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="hint" data-testid="refconfig-no-columns-hint">No columns yet. Upload an Excel file to populate the columns and rows.</p>
+        }
+
+        <div class="btn-row">
+          <button class="btn btn-outline" type="button" data-testid="refconfig-preview-lookup-btn" (click)="openLookup()">Preview Lookup Selection</button>
+          <button class="btn btn-primary" type="button" data-testid="refconfig-save-btn" (click)="saveConfig()">Save Configuration</button>
+        </div>
+      </div>
+    }
+  }
+
+  <!-- ====================== DATABASE LOOKUP EDITOR ====================== -->
+  @if (view() === 'dbLookup') {
+    <div class="mm-split">
+      <div class="mm-card">
+        <h3 data-testid="dblookup-heading">Database Lookups</h3>
+        <label class="lbl">Reference Type
+          <select class="inp" data-testid="dblookup-reference-select" [ngModel]="selectedRef()?.id" (ngModelChange)="selectDbRef($event)">
+            @for (r of dbRefs(); track r.id) { <option [ngValue]="r.id">{{ r.name }}</option> }
+          </select>
+        </label>
+      </div>
+
+      <div class="mm-card">
+        @if (selectedRef(); as r) {
+          <div class="card-head">
+            <h3 data-testid="dblookup-ref-title">{{ r.name }}</h3>
+            <div class="ref-config-actions">
+              <button class="btn btn-outline back-btn btn-reference-back" type="button" data-testid="dblookup-back-btn" (click)="showRefList()">Back to Reference Data</button>
+              <button class="btn btn-delete" type="button" data-testid="dblookup-delete-btn" (click)="deleteRef()">Delete</button>
+              <button class="btn btn-primary" type="button" data-testid="dblookup-add-value-btn" (click)="newValue()">+ Add Value</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="mm-table" data-testid="dblookup-table">
+              <caption class="sr-only">Database lookup keys and display values</caption>
+              <thead><tr><th>Key</th><th>Display Value</th><th>Action</th></tr></thead>
+              <tbody>
+                @for (v of values(); track v.id) {
+                  <tr [attr.data-testid]="'dblookup-row-' + v.lookupKey">
+                    <td class="strong" data-testid="dblookup-key-cell">{{ v.lookupKey }}</td>
+                    <td data-testid="dblookup-display-cell">{{ v.displayValue }}</td>
+                    <td class="actions">
+                      <a class="link plain" [attr.data-testid]="'dblookup-edit-link-' + v.lookupKey" (click)="editValue(v)">Edit</a>
+                      <a class="link plain" [attr.data-testid]="'dblookup-delete-link-' + v.lookupKey" (click)="deleteValue(v)">X</a>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="3" class="empty" data-testid="dblookup-table-empty">No values yet. Click "+ Add Value".</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ====================== 6: LOOKUP SELECTION ====================== -->
+  @if (view() === 'lookup') {
+    @if (selectedRef(); as r) {
+      <div class="mm-card lookup-selection-card">
+        <div class="card-head">
+          <h3 data-testid="lookup-title">Select {{ r.name }}</h3>
+          <button class="btn btn-outline back-btn" type="button" data-testid="lookup-back-btn" (click)="backToConfig()">Back to {{ r.sourceType === 'EXCEL' ? 'Excel' : 'Config' }}</button>
+        </div>
+
+        <label class="lbl">Search Reference Data
+          <input class="inp" data-testid="lookup-search-input" [ngModel]="lookupSearch()" (ngModelChange)="lookupSearch.set($event)" placeholder="Search…" />
+        </label>
+
+        <div class="table-wrap lookup-results-wrap">
+          <table class="mm-table" data-testid="lookup-table">
+            <caption class="sr-only">Lookup selection values</caption>
+            <thead>
+              <tr>
+                @for (c of columns(); track c.columnName) { <th [attr.data-testid]="'lookup-header-' + c.columnName">{{ c.columnLabel || c.columnName }}</th> }
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (v of lookupRows(); track v.id) {
+                <tr [attr.data-testid]="'lookup-row-' + v.lookupKey" [class.picked]="picked()?.id === v.id">
+                  @for (c of columns(); track c.columnName; let first = $first) { <td [class.strong]="first" [attr.data-testid]="'lookup-cell-' + c.columnName">{{ cell(v, c.columnName) }}</td> }
+                  <td><a class="link plain" [attr.data-testid]="'lookup-select-link-' + v.lookupKey" (click)="pick(v)">Select</a></td>
+                </tr>
+              } @empty {
+                <tr><td [attr.colspan]="columns().length + 1" class="empty" data-testid="lookup-table-empty">No matching values</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (picked(); as p) {
+          <div class="chip-box">
+            <h4 data-testid="lookup-selected-title">Selected: {{ p.displayValue }}</h4>
+            <p class="hint" data-testid="lookup-selected-key">Stored metadata key: {{ p.lookupKey }}</p>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>
+
+<!-- ====================== shared field table ====================== -->
+<ng-template #fieldTable let-target="target" let-refCol="refCol">
+  <div class="table-wrap">
+    <table class="mm-table" [attr.data-testid]="'field-table-' + target">
+      <caption class="sr-only">Metadata fields</caption>
+      <thead>
+        <tr>
+          <th>Field Label</th><th>Field Name</th><th>Type</th>
+          @if (refCol) { <th>Reference</th> }
+          <th>Regex</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of fieldsOf(target); track $index; let i = $index, isFirst = $first, isLast = $last) {
+          <tr [attr.data-testid]="'field-row-' + target + '-' + f.fieldName">
+            <td class="strong" data-testid="field-label-cell">{{ f.fieldLabel }}</td>
+            <td data-testid="field-name-cell">{{ f.fieldName }}</td>
+            <td data-testid="field-type-cell">{{ f.fieldType }}</td>
+            @if (refCol) { <td data-testid="field-reference-cell">{{ f.lookupType || '-' }}</td> }
+            <td class="regex-cell" data-testid="field-regex-cell" [title]="f.regex || ''">{{ f.regex || '-' }}</td>
+                       <td class="actions">
+              <button type="button" class="icon-action edit" title="Edit field" aria-label="Edit field"
+                      [attr.data-testid]="'field-edit-link-' + target + '-' + f.fieldName"
+                      (click)="openField(target, i)">
+                <lucide-icon [img]="Pencil" [size]="16"></lucide-icon>
+              </button>
+              <button type="button" class="icon-action move" title="Move up" aria-label="Move up"
+                      [disabled]="isFirst"
+                      [attr.data-testid]="'field-up-link-' + target + '-' + f.fieldName"
+                      (click)="moveField(target, i, -1)">
+                <lucide-icon [img]="ArrowUp" [size]="16"></lucide-icon>
+              </button>
+              <button type="button" class="icon-action move" title="Move down" aria-label="Move down"
+                      [disabled]="isLast"
+                      [attr.data-testid]="'field-down-link-' + target + '-' + f.fieldName"
+                      (click)="moveField(target, i, 1)">
+                <lucide-icon [img]="ArrowDown" [size]="16"></lucide-icon>
+              </button>
+              <button type="button" class="icon-action danger" title="Remove field" aria-label="Remove field"
+                      [attr.data-testid]="'field-remove-link-' + target + '-' + f.fieldName"
+                      (click)="removeField(target, i)">
+                <lucide-icon [img]="Trash2" [size]="16"></lucide-icon>
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td [attr.colspan]="refCol ? 6 : 5" class="empty" [attr.data-testid]="'field-table-empty-' + target">No fields yet</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</ng-template>
+
+<!-- ====================== field modal (2 steps) ====================== -->
+@if (fieldEdit(); as e) {
+  <div class="modal-backdrop" (click)="fieldEdit.set(null)">
+    <div class="modal" data-testid="field-modal" [class.modal-wide]="fieldStep() === 2 && advancedOpen()" (click)="$event.stopPropagation()">
+      <div class="modal-head modal-head-row">
+        <div>
+          <h3 data-testid="field-modal-title">{{ e.index >= 0 ? 'Edit Field' : 'Add Field' }}</h3>
+          <p class="hint" data-testid="field-modal-step">Step {{ fieldStep() }} of 2 · {{ fieldStep() === 1 ? 'Field details' : 'Validation rules' }}</p>
+        </div>
+        @if (e.index < 0 && fieldStep() === 1) {
+          <button class="btn btn-primary dictionary-btn" type="button" data-testid="field-modal-dictionary-btn" title="Browse and filter all metadata fields" aria-label="Browse and filter all metadata fields" (click)="openDictionary()">
+            <lucide-icon [img]="BookText" [size]="15"></lucide-icon>
+            Metadata Dictionary
+          </button>
+        }
+      </div>
+
+      <div class="modal-body">
+        @if (fieldStep() === 1) {
+          <label class="lbl"><span>Field Label<span class="req" aria-hidden="true">*</span></span>
+            <input class="inp" data-testid="field-modal-label-input" [(ngModel)]="e.f.fieldLabel" placeholder="Contract No." />
+            @if (hasDuplicateField('fieldLabel')) { <span class="field-error" data-testid="field-modal-label-error">This field label already exists.</span> }
+          </label>
+          <label class="lbl"><span>Field Name<span class="req" aria-hidden="true">*</span></span>
+            <input class="inp" data-testid="field-modal-name-input" [(ngModel)]="e.f.fieldName" placeholder="ER_Contract_Number" />
+            <span class="field-error" data-testid="field-modal-name-hint">Each word must start with a capital letter. Separate words with underscores. You can add a short prefix for the document type at the start (optional).</span>
+            @if (hasDuplicateField('fieldName')) { <span class="field-error" data-testid="field-modal-name-error">This field name already exists.</span> }
+          </label>
+          <label class="lbl"><span>Type<span class="req" aria-hidden="true">*</span></span>
+            <select class="inp" data-testid="field-modal-type-select" [(ngModel)]="e.f.fieldType" (ngModelChange)="onFieldTypeChange(e.f)">
+              @for (t of fieldTypes; track t) { <option [value]="t">{{ t }}</option> }
+            </select>
+          </label>
+          @if (e.f.fieldType === 'toggle') {
+            <label class="lbl"><span>ON label<span class="req" aria-hidden="true">*</span></span>
+              <input class="inp" data-testid="field-modal-on-label-input" [(ngModel)]="e.f.onLabel" placeholder="On-excluded from destruction" />
+            </label>
+            <label class="lbl"><span>OFF label<span class="req" aria-hidden="true">*</span></span>
+              <input class="inp" data-testid="field-modal-off-label-input" [(ngModel)]="e.f.offLabel" placeholder="off" />
+            </label>
+          }
+          @if (e.f.fieldType === 'lookup') {
+            <label class="lbl"><span>Reference<span class="req" aria-hidden="true">*</span></span>
+              <select class="inp" data-testid="field-modal-reference-select" [(ngModel)]="e.f.lookupType" (ngModelChange)="onReferenceChange(e.f)">
+                <option value="" disabled>Select reference…</option>
+                @for (n of refNames(); track n) { <option [value]="n">{{ n }}</option> }
+                @if (e.f.lookupType && !refNames().includes(e.f.lookupType)) { <option [value]="e.f.lookupType">{{ e.f.lookupType }} (not found)</option> }
+              </select>
+            </label>
+            @if (e.f.lookupType) {
+              <label class="lbl lbl-check">
+                <input type="checkbox" data-testid="field-modal-has-child-check"
+                       [checked]="childEnabled()"
+                       (change)="onChildToggle(e, $any($event.target).checked)" />
+                This field has a child field
+              </label>
+              @if (childEnabled()) {
+                <label class="lbl"><span>Select the child field<span class="req" aria-hidden="true">*</span></span>
+                  <select class="inp" data-testid="field-modal-child-select" [(ngModel)]="e.f.childFieldName">
+                    <option [ngValue]="undefined" disabled>Select child field…</option>
+                    @for (c of childCandidates(); track c.fieldName) {
+                      <option [value]="c.fieldName">{{ c.fieldLabel }}</option>
+                    }
+                  </select>
+                  @if (childCandidates().length === 0) {
+                    <span class="field-error">No other lookup field uses this reference yet. Create the child field first.</span>
+                  }
+                </label>
+              }
+            }
+          }
+        }
+
+        @if (fieldStep() === 2) {
+          <div class="rule-summary" data-testid="field-modal-summary">{{ e.f.fieldLabel }} <span>· {{ e.f.fieldName }} · {{ e.f.fieldType }}</span></div>
+        
+        
+          <label class="check-row">
+            <input type="checkbox" data-testid="field-modal-required-check" [(ngModel)]="e.f.required" />
+            <span>Required field</span>
+          </label>
+                  
+
+          @if (e.f.fieldType === 'string') {
+            <div class="len-row">
+              <label class="lbl"><span>Minimum length@if (!lengthsLocked(e.f)) {<span class="req" aria-hidden="true">*</span>}</span>
+                <input class="inp" data-testid="field-modal-minlen-input" type="number" min="0" [(ngModel)]="e.f.minLen" [disabled]="lengthsLocked(e.f)" placeholder="e.g. 2" />
+              </label>
+              <label class="lbl"><span>Maximum length@if (!lengthsLocked(e.f)) {<span class="req" aria-hidden="true">*</span>}</span>
+                <input class="inp" data-testid="field-modal-maxlen-input" type="number" min="1" [(ngModel)]="e.f.maxLen" [disabled]="lengthsLocked(e.f)" placeholder="e.g. 30" />
+              </label>
+            </div>
+            <span class="hint">{{ lengthsLocked(e.f) ? 'The custom regex decides the length, so these two boxes are not used.' : 'Minimum and maximum length are both required.' }}</span>
+
+            <button type="button" class="adv-toggle" data-testid="field-modal-advanced-toggle" (click)="advancedOpen.set(!advancedOpen())">
+              <span>{{ advancedOpen() ? '▾' : '▸' }}</span> Advanced (regex)
+            </button>
+
+            @if (advancedOpen()) {
+              <div class="adv-panel" data-testid="field-modal-advanced-panel">
+                <label class="check-row">
+                  <input type="checkbox" data-testid="field-modal-regex-enabled-check" [(ngModel)]="e.f.rules!.enabled" />
+                  <span>Restrict allowed characters with a regex</span>
+                </label>
+
+                @if (e.f.rules!.enabled) {
+                  <div class="seg">
+                    <button type="button" data-testid="field-modal-mode-visual" [class.on]="e.f.rules!.mode === 'visual'" (click)="e.f.rules!.mode = 'visual'">Visual builder</button>
+                    <button type="button" data-testid="field-modal-mode-custom" [class.on]="e.f.rules!.mode === 'custom'" (click)="e.f.rules!.mode = 'custom'">Custom regex</button>
+                  </div>
+
+                  @if (e.f.rules!.mode === 'visual') {
+                    <div class="lbl">What kind of value is allowed?
+                      <label class="radio-row"><input type="radio" name="ck" value="numbers" [(ngModel)]="e.f.rules!.charKind" /> Numbers only (0–9)</label>
+                      <label class="radio-row"><input type="radio" name="ck" value="letters" [(ngModel)]="e.f.rules!.charKind" /> Letters only (A–Z)</label>
+                      <label class="radio-row"><input type="radio" name="ck" value="alphanumeric" [(ngModel)]="e.f.rules!.charKind" /> Letters and numbers</label>
+                    </div>
+
+                    @if (e.f.rules!.charKind !== 'numbers') {
+                      <div class="lbl">Letter case
+                        <label class="radio-row"><input type="radio" name="lc" value="upper" [(ngModel)]="e.f.rules!.letterCase" /> Uppercase only (A–Z)</label>
+                        <label class="radio-row"><input type="radio" name="lc" value="lower" [(ngModel)]="e.f.rules!.letterCase" /> Lowercase only (a–z)</label>
+                        <label class="radio-row"><input type="radio" name="lc" value="mixed" [(ngModel)]="e.f.rules!.letterCase" /> Mixed case (A–Z, a–z)</label>
+                      </div>
+                    }
+
+                    <div class="lbl">Allowed special characters
+                      <span class="hint">Select any characters that users can include in this field.</span>
+                      <div class="sp-grid">
+                        @for (c of specialChars; track c.v) {
+                          <button type="button" class="sp-btn" [class.on]="e.f.rules!.specials.includes(c.v)" (click)="toggleSpecial(e.f, c.v)">{{ c.label ?? c.v }}</button>
+                        }
+                      </div>
+                    </div>
+
+                    <label class="lbl">Other allowed characters (optional)
+                      <input class="inp" [(ngModel)]="e.f.rules!.other" placeholder="e.g. ! $ % *" />
+                    </label>
+                  } @else {
+                    <label class="lbl">Regular expression
+                      <input class="inp mono" data-testid="field-modal-custom-regex-input" [(ngModel)]="e.f.rules!.custom" placeholder="^[A-Z]{3}-[0-9]{4}$" />
+                    </label>
+                  }
+
+                  @if (regexError(e.f)) { <span class="field-error">{{ regexError(e.f) }}</span> }
+
+                  @if (buildRegex(e.f)) {
+                    <div class="regex-box">
+                      <div class="regex-head"><b>Generated regex</b>
+                        <button type="button" class="btn btn-outline btn-sm" data-testid="field-modal-copy-regex-btn" (click)="copyRegex(e.f)">Copy</button>
+                      </div>
+                      <code data-testid="field-modal-generated-regex">{{ buildRegex(e.f) }}</code>
+                    </div>
+
+                    <div class="regex-box">
+                      <div class="regex-head"><b>Test validation</b>
+                        @if (testResult(e.f); as t) { <span class="badge" [class.ok]="t.ok" [class.bad]="!t.ok">{{ t.ok ? 'Valid' : 'Invalid' }}</span> }
+                      </div>
+                      <input class="inp" data-testid="field-modal-test-input" [(ngModel)]="testInput" placeholder="Type a sample value…" />
+                      @if (testResult(e.f); as t) {
+                        <span [class.test-ok]="t.ok" [class.field-error]="!t.ok">{{ t.msg }}</span>
+                      }
+                    </div>
+                  }
+                }
+              </div>
+            }
+          }
+
+          @if (step2Error(e.f); as err) { <span class="field-error" data-testid="field-modal-step2-error">{{ err }}</span> }
+        }
+      </div>
+
+      <div class="modal-foot">
+        @if (fieldStep() === 1) {
+          <button class="btn btn-primary" type="button" [disabled]="!canGoNext()" data-testid="field-modal-next-btn" (click)="nextFieldStep()">Next</button>
+          <button class="btn btn-outline" type="button" data-testid="field-modal-cancel-btn" (click)="fieldEdit.set(null)">Cancel</button>
+        } @else {
+          <button class="btn btn-primary" type="button" [disabled]="!canSaveField()" data-testid="field-modal-save-btn" (click)="saveField()">Save</button>
+          <button class="btn btn-outline" type="button" data-testid="field-modal-back-btn" (click)="fieldStep.set(1)">Back</button>
+          <button class="btn btn-outline" type="button" data-testid="field-modal-cancel-btn" (click)="fieldEdit.set(null)">Cancel</button>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ====================== metadata dictionary popup (all fields of all document types) ====================== -->
+@if (dictionaryOpen()) {
+  <div class="modal-backdrop dictionary-backdrop" (click)="dictionaryOpen.set(false)">
+    <div class="modal dictionary-modal" data-testid="dictionary-modal" (click)="$event.stopPropagation()">
+      <div class="modal-head"><h3 data-testid="dictionary-modal-title">Metadata Dictionary</h3><p class="hint">Select a field to add it to this document type.</p></div>
+      <div class="modal-body">
+        <input class="inp" data-testid="dictionary-search-input" placeholder="Search fields..." [ngModel]="dictionaryQuery()" (ngModelChange)="dictionaryQuery.set($event)" autofocus />
+        <div class="table-wrap dictionary-wrap">
+          <table class="mm-table" data-testid="dictionary-table">
+            <caption class="sr-only">Metadata dictionary fields</caption>
+            <thead>
+              <tr><th>Field Label</th><th>Field Name</th><th>Type</th><th>Reference</th><th>Document Types</th></tr>
+            </thead>
+            <tbody>
+              @for (f of dictionaryRows(); track f.fieldName) {
+                <tr class="dictionary-row" [attr.data-testid]="'dictionary-row-' + f.fieldName" (click)="pickDictionaryField(f)">
+                  <td class="strong" data-testid="dictionary-label-cell">{{ f.fieldLabel }}</td>
+                  <td data-testid="dictionary-name-cell">{{ f.fieldName }}</td>
+                  <td data-testid="dictionary-type-cell">{{ f.fieldType }}</td>
+                  <td data-testid="dictionary-reference-cell">{{ f.fieldType === 'lookup' ? (f.lookupType || '-') : '-' }}</td>
+                  <td class="doc-types" data-testid="dictionary-doctypes-cell">{{ f.docTypeNames.join(', ') }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="empty" data-testid="dictionary-table-empty">No matching fields</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" type="button" data-testid="dictionary-close-btn" (click)="dictionaryOpen.set(false)">Close</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ====================== new reference modal ====================== -->
+@if (refEditing(); as r) {
+  <div class="modal-backdrop" (click)="refEditing.set(null)">
+    <div class="modal" data-testid="ref-modal" (click)="$event.stopPropagation()">
+      <div class="modal-head"><h3 data-testid="ref-modal-title">New Reference Data</h3></div>
+      <div class="modal-body">
+        <label class="lbl"><span>Source<span class="req" aria-hidden="true">*</span></span>
+          <select class="inp" data-testid="ref-modal-source-select" [(ngModel)]="r.sourceType">
+            @for (s of sourceTypes; track s) { <option [value]="s">{{ s === 'EXCEL' ? 'Excel' : 'Database' }}</option> }
+          </select>
+        </label>
+        <label class="lbl"><span>Name<span class="req" aria-hidden="true">*</span></span> <input class="inp" data-testid="ref-modal-name-input" [(ngModel)]="r.name" placeholder="Departments" /></label>
+        <label class="lbl"><span>Description<span class="req" aria-hidden="true">*</span></span> <input class="inp" data-testid="ref-modal-description-input" [(ngModel)]="r.description" /></label>
+        @if (r.sourceType === 'EXCEL') {
+          <div class="row2">
+              <label class="lbl"><span>Key Column<span class="req" aria-hidden="true">*</span></span>
+              <input class="inp" data-testid="ref-modal-key-column-input" [(ngModel)]="r.keyColumn" placeholder="DepartmentCode" />
+            </label>
+                        <label class="lbl"><span>Display Column<span class="req" aria-hidden="true">*</span></span>
+              <input class="inp" data-testid="ref-modal-display-column-input" [(ngModel)]="r.displayColumn" placeholder="DepartmentName" />
+            </label>
+          </div>
+          <p class="hint" data-testid="ref-modal-hint-excel">Type the column headers exactly as in your Excel file. After creating, upload the file and you can pick them from a dropdown.</p>
+        } @else {
+          <p class="hint" data-testid="ref-modal-hint-database">After creating, you can add, edit and delete the keys and display values yourself.</p>
+        }
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" type="button" data-testid="ref-modal-create-btn" [disabled]="!canCreateRef()" (click)="createRef()">Create</button>
+        <button class="btn btn-outline" type="button" data-testid="ref-modal-cancel-btn" (click)="refEditing.set(null)">Cancel</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ====================== value modal (database lookups) ====================== -->
+@if (valueEditing(); as v) {
+  <div class="modal-backdrop" (click)="valueEditing.set(null)">
+    <div class="modal" data-testid="value-modal" (click)="$event.stopPropagation()">
+      <div class="modal-head"><h3 data-testid="value-modal-title">{{ v.id ? 'Edit Value' : 'Add Value' }}</h3></div>
+      <div class="modal-body">
+        <label class="lbl">Key
+          <input class="inp" data-testid="value-modal-key-input" [(ngModel)]="v.lookupKey" placeholder="SYD" />
+          @if (hasDuplicateKey(v)) { <span class="field-error" data-testid="value-modal-key-error">This key already exists.</span> }
+        </label>
+        <label class="lbl">Display Value <input class="inp" data-testid="value-modal-display-input" [(ngModel)]="v.displayValue" placeholder="Sydney" /></label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" type="button" [disabled]="hasDuplicateKey(v)" data-testid="value-modal-save-btn" (click)="saveValue()">Save</button>
+        <button class="btn btn-outline" type="button" data-testid="value-modal-cancel-btn" (click)="valueEditing.set(null)">Cancel</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ====================== confirm popup ====================== -->
+@if (confirmState(); as c) {
+  <div class="modal-backdrop" (click)="confirmNo()">
+    <div class="modal confirm-modal" data-testid="metadata-confirm-modal" role="alertdialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="modal-head"><h3 data-testid="metadata-confirm-title">{{ c.title }}</h3></div>
+      <div class="modal-body"><p class="confirm-text" data-testid="metadata-confirm-message">{{ c.message }}</p></div>
+      <div class="modal-foot">
+        <button class="btn btn-danger" type="button" data-testid="metadata-confirm-yes-btn" (click)="confirmYes()">{{ c.confirmLabel }}</button>
+        <button class="btn btn-outline" type="button" data-testid="metadata-confirm-cancel-btn" (click)="confirmNo()">Cancel</button>
+      </div>
+    </div>
+  </div>
+}

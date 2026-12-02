@@ -1,0 +1,1123 @@
+
+<div class="workflow-page" [class.full-view-active]="canvasFullView" data-testid="workflow-page">
+
+  <!-- Page header -->
+  <header class="workflow-page-header" data-testid="workflow-page-header">
+    <a class="back-link" (click)="goBack()" data-testid="workflow-back-link">← Back to settings</a>
+
+    <div class="workflow-heading-row" data-testid="workflow-heading-row">
+      <div class="page-heading">
+        <div>
+          <h1 data-testid="workflow-page-title">Workflow Designer</h1>
+          <p data-testid="workflow-page-subtitle">Create, configure and manage reusable workflow templates.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-outline" type="button" data-testid="workflow-add-groups-btn" (click)="openGroupModal()">
+          + Add Groups
+        </button>
+        <button
+          class="btn btn-primary"
+          type="button"
+          [disabled]="isExistingWorkflow"
+          data-testid="workflow-save-btn"
+          (click)="saveTemplate()">
+          <span>✓</span> Save workflow
+        </button>
+      </div>
+    </div>
+  </header>
+
+  @if (message) {
+    <div class="workflow-message-live" role="status" aria-live="polite" data-testid="workflow-message">{{ message }}</div>
+  }
+
+  <!-- Workflow name and description -->
+  <section class="workflow-info-card" data-testid="workflow-info-card">
+    <div class="workflow-info-fields">
+      <label class="field">
+        <span data-testid="workflow-name-label">Workflow name</span>
+        <input
+          type="text"
+          [(ngModel)]="workflowName"
+          data-testid="workflow-name-input"
+          [readonly]="isExistingWorkflow"
+          maxlength="150"
+          placeholder="Enter workflow name">
+      </label>
+
+      <label class="field">
+        <span data-testid="workflow-description-label">Description</span>
+        <input
+          type="text"
+          [(ngModel)]="description"
+          data-testid="workflow-description-input"
+          [readonly]="isExistingWorkflow"
+          maxlength="500"
+          placeholder="Describe the purpose of this workflow">
+      </label>
+    </div>
+
+    <div class="workflow-info-actions">
+      
+      <button class="btn btn-outline" type="button" data-testid="workflow-toggle-json-btn" (click)="showJson = !showJson">
+        {{ showJson ? 'Hide JSON' : 'View JSON' }}
+      </button>
+      <button class="btn btn-outline" type="button" data-testid="workflow-export-btn" (click)="exportJson()">
+        ↓ Export
+      </button>
+    </div>
+  </section>
+
+  <!-- Three-column editor -->
+  <main #workflowWorkspace class="workflow-three-column" [class.canvas-full-view]="canvasFullView" data-testid="workflow-workspace">
+
+    <!-- COLUMN 1: Workflow library and node palette -->
+    <aside class="workspace-panel left-panel" data-testid="workflow-left-panel" aria-label="Workflow library" [style.flexBasis.px]="leftPanelWidth()">
+
+      <section class="panel-section">
+        <div class="panel-title-row">
+          <div>
+            <h2 data-testid="workflow-library-title">My workflows</h2>
+            <p>Saved templates</p>
+          </div>
+
+          <div class="workflow-panel-actions" data-testid="workflow-library-actions">
+            <button
+              class="btn btn-outline"
+              type="button"
+              title="Manage workflow groups"
+              data-testid="workflow-groups-btn"
+              (click)="openGroupModal()"
+              >
+              Groups
+            </button>
+
+            <button
+              class="btn btn-primary btn-icon"
+              type="button"
+              title="Create a new workflow"
+              data-testid="workflow-new-btn"
+              (click)="createNewWorkflow()">
+              +
+            </button>
+          </div>
+        </div>
+
+        <div class="template-list" data-testid="workflow-template-list">
+          @for (template of templates; track template.id) {
+            <div
+              class="template-item"
+              [attr.data-testid]="'workflow-template-item-' + template.id"
+              [class.active]="activeId === template.id">
+
+              <button
+                class="template-select"
+                [attr.data-testid]="'workflow-template-select-btn-' + template.id"
+                type="button"
+                (click)="loadTemplate(template)">
+                <span class="template-symbol">⌘</span>
+                <span class="template-copy">
+                  <strong [attr.data-testid]="'workflow-template-name-' + template.id">{{ template.workflowName }}</strong>
+                  <small [attr.data-testid]="'workflow-template-summary-' + template.id">{{ template.nodes.length }} nodes · {{ template.edges.length }} links</small>
+                </span>
+              </button>
+
+            </div>
+          } @empty {
+            <div class="empty-state" data-testid="workflow-template-empty">
+              <span class="empty-symbol">◇</span>
+              <strong>No saved workflows</strong>
+              <p>Create a workflow and save it to see it here.</p>
+            </div>
+          }
+        </div>
+      </section>
+
+      <div class="panel-divider"></div>
+
+      <section class="panel-section">
+        <div class="panel-title-row">
+          <div>
+            <h2 data-testid="workflow-steps-title">Workflow steps</h2>
+            <p>Add nodes to your canvas</p>
+          </div>
+        </div>
+
+
+        <div class="node-palette" data-testid="workflow-node-palette">
+        <button
+          class="palette-item"
+          type="button"
+          [disabled]="isExistingWorkflow"
+          data-testid="workflow-add-start-node-btn" (click)="addNode('start')">
+            <span class="palette-icon start-icon">▶</span>
+            <span class="palette-copy">
+              <strong>Start</strong>
+              <small>Workflow entry</small>
+            </span>
+            <span class="add-symbol">+</span>
+          </button>
+
+          <button
+            class="palette-item"
+            type="button"
+            [disabled]="isExistingWorkflow"
+            data-testid="workflow-add-approval-node-btn" (click)="addNode('approval')">
+            <span class="palette-icon approval-icon">✓</span>
+            <span class="palette-copy">
+              <strong>Approval</strong>
+              <small>User, group or dynamic approvers</small>
+            </span>
+            <span class="add-symbol">+</span>
+          </button>
+
+          <button
+            class="palette-item"
+            type="button"
+            [disabled]="isExistingWorkflow"
+            data-testid="workflow-add-end-node-btn" (click)="addNode('end')">
+            <span class="palette-icon end-icon">■</span>
+            <span class="palette-copy">
+              <strong>End</strong>
+              <small>Workflow completion</small>
+            </span>
+            <span class="add-symbol">+</span>
+          </button>
+        </div>
+
+      </section>
+
+      <div class="panel-divider"></div>
+
+      <section class="panel-section quick-actions" data-testid="workflow-quick-actions">
+        <h2>Quick actions</h2>
+
+        <button
+          class="btn btn-outline btn-block"
+          type="button"
+          [disabled]="!selectedEdgeId"
+          data-testid="workflow-quick-disconnect-link-btn"
+          (click)="deleteSelectedEdge()">
+          <span>↗</span> Disconnect selected link
+        </button>
+
+        <button
+          class="btn btn-outline btn-block"
+          type="button"
+          [disabled]="isExistingWorkflow || !selectedNodeId"
+          data-testid="workflow-quick-delete-node-btn"
+          (click)="deleteSelectedNode()">
+          <span>×</span> Delete selected node
+        </button>
+      </section>
+    </aside>
+
+<div
+  class="splitter"
+  tabindex="0"
+  role="separator"
+  aria-orientation="vertical"
+  aria-label="Resize workflow library"
+  data-testid="workflow-left-splitter"
+  [class.active]="resizing() === 'left'"
+  (mousedown)="startResize($event, 'left')">
+</div>
+
+    <!-- COLUMN 2: Main canvas -->
+    <section class="workspace-panel canvas-panel" data-testid="workflow-canvas-panel">
+
+      <div class="canvas-panel-header">
+        <div>
+          <span class="eyebrow">WORKFLOW CANVAS</span>
+          <h2 data-testid="workflow-canvas-title">{{ workflowName || 'Untitled workflow' }}</h2>
+          <p>Drag nodes to arrange them and connect their handles.</p>
+        </div>
+
+        <div class="canvas-counts">
+          <span data-testid="workflow-node-count"><strong>{{ nodes.length }}</strong> Nodes</span>
+          <span data-testid="workflow-link-count"><strong>{{ edges.length }}</strong> Links</span>
+
+          @if (!canvasFullView) {
+            <button
+              class="canvas-view-toggle"
+              data-testid="workflow-full-view-btn"
+              type="button"
+              (click)="toggleCanvasFullView()">
+              Full view
+            </button>
+          } @else {
+            <button
+              class="canvas-cancel-btn"
+              data-testid="workflow-full-view-cancel-btn"
+              type="button"
+              (click)="toggleCanvasFullView()">
+              ✕ Cancel
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="canvas-instructions" data-testid="workflow-canvas-instructions">
+        <span class="instruction-icon">ⓘ</span>
+        Drag from the right handle of one node to the left handle of another.
+      </div>
+
+      <div class="canvas-scroll" data-testid="workflow-canvas-scroll">
+        <svg
+          #workflowCanvas
+          class="workflow-canvas"
+          data-testid="workflow-canvas"
+          [attr.viewBox]="canvasViewBox"
+          preserveAspectRatio="xMinYMin meet"
+          role="img"
+          aria-label="Workflow design canvas">
+
+          <defs>
+            <pattern
+              id="workflow-grid"
+              width="24"
+              height="24"
+              patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill="#dce3ee"></circle>
+            </pattern>
+
+            <marker
+              id="workflow-arrow"
+              markerWidth="9"
+              markerHeight="9"
+              refX="8"
+              refY="4"
+              orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#8998af"></path>
+            </marker>
+          </defs>
+
+          <rect
+            x="0"
+            y="0"
+            [attr.width]="canvasWidth"
+            [attr.height]="canvasHeight"
+            fill="url(#workflow-grid)">
+          </rect>
+
+          <!-- Connections -->
+          @for (edge of edges; track edge.id) {
+            <g
+              class="workflow-edge"
+              [attr.data-testid]="'workflow-edge-' + edge.id"
+              [class.edge-selected]="selectedEdgeId === edge.id"
+              (click)="selectEdge(edge.id); $event.stopPropagation()">
+
+              <path
+                class="edge-hit-area"
+                [attr.data-testid]="'workflow-edge-hit-area-' + edge.id"
+                [attr.d]="edgePath(edge)">
+              </path>
+
+              <path
+                class="edge-line"
+                [attr.data-testid]="'workflow-edge-line-' + edge.id"
+                [attr.d]="edgePath(edge)"
+                marker-end="url(#workflow-arrow)">
+              </path>
+
+              @if (edge.data?.decision) {
+                <text
+                  class="edge-label"
+                  [attr.data-testid]="'workflow-edge-label-' + edge.id"
+                  [attr.x]="edgeLabelX(edge)"
+                  [attr.y]="edgeLabelY(edge)">
+                  {{ edge.data?.decision }}
+                </text>
+              }
+            </g>
+          }
+
+          <!-- Live connection preview -->
+          @if (connectingSourceId && connectionPointer) {
+            <path
+              class="connection-preview"
+              data-testid="workflow-connection-preview"
+              [attr.d]="previewPath()">
+            </path>
+          }
+
+          <!-- Nodes -->
+          @for (node of nodes; track node.id) {
+            <g
+              class="workflow-node"
+              [attr.data-testid]="'workflow-node-' + node.id"
+              [attr.data-node-type]="node.type"
+              [class.selected]="selectedNodeId === node.id"
+              [class.connection-source]="connectingSourceId === node.id"
+              [class.node-start]="node.type === 'start'"
+              [class.node-approval]="node.type === 'approval'"
+              [class.node-gateway]="node.type === 'gateway'"
+              [class.node-end]="node.type === 'end'"
+              [attr.transform]="'translate(' + node.position.x + ',' + node.position.y + ')'"
+              (pointerdown)="beginNodeDrag($event, node)"
+              (click)="selectNode(node.id); $event.stopPropagation()">
+
+              @if (node.type === 'gateway') {
+                <rect
+                  x="23"
+                  y="23"
+                  width="66"
+                  height="66"
+                  rx="5"
+                  transform="rotate(45 56 56)"
+                  class="node-shape"
+                  [attr.data-testid]="'workflow-node-shape-' + node.id">
+                </rect>
+
+                <text x="56" y="49" text-anchor="middle" class="gateway-type" [attr.data-testid]="'workflow-node-type-label-' + node.id">
+                  GATEWAY
+                </text>
+                <text x="56" y="66" text-anchor="middle" class="gateway-label" [attr.data-testid]="'workflow-node-label-' + node.id">
+                  {{ node.data.label || 'Decision' }}
+                </text>
+              } @else {
+                <rect width="200" height="100" rx="11" class="node-shape" [attr.data-testid]="'workflow-node-shape-' + node.id"></rect>
+                <rect width="4" height="100" rx="2" class="node-accent"></rect>
+
+                <text x="16" y="24" class="node-type-label" [attr.data-testid]="'workflow-node-type-label-' + node.id">
+                  {{ node.type === 'start' ? 'START EVENT' :
+                     node.type === 'approval' ? 'APPROVAL STEP' : 'END EVENT' }}
+                </text>
+
+                <text x="16" y="49" class="node-main-label" [attr.data-testid]="'workflow-node-label-' + node.id">
+                  {{ node.data.label || node.type }}
+                </text>
+
+                <text x="16" y="72" class="node-sub-label" [attr.data-testid]="'workflow-node-sub-label-' + node.id">
+                  {{ node.type === 'approval'
+                      ? (node.data.assignment?.value || 'Not assigned')
+                      : node.type === 'start'
+                        ? 'Workflow entry'
+                        : 'Workflow completion' }}
+                </text>
+              }
+
+              <!-- Input connection handle -->
+              <circle
+                class="node-handle input-handle"
+                [attr.data-testid]="'workflow-node-input-handle-' + node.id"
+                [class.handle-ready]="connectingSourceId && connectingSourceId !== node.id"
+                [attr.cx]="0"
+                [attr.cy]="nodeHeight(node) / 2"
+                r="6"
+                (pointerdown)="$event.stopPropagation()"
+                (pointerup)="finishConnection($event, node.id)">
+              </circle>
+
+              <!-- Output connection handle -->
+              <circle
+                class="node-handle output-handle"
+                [attr.data-testid]="'workflow-node-output-handle-' + node.id"
+                [attr.cx]="nodeWidth(node)"
+                [attr.cy]="nodeHeight(node) / 2"
+                r="6"
+                (pointerdown)="startConnection($event, node.id)">
+              </circle>
+            </g>
+          }
+        </svg>
+      </div>
+
+    </section>
+
+<div
+  class="splitter"
+  tabindex="0"
+  role="separator"
+  aria-orientation="vertical"
+  aria-label="Resize properties panel"
+  data-testid="workflow-right-splitter"
+  [class.active]="resizing() === 'right'"
+  (mousedown)="startResize($event, 'right')">
+</div>
+
+    <!-- COLUMN 3: Properties -->
+    <aside class="workspace-panel properties-panel" data-testid="workflow-properties-panel" aria-label="Properties panel" [style.flexBasis.px]="propertiesPanelWidth()">
+      <div class="properties-header">
+        <span class="eyebrow">CONFIGURATION</span>
+        <h2 data-testid="workflow-properties-title">Properties</h2>
+        <p>Configure the selected workflow element.</p>
+      </div>
+
+      @if (selectedNode; as node) {
+        <div class="selected-element" data-testid="workflow-selected-node-summary">
+          <span class="element-icon" [class]="'element-icon element-' + node.type">
+            {{ node.type === 'start' ? '▶' :
+               node.type === 'approval' ? '✓' :
+               node.type === 'gateway' ? '◇' : '■' }}
+          </span>
+          <div>
+            <strong data-testid="workflow-selected-node-name">{{ node.data.label || node.type }}</strong>
+            <small data-testid="workflow-selected-node-type">{{ node.type | uppercase }} NODE</small>
+          </div>
+        </div>
+
+        <label class="field">
+          <span data-testid="workflow-node-label-field-label">Node label</span>
+          <input
+            type="text"
+            [value]="node.data.label"
+            [readonly]="isExistingWorkflow"
+            data-testid="workflow-node-label-input"
+            maxlength="120"
+            (input)="updateNodeLabel(node.id, $any($event.target).value)">
+        </label>
+
+
+        @if (node.type === 'approval') {
+          <label class="field">
+            <span data-testid="workflow-assignment-mode-label">Assignment mode</span>
+            <select
+              data-testid="workflow-assignment-mode-select"
+              [value]="node.data.assignment?.type || 'VARIABLE_LIST'"
+              [disabled]="isExistingWorkflow"
+              (change)="updateAssignmentType($any($event.target).value)">
+              <option value="USER" data-testid="workflow-assignment-mode-option-user">Specific user</option>
+              <option value="GROUP" data-testid="workflow-assignment-mode-option-group">User group</option>
+              <option value="VARIABLE" data-testid="workflow-assignment-mode-option-variable">Dynamic user variable</option>
+              <option value="VARIABLE_LIST" data-testid="workflow-assignment-mode-option-variable-list">Sequential approval list</option>
+              <option value="VARIABLE_LIST_PARALLEL" data-testid="workflow-assignment-mode-option-variable-list-parallel">Parallel approval list</option>
+            </select>
+          </label>
+
+          
+          <label class="field">
+            <span data-testid="workflow-assignment-value-label">
+              {{
+                node.data.assignment?.type === 'USER' ? 'Username' :
+                node.data.assignment?.type === 'GROUP' ? 'User group' :
+                node.data.assignment?.type === 'VARIABLE' ? 'Variable name' :
+                'Approver list variable'
+              }}
+            </span>
+
+            @if (node.data.assignment?.type === 'GROUP') {
+
+              <select
+                data-testid="workflow-assignment-group-select"
+                [value]="node.data.assignment?.value || ''"
+                [disabled]="isExistingWorkflow || workflowGroupsLoading"
+                (change)="updateAssignmentValue($any($event.target).value)">
+
+                <option value="" disabled data-testid="workflow-assignment-group-placeholder">
+                  {{ workflowGroupsLoading ? 'Loading user groups...' : 'Select a user group' }}
+                </option>
+
+                @for (group of workflowGroups; track group.id) {
+                  <option [value]="group.groupName" [attr.data-testid]="'workflow-assignment-group-option-' + group.id">
+                    {{ group.groupName }}
+                  </option>
+                }
+
+              </select>
+
+              @if (!workflowGroupsLoading && workflowGroupsError) {
+                <small data-testid="workflow-assignment-group-error">{{ workflowGroupsError }}</small>
+              } @else if (!workflowGroupsLoading && workflowGroups.length === 0) {
+                <small data-testid="workflow-assignment-group-empty">No user groups are available.</small>
+              }
+
+            } @else if (node.data.assignment?.type === 'USER') {
+              <input
+                type="text"
+                [value]="node.data.assignment?.value || ''"
+                [readonly]="isExistingWorkflow"
+                (input)="updateAssignmentValue($any($event.target).value)"
+                placeholder="Enter username"
+                data-testid="workflow-assignment-user-input">
+
+              @if (workflowUsersLoading) {
+                <small class="assignment-user-loading" data-testid="workflow-assignment-user-loading">Loading user details...</small>
+              } @else if (workflowUsersError) {
+                <small class="assignment-user-error" data-testid="workflow-assignment-user-error">{{ workflowUsersError }}</small>
+              } @else if (assignedWorkflowUser; as user) {
+                <div class="assignment-user-details" data-testid="workflow-assignment-user-details">
+                  <span class="assignment-user-avatar" data-testid="workflow-assignment-user-avatar">
+                    {{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}
+                  </span>
+                  <span class="assignment-user-copy">
+                    <strong data-testid="workflow-assignment-user-name">{{ user.firstName }} {{ user.lastName }}</strong>
+                    <small data-testid="workflow-assignment-user-contact">{{ user.userId }} · {{ user.email }}</small>
+                    <small data-testid="workflow-assignment-user-status">Status: {{ user.status }}</small>
+                  </span>
+                </div>
+              } @else if (node.data.assignment?.value?.trim()) {
+                @if (matchingWorkflowUsers.length > 0) {
+                  <div class="assignment-user-suggestions" data-testid="workflow-assignment-user-suggestions" aria-label="Matching users">
+                    @for (user of matchingWorkflowUsers; track user.userId) {
+                      <button
+                        type="button"
+                        class="assignment-user-suggestion"
+                        [attr.data-testid]="'workflow-assignment-user-suggestion-' + user.userId"
+                        [disabled]="isExistingWorkflow"
+                        (click)="updateAssignmentValue(user.userId)">
+                        <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+                        <small>{{ user.userId }} · {{ user.email }}</small>
+                      </button>
+                    }
+                  </div>
+                } @else if (workflowUsersLoaded) {
+                  <small class="assignment-user-error" data-testid="workflow-assignment-user-no-match">No application user matches this username.</small>
+                }
+              }
+
+            } @else {
+              <input
+                type="text"
+                [value]="node.data.assignment?.value || ''"
+                [readonly]="isExistingWorkflow"
+                (input)="updateAssignmentValue($any($event.target).value)"
+                [placeholder]="node.data.assignment?.type === 'VARIABLE' ? 'Enter variable name' : 'e.g. approvers'"
+                data-testid="workflow-assignment-variable-input">
+
+            }
+
+            <small data-testid="workflow-assignment-hint">
+              {{
+                node.data.assignment?.type === 'VARIABLE_LIST_PARALLEL'
+                  ? 'The workflow must provide a list of approvers at runtime.'
+                  : node.data.assignment?.type === 'VARIABLE_LIST'
+                    ? 'The workflow must provide the approver list at runtime.'
+                    : node.data.assignment?.type === 'GROUP'
+                      ? 'Select an existing workflow group.'
+                      : node.data.assignment?.type === 'VARIABLE'
+                        ? 'The variable must resolve to a supported user assignment.'
+                        : 'Use a username recognised by the workflow engine.'
+              }}
+            </small>
+          </label>
+
+        }
+
+        <div class="field">
+          <span data-testid="workflow-node-id-label">Node ID</span>
+          <code class="id-value" data-testid="workflow-node-id-value">{{ node.id }}</code>
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <button
+          class="btn btn-danger btn-block"
+          type="button"
+          [disabled]="isExistingWorkflow"
+          data-testid="workflow-delete-node-btn"
+          (click)="deleteSelectedNode()">
+          × Delete node
+        </button>
+
+      } @else if (selectedEdge; as edge) {
+        <div class="selected-element" data-testid="workflow-selected-edge-summary">
+          <span class="element-icon element-link">↗</span>
+          <div>
+            <strong>Connection</strong>
+            <small>WORKFLOW LINK</small>
+          </div>
+        </div>
+
+        <label class="field">
+          <span data-testid="workflow-edge-from-label">From node</span>
+          <code class="id-value" data-testid="workflow-edge-from-value">{{ getNodeName(edge.source) }}</code>
+        </label>
+
+        <label class="field">
+          <span data-testid="workflow-edge-to-label">To node</span>
+          <code class="id-value" data-testid="workflow-edge-to-value">{{ getNodeName(edge.target) }}</code>
+        </label>
+
+        <label class="field">
+          <span data-testid="workflow-edge-decision-label">Decision label</span>
+          <select
+          data-testid="workflow-edge-decision-select"
+          [disabled]="isExistingWorkflow || !features.edgeDecisionLabels"
+            [value]="edge.data?.decision || ''"
+            (change)="updateEdgeDecision(edge.id, $any($event.target).value)">
+            <option value="">No decision</option>
+            <option value="APPROVED">APPROVED</option>
+            <option value="REJECTED">REJECTED</option>
+          </select>
+        </label>
+
+        <div class="panel-divider"></div>
+
+        <button
+          class="btn btn-danger btn-block"
+          type="button"
+          [disabled]="isExistingWorkflow"
+          data-testid="workflow-disconnect-nodes-btn"
+          (click)="deleteSelectedEdge()">
+          × Disconnect nodes
+        </button>
+
+      } @else {
+        <div class="properties-empty" data-testid="workflow-properties-empty">
+          <span class="empty-properties-icon">◇</span>
+          <strong>Select an element</strong>
+          <p>Choose a node or connection on the canvas to view and edit its properties.</p>
+        </div>
+      }
+
+      <div class="panel-divider"></div>
+
+      <section class="connection-list sidebar-connections" data-testid="workflow-connection-list">
+        <div class="connection-list-heading">
+          <div>
+            <h3 data-testid="workflow-connection-list-title">Connections</h3>
+            <p>Manage the links between workflow steps.</p>
+          </div>
+          <span class="count-badge" data-testid="workflow-connection-count">{{ edges.length }}</span>
+        </div>
+
+        @for (edge of edges; track edge.id) {
+          <div class="connection-row" [attr.data-testid]="'workflow-connection-row-' + edge.id" [class.active]="selectedEdgeId === edge.id">
+            <button class="connection-select" type="button" [attr.data-testid]="'workflow-connection-select-btn-' + edge.id" (click)="selectEdge(edge.id)">
+              <span class="connection-node">{{ getNodeName(edge.source) }}</span>
+              <span class="connection-arrow">→</span>
+              <span class="connection-node">{{ getNodeName(edge.target) }}</span>
+            </button>
+
+            <select
+            [disabled]="isExistingWorkflow || !features.edgeDecisionLabels"
+              [value]="edge.data?.decision || ''"
+              aria-label="Connection decision"
+              [attr.data-testid]="'workflow-connection-decision-select-' + edge.id"
+              (change)="updateEdgeDecision(edge.id, $any($event.target).value)">
+              <option value="">No decision</option>
+              <option value="APPROVED">APPROVED</option>
+              <option value="REJECTED">REJECTED</option>
+            </select>
+
+            <button
+              class="remove-link"
+              type="button"
+              title="Disconnect nodes"
+              [disabled]="isExistingWorkflow"
+              aria-label="Remove connection"
+              [attr.data-testid]="'workflow-connection-remove-btn-' + edge.id"
+              (click)="deleteEdge(edge.id)">
+              ×
+            </button>
+          </div>
+        } @empty {
+          <div class="connection-empty" data-testid="workflow-connection-empty">
+            No connections yet. Drag between the node handles to connect steps.
+          </div>
+        }
+      </section>
+    </aside>
+  </main>
+
+  @if (showJson) {
+    <section class="workspace-panel json-panel" data-testid="workflow-json-panel">
+      <div class="panel-title-row">
+        <div>
+          <h2 data-testid="workflow-json-title">Generated workflow JSON</h2>
+          <p>Current definition ready for backend API integration.</p>
+        </div>
+        <button class="btn btn-outline" type="button" data-testid="workflow-copy-json-btn" (click)="copyJson()">
+          Copy JSON
+        </button>
+      </div>
+      <pre data-testid="workflow-json-output">{{ jsonOutput }}</pre>
+    </section>
+  }
+
+        <!-- Workflow Group Management Modal -->
+      @if (showGroupModal) {
+        <div class="group-modal-backdrop" data-testid="workflow-group-modal-backdrop" (click)="closeGroupModal()">
+
+          <div
+            class="group-modal"
+            data-testid="workflow-group-modal"
+            (click)="$event.stopPropagation()">
+
+            <!-- Modal Header -->
+            <div class="group-modal-header" data-testid="workflow-group-modal-header">
+              <div>
+                <h2 data-testid="workflow-group-modal-title">Groups &amp; Members</h2>
+                <p data-testid="workflow-group-modal-subtitle">Create workflow groups and assign application users.</p>
+              </div>
+
+              <button
+                type="button"
+                class="group-modal-close"
+                data-testid="workflow-group-modal-close-btn"
+                (click)="closeGroupModal()">
+                ×
+              </button>
+            </div>
+
+            <div class="group-modal-body" data-testid="workflow-group-modal-body">
+
+              <div class="workflow-group-tabs" data-testid="workflow-group-tabs" role="tablist" aria-label="Workflow group management">
+                <button
+                  type="button"
+                  role="tab"
+                  [class.active]="workflowGroupTab === 'groups'"
+                  [attr.aria-selected]="workflowGroupTab === 'groups'"
+                  data-testid="workflow-group-add-groups-tab" (click)="workflowGroupTab = 'groups'">
+                  Add Groups
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  [class.active]="workflowGroupTab === 'users'"
+                  [attr.aria-selected]="workflowGroupTab === 'users'"
+                  data-testid="workflow-group-add-users-tab" (click)="workflowGroupTab = 'users'">
+                  Add Users to Groups
+                </button>
+              </div>
+
+              @if (workflowGroupTab === 'groups') {
+              <section class="group-create-section" data-testid="workflow-group-create-section">
+                <div class="group-section-heading">
+                  <div>
+                    <h3 data-testid="workflow-group-create-title">Add Group</h3>
+                    <p>Create a workflow group for assigning approvers.</p>
+                  </div>
+                </div>
+
+                <div class="group-form" data-testid="workflow-group-form">
+                  <label class="field">
+                    <span data-testid="workflow-group-name-label">Group Name</span>
+                    <input
+                      type="text"
+                      [(ngModel)]="newGroupName"
+                      data-testid="workflow-group-name-input"
+                      placeholder="e.g. Document Review Team">
+                  </label>
+
+                  <label class="field">
+                    <span data-testid="workflow-group-description-label">Description</span>
+                    <input
+                      type="text"
+                      [(ngModel)]="newGroupDescription"
+                      data-testid="workflow-group-description-input"
+                      placeholder="Enter group description">
+                  </label>
+                </div>
+
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  [disabled]="groupActionLoading"
+                  data-testid="workflow-group-create-btn" (click)="createWorkflowGroup()">
+
+                  {{ groupActionLoading ? 'Creating...' : '+ Create Group' }}
+                </button>
+              </section>
+
+              <div class="group-modal-divider" data-testid="workflow-group-modal-divider"></div>
+
+              <section class="workflow-group-list-section" data-testid="workflow-group-list-section">
+                <div class="group-section-heading">
+                  <div>
+                    <h3 data-testid="workflow-group-list-title">All Groups</h3>
+                    <p data-testid="workflow-group-list-count">{{ workflowGroups.length }} workflow group(s)</p>
+                  </div>
+                </div>
+
+                @if (workflowGroupsLoading) {
+                  <div class="group-loading" data-testid="workflow-group-list-loading">
+                    <span class="group-spinner"></span>
+                    Loading workflow groups...
+                  </div>
+                } @else if (workflowGroupsError) {
+                  <div class="group-empty-state" data-testid="workflow-group-list-error">
+                    <strong>Unable to load workflow groups</strong>
+                    <p data-testid="workflow-group-list-error-message">{{ workflowGroupsError }}</p>
+                    <button type="button" class="btn btn-outline" data-testid="workflow-group-list-retry-btn" (click)="loadWorkflowGroups()">Retry</button>
+                  </div>
+                } @else if (workflowGroups.length === 0) {
+                  <div class="group-empty-state" data-testid="workflow-group-list-empty">
+                    <strong>No groups available</strong>
+                    <p>Create your first group above.</p>
+                  </div>
+                } @else {
+                  <div class="workflow-groups-list" data-testid="workflow-group-list">
+                    @for (group of workflowGroups; track group.id) {
+                      <article class="workflow-group-list-item" [attr.data-testid]="'workflow-group-item-' + group.id">
+                        <div class="workflow-group-list-copy">
+                          <strong [attr.data-testid]="'workflow-group-item-name-' + group.id">{{ group.groupName }}</strong>
+                          <small [attr.data-testid]="'workflow-group-item-description-' + group.id">{{ group.description || 'No description' }}</small>
+                        </div>
+                        <div class="workflow-group-list-actions">
+                          <button
+                            type="button"
+                            class="workflow-manage-users-btn"
+                            [attr.data-testid]="'workflow-group-manage-users-btn-' + group.id"
+                            (click)="manageUsersForGroup(group)">
+                            Manage users
+                          </button>
+                          <button
+                            type="button"
+                            class="group-delete-btn"
+                            [attr.data-testid]="'workflow-group-delete-btn-' + group.id"
+                            [disabled]="groupActionLoading"
+                            (click)="deleteWorkflowGroup(group.id)">
+                            Delete
+                          </button>
+                        </div>
+                      </article>
+                    }
+                  </div>
+                }
+              </section>
+              } @else {
+
+              <!-- Assign users to a selected group -->
+              <section class="existing-groups-section" data-testid="workflow-group-users-section">
+
+                <div class="group-section-heading">
+                  <div>
+                    <h3 data-testid="workflow-group-users-title">Add Users to a Group</h3>
+                    <p>Select a group to add or remove users.</p>
+                  </div>
+                </div>
+
+
+      @if (workflowGroupsLoading) {
+        <div class="group-loading" data-testid="workflow-group-users-groups-loading">
+          <span class="group-spinner"></span>
+          Loading workflow groups...
+        </div>
+      } @else if (workflowGroupsError) {
+        <div class="group-empty-state" data-testid="workflow-group-users-groups-error">
+          <strong>Unable to load workflow groups</strong>
+          <p data-testid="workflow-group-users-groups-error-message">{{ workflowGroupsError }}</p>
+
+          <button
+            type="button"
+            class="btn btn-outline"
+            data-testid="workflow-group-users-groups-retry-btn"
+            (click)="loadWorkflowGroups()">
+            Retry
+          </button>
+        </div>
+      } @else if (workflowGroups.length === 0) {
+        <div class="group-empty-state" data-testid="workflow-group-users-groups-empty">
+          <span>◇</span>
+          <strong>No groups available</strong>
+          <p>Create your first group above.</p>
+        </div>
+      } @else {
+
+        <div class="group-selector-wrapper" data-testid="workflow-group-selector">
+
+          <div class="field workflow-group-picker">
+            <span>Select workflow group</span>
+
+            <button
+              type="button"
+              class="workflow-group-picker-trigger"
+              data-testid="workflow-group-picker-trigger"
+              [disabled]="groupActionLoading"
+              [attr.aria-expanded]="workflowGroupDropdownOpen"
+              (click)="workflowGroupDropdownOpen = !workflowGroupDropdownOpen">
+              <span>{{ selectedWorkflowGroup?.groupName || 'Search and select a group' }}</span>
+              <span class="workflow-picker-chevron" [class.open]="workflowGroupDropdownOpen">⌄</span>
+            </button>
+
+            @if (workflowGroupDropdownOpen) {
+              <div class="workflow-group-dropdown" data-testid="workflow-group-picker-dropdown">
+                <input
+                  type="search"
+                  class="workflow-group-dropdown-search"
+                  data-testid="workflow-group-picker-search-input"
+                  [(ngModel)]="workflowGroupSearchTerm"
+                  placeholder="Search by group name or description..."
+                  aria-label="Search workflow groups">
+
+                <div class="workflow-group-dropdown-options" data-testid="workflow-group-picker-options" role="listbox" aria-label="Workflow groups">
+                  @for (group of filteredWorkflowGroups; track group.id) {
+                    <button
+                      type="button"
+                      class="workflow-group-option"
+                      [attr.data-testid]="'workflow-group-picker-option-' + group.id"
+                      [class.selected]="selectedGroupId === group.id"
+                      role="option"
+                      [attr.aria-selected]="selectedGroupId === group.id"
+                      (click)="onWorkflowGroupChange(group.id)">
+                      <span>{{ group.groupName }}</span>
+                      <small>{{ group.users.length }} members</small>
+                    </button>
+                  } @empty {
+                    <div class="workflow-group-option-empty" data-testid="workflow-group-picker-no-match">No matching groups found.</div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+          @if (selectedWorkflowGroup) {
+            <div class="selected-group-summary" data-testid="workflow-group-selected-summary">
+
+              <div>
+                <strong>{{ selectedWorkflowGroup.groupName }}</strong>
+
+                <small>
+                  {{ selectedWorkflowGroup.description || 'No description' }}
+                </small>
+
+                <small>
+                  {{ selectedWorkflowGroup.users.length }} member(s)
+                </small>
+              </div>
+
+            </div>
+          }
+
+        </div>
+      }
+
+          <!-- Selected group members -->
+          @if (selectedWorkflowGroup) {
+
+            <div class="group-members-section" data-testid="workflow-group-members-section">
+
+              <div class="group-section-heading">
+                <div>
+                  <h3 data-testid="workflow-group-members-title">
+                    Members of {{ selectedWorkflowGroup.groupName }}
+                  </h3>
+                  <p>Select users to add or remove them.</p>
+                </div>
+              </div>
+              <div class="group-user-search">
+
+                <label class="field">
+                  <span data-testid="workflow-group-user-search-label">Search application users</span>
+
+                  <input
+                    type="text"
+                    [(ngModel)]="workflowUserSearchTerm"
+                    data-testid="workflow-group-user-search-input"
+                    placeholder="Search by name, user ID or email...">
+                </label>
+
+              </div>
+
+               @if (workflowUsersLoading) {
+                <div class="group-loading" data-testid="workflow-group-users-loading">
+                  <span class="group-spinner"></span>
+                  Loading application users...
+                </div>
+              } @else if (workflowUsersError) {
+                <div class="group-empty-state" data-testid="workflow-group-users-error">
+                  <strong>Unable to load users</strong>
+                  <p data-testid="workflow-group-users-error-message">{{ workflowUsersError }}</p>
+                </div>
+              } @else if (workflowUsers.length === 0) {
+                <div class="group-empty-state" data-testid="workflow-group-users-empty">
+                  <strong>No users found</strong>
+                  <p>There are no application users available.</p>
+                </div>
+              } @else {
+                <div class="dummy-user-list" data-testid="workflow-group-user-list">
+
+                  @for (user of filteredWorkflowUsers; track user.userId) {
+                    <label class="dummy-user-item" [attr.data-testid]="'workflow-group-user-item-' + user.userId">
+
+                      <input
+                        type="checkbox"
+                        [attr.data-testid]="'workflow-group-user-checkbox-' + user.userId"
+                        [checked]="selectedWorkflowGroup.users.includes(user.userId)"
+                        [disabled]="groupActionLoading"
+                        (change)="toggleGroupUser(
+                          selectedWorkflowGroup.id,
+                          user.userId,
+                          $any($event.target).checked
+                        )">
+
+                      <span class="dummy-user-avatar" [attr.data-testid]="'workflow-group-user-avatar-' + user.userId">
+                        {{ user.firstName.charAt(0) }}
+                      </span>
+
+                      <span class="dummy-user-details">
+                        <strong [attr.data-testid]="'workflow-group-user-name-' + user.userId">
+                          {{ user.firstName }} {{ user.lastName }}
+                        </strong>
+                        <small [attr.data-testid]="'workflow-group-user-id-' + user.userId">{{ user.userId }}</small>
+                      </span>
+
+                      @if (selectedWorkflowGroup.users.includes(user.userId)) {
+                        <span class="member-status" [attr.data-testid]="'workflow-group-user-member-status-' + user.userId">Added</span>
+                      }
+
+                    </label>
+                  }
+
+                </div>
+              }
+
+              
+            @if (filteredWorkflowUsers.length === 0) {
+              <div class="group-search-empty" data-testid="workflow-group-user-search-empty">
+                No users match your search.
+              </div>
+            }
+            </div>
+          }
+
+        </section>
+              }
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="group-modal-footer" data-testid="workflow-group-modal-footer">
+        <button
+          type="button"
+          class="btn btn-outline"
+          data-testid="workflow-group-modal-close-footer-btn"
+          (click)="closeGroupModal()">
+          Close
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+@if (workflowGroupPendingDelete; as groupToDelete) {
+  <div class="workflow-delete-overlay" data-testid="workflow-group-delete-overlay" (click)="cancelDeleteWorkflowGroup()">
+    <div
+      class="workflow-delete-modal"
+      data-testid="workflow-group-delete-dialog"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="workflow-delete-title"
+      (click)="$event.stopPropagation()">
+      <div class="workflow-delete-content">
+        <h2 id="workflow-delete-title" data-testid="workflow-group-delete-dialog-title">Delete Group</h2>
+        <p data-testid="workflow-group-delete-dialog-message">Are you sure you want to delete <strong>{{ groupToDelete.groupName }}</strong>?</p>
+        <p class="workflow-delete-warning" data-testid="workflow-group-delete-dialog-warning">This action cannot be undone.</p>
+      </div>
+      <div class="workflow-delete-actions">
+        <button
+          type="button"
+          class="workflow-delete-cancel"
+          data-testid="workflow-group-delete-dialog-cancel-btn"
+          [disabled]="groupActionLoading"
+          (click)="cancelDeleteWorkflowGroup()">
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="workflow-delete-confirm"
+          data-testid="workflow-group-delete-dialog-confirm-btn"
+          [disabled]="groupActionLoading"
+          (click)="confirmDeleteWorkflowGroup()">
+          {{ groupActionLoading ? 'Deleting...' : 'Delete' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+</div>

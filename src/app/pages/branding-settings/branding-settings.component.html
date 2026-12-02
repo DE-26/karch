@@ -1,0 +1,343 @@
+<div *ngIf="isOpen" class="overlay" cdkDrag>
+  <div class="popup" data-testid="branding-popup">
+        <div class="popup-header" cdkDragHandle>
+      <h3 data-testid="branding-popup-title">Branding Editor</h3>
+
+      <div class="header-actions">
+        <!-- Only visible on the Update Branding screen -->
+        <button
+          *ngIf="showBrandingList && currentView === 'update'"
+          type="button"
+          class="all-brandings-btn"
+          data-testid="branding-all-brandings-btn"
+          (click)="goToAllBrandings()">
+          <lucide-icon [img]="ArrowLeft" [size]="16"></lucide-icon>
+          All Brandings
+        </button>
+
+        <button mat-icon-button class="close-btn close-btn-for-showfullPreview" data-testid="branding-popup-close-btn" (click)="closePopup()">
+          <lucide-icon [img]="X" [size]="18"></lucide-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- All Brandings (list) -->
+    <ng-container *ngIf="showBrandingList && currentView === 'list'">
+     <div class="loading-message" data-testid="branding-list-notice">
+      Adding new Branding takes some time, please refresh
+    </div>
+  <div class="tab-content p-3 relative">
+    <button mat-stroked-button color="primary" data-testid="branding-refresh-btn" (click)="loadALLBranding()" class="refresh-btn">
+  <lucide-icon [img]="RefreshCw" [size]="16" class="refresh-icon"></lucide-icon>
+  Refresh
+</button>
+   <mat-list style="margin-top: 32px;">
+  <mat-list-item *ngFor="let branding of brandings" class="branding-item" [class.selected]="branding === selectedBranding" 
+               [attr.data-testid]="'branding-item-' + branding.title"
+               >
+    <div class="branding-content"  >
+      <!-- Branding title -->
+      <span class="branding-title cursor-pointer" data-testid="branding-item-title">
+        {{ branding.title }}
+      </span>
+
+      <!-- Action buttons aligned right -->
+      <span class="branding-actions">
+        <button mat-stroked-button color="primary" [attr.data-testid]="'branding-update-btn-' + branding.title" (click)="updateBranding(branding)">Edit</button>
+        <button mat-stroked-button color="primary" [attr.data-testid]="'branding-set-btn-' + branding.title" (click)="onBrandingClick(branding)">Test</button>
+      </span>
+    </div>
+  </mat-list-item>
+</mat-list>
+
+  </div>
+</ng-container>
+
+
+  <!-- Add New Branding -->
+  <ng-container *ngIf="showAddBranding">
+        <div class="tab-content">
+          <!-- Branding Name -->
+       <fieldset>
+            <legend>Branding Name</legend>
+           <input
+  matInput
+  [(ngModel)]="brandingName"
+  name="brandingName"
+  data-testid="branding-add-name-input"
+  placeholder="Enter branding name"
+  class="branding-input"
+  required
+  #brandingNameCtrl="ngModel"
+/>
+
+<!-- Optional error text -->
+<div *ngIf="brandingNameCtrl.invalid && brandingNameCtrl.touched" class="error-text" data-testid="branding-add-name-error">
+  Branding name is required
+</div>
+
+           </fieldset> 
+
+           <fieldset>
+            <legend>Product Name</legend>
+           <input
+              matInput
+              [(ngModel)]="productName"
+              name="productName"
+              data-testid="branding-add-product-name-input"
+              placeholder="Enter product name"
+              class="branding-input"
+              required
+              #productNameCtrl="ngModel"
+              (ngModelChange)="onProductNameChange($event)"
+              (blur)="onProductNameBlur()"
+            />
+
+            <!-- Optional error text -->
+            <div *ngIf="productNameCtrl.invalid && productNameCtrl.touched" class="error-text" data-testid="branding-add-product-name-error">
+              Product name is required
+            </div>
+
+           </fieldset> 
+
+          <!-- Logo Upload -->
+
+          <fieldset>
+  <legend>Upload Logo:</legend>
+
+  <div class="logo-container">
+    <!-- Left side: Logo preview -->
+    <div class="logo-preview" *ngIf="logoUrlnew">
+      
+        <img [src]="logoUrlnew" alt="Logo" data-testid="branding-add-logo-preview" class="logo-img"  #logoInput />
+     
+    </div>
+
+    <!-- Right side: Upload + Reset -->
+    <div class="logo-actions">
+      <label for="logo" class="upload-btn">
+        <lucide-icon [img]="Upload" [size]="16"></lucide-icon>
+        Choose logo
+      </label>
+      <input type="file" id="logo" data-testid="branding-add-logo-input" accept="image/*" (change)="onLogoUpload($event)" />
+      
+    </div>
+  </div>
+</fieldset>
+
+
+          <!-- Basic / Advanced colours -->
+          <ng-container *ngTemplateOutlet="faviconEditor; context: { prefix: 'add' }"></ng-container>
+          <ng-container *ngTemplateOutlet="colorEditor; context: { prefix: 'add' }"></ng-container>
+
+
+          <!-- Footer -->
+          <div class="popup-footer">
+            <button mat-raised-button color="primary" data-testid="branding-add-save-btn" (click)="save()">
+              <lucide-icon [img]="Save" [size]="16"></lucide-icon>
+              Save
+            </button>
+          </div>
+        </div>
+      </ng-container>
+
+
+
+      <!-- Update Branding -->
+          <ng-container *ngIf="showBrandingList && currentView === 'update'">
+
+        <div class="tab-content">
+          <!-- Branding Name -->
+       <fieldset>
+            <legend>Branding Name</legend>
+           <input
+  matInput
+  [(ngModel)]="brandingName"
+  name="brandingName"
+  data-testid="branding-update-name-input"
+  placeholder="Enter branding name"
+  class="branding-input"
+  required
+  #brandingNameCtrl="ngModel"
+/>
+
+<!-- Optional error text -->
+<div *ngIf="brandingNameCtrl.invalid && brandingNameCtrl.touched" class="error-text" data-testid="branding-update-name-error">
+  Branding name is required
+</div>
+
+           </fieldset> 
+
+           <fieldset>
+            <legend>Product Name</legend>
+           <input
+              matInput
+              [(ngModel)]="productName"
+              name="productName"
+              data-testid="branding-update-product-name-input"
+              placeholder="Enter product name"
+              class="branding-input"
+              required
+              #productNameCtrl="ngModel"
+              (ngModelChange)="onProductNameChange($event)"
+              (blur)="onProductNameBlur()"
+            />
+
+            <!-- Optional error text -->
+            <div *ngIf="productNameCtrl.invalid && productNameCtrl.touched" class="error-text" data-testid="branding-update-product-name-error">
+              Product name is required
+            </div>
+
+           </fieldset> 
+
+          <!-- Logo Upload -->
+
+          <fieldset>
+  <legend>Upload Logo:</legend>
+
+  <div class="logo-container">
+    <!-- Left side: Logo preview -->
+    <div class="logo-preview" *ngIf="logoUrlnew">
+      
+        <img [src]="logoUrlnew" alt="Logo" data-testid="branding-update-logo-preview" class="logo-img"  #logoInput />
+     
+    </div>
+
+    <!-- Right side: Upload + Reset -->
+    <div class="logo-actions">
+      <label for="logo-update" class="upload-btn">
+        <lucide-icon [img]="Upload" [size]="16"></lucide-icon>
+        Choose logo
+      </label>
+      <input type="file" id="logo-update" data-testid="branding-update-logo-input" accept="image/*" (change)="onLogoUpload($event)" />
+      
+    </div>
+  </div>
+</fieldset>
+
+
+          <!-- Basic / Advanced colours -->
+          <ng-container *ngTemplateOutlet="faviconEditor; context: { prefix: 'update' }"></ng-container>
+          <ng-container *ngTemplateOutlet="colorEditor; context: { prefix: 'update' }"></ng-container>
+
+
+          <!-- Footer -->
+          <div class="popup-footer">
+            <button mat-raised-button color="primary" data-testid="branding-update-save-btn" (click)="save()">
+              <lucide-icon [img]="Save" [size]="16"></lucide-icon>
+              Update
+            </button>
+          </div>
+        </div>
+      </ng-container>
+     
+    
+
+    <!-- Shared Favicon editor (used by Add and Update) -->
+    <ng-template #faviconEditor let-prefix="prefix">
+      <fieldset>
+        <legend>Favicon:</legend>
+
+        <div class="favicon-row">
+          <div class="favicon-preview" [style.background]="faviconBgColor" [style.color]="faviconTextColor"
+               [attr.data-testid]="'branding-' + prefix + '-favicon-preview'" title="Browser tab icon preview">{{ faviconLetter }}</div>
+
+          <div class="favicon-fields">
+            <div class="theme-form-group">
+              <label class="theme-label">Title (letter):</label>
+              <div class="theme-controls">
+                <input
+                  type="text"
+                  class="branding-input favicon-title-input"
+                  maxlength="1"
+                  placeholder="Auto"
+                  [attr.data-testid]="'branding-' + prefix + '-favicon-title-input'"
+                  [(ngModel)]="faviconTitle"
+                  [ngModelOptions]="{ standalone: true }"
+                  (ngModelChange)="previewFavicon()"
+                />
+                <button mat-icon-button color="warn" type="button" [attr.data-testid]="'branding-' + prefix + '-favicon-title-reset-btn'" (click)="resetFavicon('title')">
+                  <lucide-icon [img]="RefreshCw" [size]="16"></lucide-icon>
+                </button>
+              </div>
+            </div>
+
+            <div class="theme-form-group">
+              <label class="theme-label">Background Color:</label>
+              <div class="theme-controls">
+                <input
+                  type="color"
+                  [attr.data-testid]="'branding-' + prefix + '-favicon-bg-input'"
+                  [(ngModel)]="faviconBgColor"
+                  [ngModelOptions]="{ standalone: true }"
+                  (ngModelChange)="onFaviconColorChange('bg')"
+                />
+                <button mat-icon-button color="warn" type="button" [attr.data-testid]="'branding-' + prefix + '-favicon-bg-reset-btn'" (click)="resetFavicon('bg')">
+                  <lucide-icon [img]="RefreshCw" [size]="16"></lucide-icon>
+                </button>
+              </div>
+            </div>
+
+            <div class="theme-form-group">
+              <label class="theme-label">Text Color:</label>
+              <div class="theme-controls">
+                <input
+                  type="color"
+                  [attr.data-testid]="'branding-' + prefix + '-favicon-text-input'"
+                  [(ngModel)]="faviconTextColor"
+                  [ngModelOptions]="{ standalone: true }"
+                  (ngModelChange)="onFaviconColorChange('text')"
+                />
+                <button mat-icon-button color="warn" type="button" [attr.data-testid]="'branding-' + prefix + '-favicon-text-reset-btn'" (click)="resetFavicon('text')">
+                  <lucide-icon [img]="RefreshCw" [size]="16"></lucide-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+    </ng-template>
+
+    <!-- Shared Basic / Advanced colour editor (used by Add and Update) -->
+    <ng-template #colorEditor let-prefix="prefix">
+      <div class="color-tabs" role="tablist">
+        <button type="button" role="tab" class="color-tab" [class.active]="colorTab === 'basic'"
+                [attr.data-testid]="'branding-' + prefix + '-tab-basic'" (click)="colorTab = 'basic'">Basic</button>
+        <button type="button" role="tab" class="color-tab" [class.active]="colorTab === 'advanced'"
+                [attr.data-testid]="'branding-' + prefix + '-tab-advanced'" (click)="colorTab = 'advanced'">Advanced</button>
+      </div>
+
+      <div *ngFor="let group of (colorTab === 'basic' ? themeGroups : advancedGroups)" class="theme-group">
+        <fieldset>
+          <legend>{{ group.group }}</legend>
+
+          <div *ngFor="let themeVar of group.variables" class="theme-form-group">
+            <label class="theme-label" [attr.data-testid]="'branding-' + prefix + '-color-' + themeVar.cssVar.replace('--color-', '') + '-label'">{{ themeVar.label }}:</label>
+
+            <div class="theme-controls">
+              <input
+                type="color"
+                [attr.data-testid]="'branding-' + prefix + '-color-' + themeVar.cssVar.replace('--color-', '') + '-input'"
+                [(ngModel)]="themeVar.current"
+                (input)="updateColor(themeVar)"
+                (change)="updateColor(themeVar)"
+              />
+              <button mat-icon-button color="warn" [attr.data-testid]="'branding-' + prefix + '-color-' + themeVar.cssVar.replace('--color-', '') + '-reset-btn'" (click)="resetColor(themeVar)">
+                <lucide-icon [img]="RefreshCw" [size]="16"></lucide-icon>
+              </button>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+    </ng-template>
+
+  </div>
+</div>
+
+<!-- Same spinner overlay as Add Content, shown while Add / Update branding is saving -->
+<div *ngIf="saving" class="spinner-overlay" data-testid="branding-saving-spinner">
+  <div class="loader-wrapper">
+    <span class="loader"></span>
+  </div>
+  <p class="upload-status-text">Saving branding…</p>
+</div>

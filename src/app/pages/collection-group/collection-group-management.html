@@ -1,0 +1,61 @@
+<div class="group-management-page" data-testid="collection-group-page">
+  <header class="page-header" data-testid="collection-group-header">
+    <div class="page-title">
+      <a class="back-link" (click)="goSettings()" data-testid="collection-group-back-to-settings-link">← Back to settings</a>
+      <h2 data-testid="collection-group-title">Add Group - interaction specification</h2>
+      <p class="subtitle" data-testid="collection-group-subtitle">Sequential hierarchy builder (no branching nodes).</p>
+    </div>
+  </header>
+
+  <section class="groups-panel" data-testid="collection-group-panel">
+    <div class="groups-panel-actions" data-testid="collection-group-panel-actions">
+      <button type="button" class="btn btn-outline back-btn" (click)="applyChanges()" data-testid="collection-group-back-to-designer-btn">
+        Back to Collections Designer
+      </button>
+      <button type="button" class="btn btn-primary" (click)="addGroup()" data-testid="collection-group-add-btn">
+        <lucide-icon [img]="Plus" [size]="14"></lucide-icon>
+        Add Group
+      </button>
+    </div>
+    <div class="groups-list" data-testid="collection-group-list">
+      @for (group of groups(); track group.key; let i = $index; let first = $first; let last = $last) {
+        <article class="group-row" [attr.data-testid]="'collection-group-row-' + i">
+          <div class="group-heading" [attr.data-testid]="'collection-group-heading-' + i">
+            <strong [attr.data-testid]="'collection-group-name-' + i">{{ i + 1 }}. {{ group.name || 'New group' }}</strong>
+            <span [attr.data-testid]="'collection-group-field-label-' + i">Grouping field</span>
+          </div>
+
+          @if (group.isNew) {
+            <select
+              class="new-group-field"
+              [attr.data-testid]="'collection-group-field-select-' + i"
+              [ngModel]="group.groupField"
+              (ngModelChange)="onGroupFieldChanged(i, $event)"
+              [disabled]="loadingFields()"
+              [attr.aria-label]="'Grouping field for group ' + (i + 1)">
+              <option value="" disabled [attr.data-testid]="'collection-group-field-placeholder-' + i">Select grouping field</option>
+              @for (field of fieldOptions(); track field.fieldName) {
+                <option [value]="field.fieldName" [attr.data-testid]="'collection-group-field-option-' + i + '-' + field.fieldName">{{ field.fieldName }}</option>
+              }
+            </select>
+          } @else {
+            <input
+              type="text"
+              [attr.data-testid]="'collection-group-field-input-' + i"
+              [ngModel]="group.groupField"
+              readonly
+              [attr.aria-label]="'Grouping field for group ' + (i + 1)" />
+          }
+
+          <div class="row-actions" [attr.data-testid]="'collection-group-actions-' + i">
+            <button type="button" class="row-action" [attr.data-testid]="'collection-group-up-btn-' + i" [disabled]="first" (click)="move(i, -1)" aria-label="Move group up">Up</button>
+            <button type="button" class="row-action" [attr.data-testid]="'collection-group-down-btn-' + i" [disabled]="last" (click)="move(i, 1)" aria-label="Move group down">Down</button>
+            <button type="button" class="row-action" [attr.data-testid]="'collection-group-remove-btn-' + i" (click)="removeGroup(i)" aria-label="Remove group">X</button>
+          </div>
+        </article>
+      } @empty {
+        <p class="empty" data-testid="collection-group-empty">No groups have been added yet.</p>
+      }
+    </div>
+  </section>
+</div>

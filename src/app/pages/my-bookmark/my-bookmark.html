@@ -1,0 +1,461 @@
+<div class="records-page classification-header" data-testid="my-bookmark-page">
+  <div class="records-header main-page-header" data-testid="my-bookmark-header">
+    <div class="classification-header-row">
+      <div>
+        <h2 data-testid="my-bookmark-title">My Bookmark</h2>
+        <p data-testid="my-bookmark-subtitle">Manage your bookmarks.</p>
+      </div>
+      <div class="collection-actions" data-testid="my-bookmark-actions">
+        <button
+          type="button"
+          class="bookmark-edit-mode-btn"
+          data-testid="my-bookmark-edit-mode-btn"
+          [class.active]="editMode()"
+          [attr.aria-pressed]="editMode()"
+          (click)="toggleEditMode()">
+          <lucide-icon [img]="editMode() ? X : Pencil" [size]="15"></lucide-icon>
+          <span>{{ editMode() ? 'Stop Editing' : 'Edit Bookmark' }}</span>
+        </button>
+        <button
+          type="button"
+          class="collection-add-btn"
+          data-testid="my-bookmark-add-btn"
+          [attr.aria-expanded]="collectionMenuOpen()"
+          (click)="toggleCollectionMenu()">
+          <lucide-icon [img]="Plus" [size]="16"></lucide-icon>
+          <span>Add Bookmark</span>
+        </button>
+        <div class="collection-menu" data-testid="my-bookmark-add-menu" *ngIf="collectionMenuOpen()">
+          <button type="button" data-testid="my-bookmark-add-menu-bookmark-item" (click)="openCollectionDialog('folder')">
+            <lucide-icon [img]="Folder" [size]="16"></lucide-icon>
+            <span>Add Bookmark</span>
+          </button>
+          <button type="button" data-testid="my-bookmark-add-menu-subbookmark-item" (click)="openCollectionDialog('subfolder')">
+            <lucide-icon [img]="FolderTree" [size]="16"></lucide-icon>
+            <span>Add Subbookmark</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="collection-dialog-backdrop" data-testid="my-bookmark-create-dialog-backdrop" *ngIf="collectionDialog()">
+  <dialog
+    class="collection-dialog"
+    data-testid="my-bookmark-create-dialog"
+    open
+    [attr.aria-labelledby]="collectionDialog() === 'folder' ? 'create-folder-title' : 'create-subfolder-title'">
+    <header class="collection-dialog-header" data-testid="my-bookmark-create-dialog-header">
+      <div>
+        <h2 data-testid="my-bookmark-create-dialog-title" [id]="collectionDialog() === 'folder' ? 'create-folder-title' : 'create-subfolder-title'">
+          {{ collectionDialog() === 'folder' ? 'Create bookmark' : 'Create subbookmark' }}
+        </h2>
+        <p data-testid="my-bookmark-create-dialog-subtitle">{{ collectionDialog() === 'folder' ? 'Add a bookmark to organize saved items.' : 'Choose a bookmark and name its subbookmark.' }}</p>
+      </div>
+      <button type="button" class="collection-dialog-close" aria-label="Close dialog" data-testid="my-bookmark-create-dialog-close-btn" (click)="closeCollectionDialog()">×</button>
+    </header>
+
+    <div class="collection-dialog-body" data-testid="my-bookmark-create-bookmark-body" *ngIf="collectionDialog() === 'folder'">
+      <label for="collection-folder-name" data-testid="my-bookmark-bookmark-name-label">Bookmark name</label>
+      <input
+        id="collection-folder-name"
+        data-testid="my-bookmark-bookmark-name-input"
+        type="text"
+        placeholder="Enter bookmark name"
+        [value]="folderName()"
+        (input)="folderName.set($any($event.target).value)"
+        (keydown.enter)="createFolder()">
+      <p class="collection-dialog-hint error" data-testid="my-bookmark-bookmark-name-error" *ngIf="folderNameExists()">Bookmark already exists.</p>
+    </div>
+
+    <div class="collection-dialog-body" data-testid="my-bookmark-create-subbookmark-body" *ngIf="collectionDialog() === 'subfolder'">
+      <label for="collection-parent-folder" data-testid="my-bookmark-parent-bookmark-label">Parent bookmark</label>
+      <select
+        id="collection-parent-folder"
+        data-testid="my-bookmark-parent-bookmark-select"
+        [value]="selectedParentFolder()"
+        (change)="selectedParentFolder.set($any($event.target).value)">
+        <option value="" data-testid="my-bookmark-parent-bookmark-placeholder">Select a bookmark</option>
+        <option *ngFor="let folder of userCollections()" [attr.data-testid]="'my-bookmark-parent-bookmark-option-' + folder.name" [value]="folder.name">{{ folder.name }}</option>
+      </select>
+      <label for="collection-subfolder-name" data-testid="my-bookmark-subbookmark-name-label">Subbookmark name</label>
+      <input
+        id="collection-subfolder-name"
+        data-testid="my-bookmark-subbookmark-name-input"
+        type="text"
+        placeholder="Enter subbookmark name"
+        [value]="subfolderName()"
+        (input)="subfolderName.set($any($event.target).value)"
+        (keydown.enter)="createSubfolder()">
+      <p class="collection-dialog-hint" data-testid="my-bookmark-subbookmark-no-bookmark-hint" *ngIf="userCollections().length === 0">Create a bookmark first to add a subbookmark.</p>
+      <p class="collection-dialog-hint error" data-testid="my-bookmark-subbookmark-name-error" *ngIf="subfolderNameExists()">Subbookmark already exists in this bookmark.</p>
+    </div>
+
+    <footer class="collection-dialog-footer" data-testid="my-bookmark-create-dialog-footer">
+      <button type="button" class="collection-cancel-btn" data-testid="my-bookmark-create-dialog-cancel-btn" (click)="closeCollectionDialog()">Cancel</button>
+      <button
+        type="button"
+        class="collection-submit-btn"
+        data-testid="my-bookmark-create-dialog-submit-btn"
+        [disabled]="collectionDialog() === 'folder'
+          ? (!folderName().trim() || folderNameExists())
+          : (!selectedParentFolder() || !subfolderName().trim() || subfolderNameExists())"
+        (click)="collectionDialog() === 'folder' ? createFolder() : createSubfolder()">
+        {{ collectionDialog() === 'folder' ? 'Create bookmark' : 'Create subbookmark' }}
+      </button>
+    </footer>
+  </dialog>
+</div>
+
+<div class="collection-dialog-backdrop" data-testid="my-bookmark-delete-dialog-backdrop" *ngIf="pendingDelete() as deletion" (click)="cancelDelete()">
+  <section class="collection-dialog delete-bookmark-dialog" data-testid="my-bookmark-delete-dialog" role="alertdialog" aria-modal="true"
+    aria-labelledby="delete-bookmark-title" (click)="$event.stopPropagation()">
+    <header class="collection-dialog-header" data-testid="my-bookmark-delete-dialog-header">
+      <div>
+        <h2 id="delete-bookmark-title" data-testid="my-bookmark-delete-dialog-title">Delete {{ deletion.type === 'bookmark' ? 'bookmark' : 'subbookmark' }}?</h2>
+        <p data-testid="my-bookmark-delete-dialog-message">
+          Deleting “{{ deletion.name }}” removes {{ deletion.type === 'bookmark' ? 'this bookmark and its subbookmarks' : 'this subbookmark' }}
+          and {{ deletion.type === 'bookmark'
+            ? bookmarkService.documentCount(deletion.name)
+            : bookmarkService.documentCount(deletion.folder, deletion.name) }} saved document references.
+          Original documents will not be deleted.
+        </p>
+      </div>
+      <button type="button" class="collection-dialog-close" aria-label="Close dialog" data-testid="my-bookmark-delete-dialog-close-btn" (click)="cancelDelete()">×</button>
+    </header>
+    <footer class="collection-dialog-footer" data-testid="my-bookmark-delete-dialog-footer">
+      <button type="button" class="collection-cancel-btn" data-testid="my-bookmark-delete-dialog-cancel-btn" (click)="cancelDelete()">Cancel</button>
+      <button type="button" class="bookmark-delete-confirm" data-testid="my-bookmark-delete-dialog-confirm-btn" (click)="confirmDelete()">Delete</button>
+    </footer>
+  </section>
+</div>
+
+<!-- phone / tablet: documents listed right under the selected bookmark -->
+<ng-template #inlineDocs>
+  <div class="inline-files" data-testid="my-bookmark-inline-files">
+    <div class="tree-msg info" data-testid="my-bookmark-inline-empty" *ngIf="activeDocuments().length === 0">No documents in this bookmark yet.</div>
+
+    <div
+      class="inline-file"
+      [attr.data-testid]="'my-bookmark-inline-file-' + b.id"
+      *ngFor="let b of visibleBookmarks()"
+      [class.active]="b.id === activeFile()?.id"
+      (click)="openPreview(b)">
+      <lucide-icon class="inline-file-icon" [img]="FileText" [size]="16"></lucide-icon>
+      <span class="file-name" [attr.data-testid]="'my-bookmark-inline-file-name-' + b.id" [title]="b.fileName">{{ b.fileName }}</span>
+      <button type="button" class="inline-icon-btn inline-view-btn" [attr.data-testid]="'my-bookmark-inline-file-view-btn-' + b.id" aria-label="View document" title="View document"
+        (click)="$event.stopPropagation(); openPreview(b)">
+        <lucide-icon [img]="Eye" [size]="17"></lucide-icon>
+      </button>
+      <button type="button" class="inline-icon-btn inline-remove-btn" [attr.data-testid]="'my-bookmark-inline-file-remove-btn-' + b.id" aria-label="Remove bookmark" title="Remove bookmark"
+        (click)="removeFromActiveCollection(b, $event)">
+        <lucide-icon [img]="Trash2" [size]="16"></lucide-icon>
+      </button>
+    </div>
+
+    <div class="inline-pagination" data-testid="my-bookmark-inline-pagination" *ngIf="totalBookmarkPages() > 1">
+      <button type="button" data-testid="my-bookmark-inline-prev-btn" [disabled]="bookmarkPage() <= 1" (click)="goToBookmarkPage(bookmarkPage() - 1)">Previous</button>
+      <span data-testid="my-bookmark-inline-page-indicator">Page {{ bookmarkPage() }} of {{ totalBookmarkPages() }}</span>
+      <button type="button" data-testid="my-bookmark-inline-next-btn" [disabled]="bookmarkPage() >= totalBookmarkPages()" (click)="goToBookmarkPage(bookmarkPage() + 1)">Next</button>
+    </div>
+  </div>
+</ng-template>
+
+<div class="classification-page">
+
+  <!-- LEFT PANEL — MY BOOKMARK -->
+  <aside class="class-panel" data-testid="my-bookmark-list-panel">
+    <div class="class-header" data-testid="my-bookmark-list-header">
+      <h2 data-testid="my-bookmark-list-title">My Bookmark</h2>
+    </div>
+
+    <div class="class-body" data-testid="my-bookmark-list-body">
+      <ng-container *ngFor="let folder of userCollections()">
+        <div class="collection-folder-tree" [attr.data-testid]="'my-bookmark-bookmark-tree-' + folder.name">
+          <div class="bookmark-entry" [attr.data-testid]="'my-bookmark-bookmark-entry-' + folder.name">
+            <ng-container *ngIf="!isEditingBookmark(folder.name); else editBookmark">
+              <button
+                type="button"
+                class="collection-folder-row"
+                [attr.data-testid]="'my-bookmark-bookmark-row-' + folder.name"
+                [class.selected]="activeCollection().folder === folder.name && !activeCollection().subfolder"
+                [attr.aria-expanded]="isBookmarkExpanded(folder.name)"
+                (click)="toggleBookmark(folder.name)">
+                <lucide-icon [img]="Folder" [size]="15"></lucide-icon>
+                <span [attr.data-testid]="'my-bookmark-bookmark-name-' + folder.name">{{ folder.name }}</span>
+                <span class="bookmark-chevron" [attr.data-testid]="'my-bookmark-bookmark-chevron-' + folder.name" *ngIf="folder.subfolders.length">
+                  {{ isBookmarkExpanded(folder.name) ? '▾' : '▸' }}
+                </span>
+                <span class="collection-count" [attr.data-testid]="'my-bookmark-bookmark-count-' + folder.name">{{ bookmarkService.documentCount(folder.name) }}</span>
+              </button>
+              <div class="bookmark-row-actions" [attr.data-testid]="'my-bookmark-bookmark-actions-' + folder.name" *ngIf="editMode()">
+                <button type="button" aria-label="Edit bookmark" title="Edit bookmark" [attr.data-testid]="'my-bookmark-bookmark-edit-btn-' + folder.name"
+                  (click)="beginEditBookmark(folder.name, $event)">
+                  <lucide-icon [img]="Pencil" [size]="13"></lucide-icon>
+                </button>
+                <button type="button" aria-label="Delete bookmark" title="Delete bookmark" [attr.data-testid]="'my-bookmark-bookmark-delete-btn-' + folder.name"
+                  (click)="requestDeleteBookmark(folder.name, $event)">
+                  <lucide-icon [img]="Trash2" [size]="13"></lucide-icon>
+                </button>
+              </div>
+            </ng-container>
+            <ng-template #editBookmark>
+              <div class="bookmark-edit-row" [attr.data-testid]="'my-bookmark-bookmark-edit-row-' + folder.name">
+                <input type="text" aria-label="Bookmark name" [attr.data-testid]="'my-bookmark-bookmark-edit-input-' + folder.name" [value]="editName()"
+                  (click)="$event.stopPropagation()"
+                  (input)="editName.set($any($event.target).value); editError.set(null)"
+                  (keydown.enter)="saveBookmarkRename(folder.name, $event)"
+                  (keydown.escape)="cancelEdit($event)">
+                <button type="button" aria-label="Save bookmark name" title="Save" [attr.data-testid]="'my-bookmark-bookmark-edit-save-btn-' + folder.name"
+                  (click)="saveBookmarkRename(folder.name, $event)">
+                  <lucide-icon [img]="Check" [size]="14"></lucide-icon>
+                </button>
+                <button type="button" aria-label="Cancel editing" [attr.data-testid]="'my-bookmark-bookmark-edit-cancel-btn-' + folder.name" title="Cancel"
+                  (click)="cancelEdit($event)">
+                  <lucide-icon [img]="X" [size]="14"></lucide-icon>
+                </button>
+              </div>
+              <span class="bookmark-edit-error" [attr.data-testid]="'my-bookmark-bookmark-edit-error-' + folder.name" *ngIf="editError()">{{ editError() }}</span>
+            </ng-template>
+          </div>
+          <ng-container *ngIf="isBookmarkExpanded(folder.name) && activeCollection().folder === folder.name && !activeCollection().subfolder">
+            <ng-container *ngTemplateOutlet="inlineDocs"></ng-container>
+          </ng-container>
+          <ng-container *ngIf="isBookmarkExpanded(folder.name)">
+            <ng-container *ngFor="let subfolder of folder.subfolders">
+            <div class="bookmark-entry subbookmark-entry" [attr.data-testid]="'my-bookmark-subbookmark-entry-' + folder.name + '--' + subfolder.name">
+              <ng-container *ngIf="!isEditingSubbookmark(folder.name, subfolder.name); else editSubbookmark">
+                <button
+                  type="button"
+                  class="collection-subfolder-row"
+                  [attr.data-testid]="'my-bookmark-subbookmark-row-' + folder.name + '--' + subfolder.name"
+                  [class.selected]="activeCollection().folder === folder.name && activeCollection().subfolder === subfolder.name"
+                  (click)="selectCollection(folder.name, subfolder.name)">
+                  <lucide-icon [img]="FolderTree" [size]="14"></lucide-icon>
+                  <span [attr.data-testid]="'my-bookmark-subbookmark-name-' + folder.name + '--' + subfolder.name">{{ subfolder.name }}</span>
+                  <span class="collection-count" [attr.data-testid]="'my-bookmark-subbookmark-count-' + folder.name + '--' + subfolder.name">{{ bookmarkService.documentCount(folder.name, subfolder.name) }}</span>
+                </button>
+                <div class="bookmark-row-actions" [attr.data-testid]="'my-bookmark-subbookmark-actions-' + folder.name + '--' + subfolder.name" *ngIf="editMode()">
+                  <button type="button" aria-label="Edit subbookmark" title="Edit subbookmark" [attr.data-testid]="'my-bookmark-subbookmark-edit-btn-' + folder.name + '--' + subfolder.name"
+                    (click)="beginEditSubbookmark(folder.name, subfolder.name, $event)">
+                    <lucide-icon [img]="Pencil" [size]="13"></lucide-icon>
+                  </button>
+                  <button type="button" aria-label="Delete subbookmark" title="Delete subbookmark" [attr.data-testid]="'my-bookmark-subbookmark-delete-btn-' + folder.name + '--' + subfolder.name"
+                    (click)="requestDeleteSubbookmark(folder.name, subfolder.name, $event)">
+                    <lucide-icon [img]="Trash2" [size]="13"></lucide-icon>
+                  </button>
+                </div>
+              </ng-container>
+              <ng-template #editSubbookmark>
+                <div class="bookmark-edit-row" [attr.data-testid]="'my-bookmark-subbookmark-edit-row-' + folder.name + '--' + subfolder.name">
+                  <input type="text" aria-label="Subbookmark name" [attr.data-testid]="'my-bookmark-subbookmark-edit-input-' + folder.name + '--' + subfolder.name" [value]="editName()"
+                    (click)="$event.stopPropagation()"
+                    (input)="editName.set($any($event.target).value); editError.set(null)"
+                    (keydown.enter)="saveSubbookmarkRename(folder.name, subfolder.name, $event)"
+                    (keydown.escape)="cancelEdit($event)">
+                  <button type="button" aria-label="Save subbookmark name" title="Save" [attr.data-testid]="'my-bookmark-subbookmark-edit-save-btn-' + folder.name + '--' + subfolder.name"
+                    (click)="saveSubbookmarkRename(folder.name, subfolder.name, $event)">
+                    <lucide-icon [img]="Check" [size]="14"></lucide-icon>
+                  </button>
+                  <button type="button" aria-label="Cancel editing" [attr.data-testid]="'my-bookmark-subbookmark-edit-cancel-btn-' + folder.name + '--' + subfolder.name" title="Cancel"
+                    (click)="cancelEdit($event)">
+                    <lucide-icon [img]="X" [size]="14"></lucide-icon>
+                  </button>
+                </div>
+                <span class="bookmark-edit-error" [attr.data-testid]="'my-bookmark-subbookmark-edit-error-' + folder.name + '--' + subfolder.name" *ngIf="editError()">{{ editError() }}</span>
+              </ng-template>
+            </div>
+            <ng-container *ngIf="activeCollection().folder === folder.name && activeCollection().subfolder === subfolder.name">
+              <ng-container *ngTemplateOutlet="inlineDocs"></ng-container>
+            </ng-container>
+          </ng-container>
+          </ng-container>
+        </div>
+      </ng-container>
+      <div class="tree-msg info" data-testid="my-bookmark-list-empty" *ngIf="userCollections().length === 0">No bookmarks yet. Use “Add Bookmark”.</div>
+    </div>
+  </aside>
+
+  <!-- MIDDLE PANEL — BOOKMARK DOCUMENTS -->
+  <section class="files-panel" data-testid="my-bookmark-files-panel">
+    <div class="files-header" data-testid="my-bookmark-files-header">
+      <h2 data-testid="my-bookmark-files-title">{{ activeCollection().subfolder || activeCollection().folder || 'My Documents' }}</h2>
+      <span data-testid="my-bookmark-files-count" *ngIf="activeCollection().folder">{{ activeDocuments().length }} documents</span>
+    </div>
+
+    <div class="files-body" data-testid="my-bookmark-files-body">
+      <div class="file-list" data-testid="my-bookmark-file-list" *ngIf="activeDocuments().length > 0; else noDocs">
+        <div
+          class="file-list-item"
+          [attr.data-testid]="'my-bookmark-file-' + b.id"
+          *ngFor="let b of visibleBookmarks()"
+          [class.active]="b.id === activeFile()?.id"
+          (click)="selectFile(b)">
+          <span class="file-icon" [attr.data-testid]="'my-bookmark-file-icon-' + b.id">📄</span>
+          <span class="file-name" [attr.data-testid]="'my-bookmark-file-name-' + b.id" [title]="b.fileName">{{ b.fileName }}</span>
+          <button type="button" class="delete-btn" [attr.data-testid]="'my-bookmark-file-remove-btn-' + b.id" title="Remove bookmark" (click)="removeFromActiveCollection(b, $event)">
+            <lucide-icon [img]="Trash2" [size]="14"></lucide-icon>
+          </button>
+        </div>
+      </div>
+      <ng-template #noDocs>
+        <div class="tree-msg info" data-testid="my-bookmark-files-empty" *ngIf="activeCollection().folder">
+          No documents in this bookmark yet.
+        </div>
+        <div class="tree-msg info" data-testid="my-bookmark-files-no-selection" *ngIf="!activeCollection().folder">
+          Select a bookmark or add a new one to get started.
+        </div>
+      </ng-template>
+    </div>
+
+    <div class="files-pagination" data-testid="my-bookmark-pagination" *ngIf="activeCollection().folder">
+      <button type="button" data-testid="my-bookmark-prev-page-btn" [disabled]="bookmarkPage() <= 1" (click)="goToBookmarkPage(bookmarkPage() - 1)">Previous</button>
+      <span data-testid="my-bookmark-page-indicator">Page {{ bookmarkPage() }} of {{ totalBookmarkPages() }}</span>
+      <button type="button" data-testid="my-bookmark-next-page-btn" [disabled]="bookmarkPage() >= totalBookmarkPages()" (click)="goToBookmarkPage(bookmarkPage() + 1)">Next</button>
+    </div>
+  </section>
+
+  <!-- RIGHT PANEL — DOCUMENT DETAILS -->
+  <div class="preview-backdrop" data-testid="my-bookmark-preview-backdrop" *ngIf="previewOpen()" (click)="closePreview()"></div>
+
+  <section class="pdf-panel" data-testid="my-bookmark-preview-panel" [class.mobile-open]="previewOpen()">
+
+    <div class="pdf-modal-header" data-testid="my-bookmark-preview-header">
+      <lucide-icon class="pdf-modal-icon" [img]="FileText" [size]="22"></lucide-icon>
+      <span class="pdf-modal-title" data-testid="my-bookmark-preview-title" [title]="activeFile()?.fileName">{{ activeFile()?.fileName }}</span>
+      <button type="button" class="pdf-modal-close" data-testid="my-bookmark-preview-close-btn" aria-label="Close preview" (click)="closePreview()">
+        <lucide-icon [img]="X" [size]="20"></lucide-icon>
+      </button>
+    </div>
+
+    <div class="detail-tabs" data-testid="my-bookmark-detail-tabs" role="tablist" aria-label="Document details" *ngIf="activeFile()">
+      <button type="button" role="tab" [attr.aria-selected]="detailTab() === 'document'" [class.active]="detailTab() === 'document'" data-testid="my-bookmark-document-tab" (click)="setDetailTab('document')">Document</button>
+      <button type="button" role="tab" [attr.aria-selected]="detailTab() === 'metadata'" [class.active]="detailTab() === 'metadata'" data-testid="my-bookmark-metadata-tab" (click)="setDetailTab('metadata')">Metadata</button>
+      <button type="button" role="tab" [attr.aria-selected]="detailTab() === 'history'" [class.active]="detailTab() === 'history'" data-testid="my-bookmark-history-tab" (click)="setDetailTab('history')">History</button>
+    </div>
+
+    <ng-container *ngIf="detailTab() === 'document'">
+      <div class="pdf-toolbar" data-testid="my-bookmark-pdf-toolbar" *ngIf="pdfSrc()">
+        <div class="toolbar-group page-group">
+          <button type="button" data-testid="my-bookmark-pdf-prev-page-btn" (click)="previousPage()">‹</button>
+          <span class="page-indicator" data-testid="my-bookmark-pdf-page-indicator">{{ currentPage() }} of {{ totalPages() }}</span>
+          <button type="button" data-testid="my-bookmark-pdf-next-page-btn" (click)="nextPage()">›</button>
+        </div>
+
+        <div class="toolbar-group zoom-group">
+          <button type="button" data-testid="my-bookmark-pdf-zoom-out-btn" (click)="zoomOut()">−</button>
+          <span data-testid="my-bookmark-pdf-zoom-level">{{ zoom() === 'auto' ? 'Auto' : zoom() + '%' }}</span>
+          <button type="button" data-testid="my-bookmark-pdf-zoom-in-btn" (click)="zoomIn()">+</button>
+        </div>
+
+        <div class="toolbar-group">
+          <button type="button" data-testid="my-bookmark-pdf-fit-btn" [class.active-tool]="fitActive()" (click)="fitWidth()">Fit</button>
+          <button type="button" data-testid="my-bookmark-pdf-rotate-btn" (click)="rotate()">⟳</button>
+        </div>
+
+        <div class="toolbar-group" *ngIf="activeFile()">
+          <button type="button" class="bookmark-remove-btn" data-testid="my-bookmark-unsave-btn" title="Remove from this bookmark" (click)="removeActiveFileFromBookmark(); closePreview()">
+            <lucide-icon [img]="Bookmark" [size]="14" [attr.fill]="'currentColor'"></lucide-icon>
+            <span style="padding-bottom: 3px;">Unsave</span>
+          </button>
+        </div>
+
+        <div class="toolbar-group open-group">
+          <button type="button" class="open-btn" data-testid="my-bookmark-open-btn" (click)="openInDocumentReview()" [disabled]="!activeFile()">
+            <lucide-icon [img]="ExternalLink" [size]="14"></lucide-icon>
+            <span>Open</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pdf-canvas" data-testid="my-bookmark-pdf-canvas">
+
+        <div class="pdf-loading-overlay" data-testid="my-bookmark-pdf-loading" *ngIf="loadingPdf()">
+          <div class="pdf-loading-box">
+            <div class="pdf-loader"></div>
+            <div class="pdf-loading-title">Loading document</div>
+            <div class="pdf-loading-subtitle">Preparing document preview…</div>
+          </div>
+        </div>
+
+        <div class="pdf-state-msg error" data-testid="my-bookmark-pdf-error" *ngIf="!loadingPdf() && pdfError()">
+          {{ pdfError() }}
+        </div>
+
+        <div class="pdf-state-msg" data-testid="my-bookmark-pdf-placeholder" *ngIf="!loadingPdf() && !pdfError() && !pdfSrc()">
+          <div class="preview-placeholder">
+            <div class="preview-icon">📄</div>
+            <div class="preview-title">Click a file to preview</div>
+            <div class="preview-sub">Select a document from the list to preview it here.</div>
+          </div>
+        </div>
+
+        <ngx-extended-pdf-viewer
+          data-testid="my-bookmark-pdf-viewer"
+          *ngIf="pdfSrc() as src"
+          [src]="src"
+          [httpHeaders]="pdfHttpHeaders()"
+          [page]="currentPage()"
+          [zoom]="zoom()"
+          [rotation]="rotation()"
+          [textLayer]="true"
+          (pageRendered)="onPageRendered($event)"
+          (pdfLoaded)="pdfLoaded($event)"
+          height="100%"
+          [showToolbar]="false"
+          [showSidebarButton]="false"
+          [showFindButton]="false"
+          [showOpenFileButton]="false"
+          [showPrintButton]="false"
+          [showDownloadButton]="false"
+          [showPresentationModeButton]="false"
+          [showPropertiesButton]="false"
+          [showSecondaryToolbarButton]="false"
+          [sidebarVisible]="false">
+        </ngx-extended-pdf-viewer>
+
+      </div>
+    </ng-container>
+
+    <div class="detail-content" data-testid="my-bookmark-metadata-content" *ngIf="detailTab() === 'metadata'">
+      <div class="detail-message" data-testid="my-bookmark-metadata-no-selection" *ngIf="!activeFile()">Select a document to view metadata.</div>
+      <div class="detail-message" data-testid="my-bookmark-metadata-loading" *ngIf="activeFile() && loadingMetadata()">Loading metadata…</div>
+      <div class="detail-message error" data-testid="my-bookmark-metadata-error" *ngIf="metadataError()">{{ metadataError() }}</div>
+      <div class="metadata-list" data-testid="my-bookmark-metadata-list" *ngIf="activeFile() && !loadingMetadata()">
+        <div class="metadata-item" data-testid="my-bookmark-metadata-item-doc-id">
+          <div class="metadata-label" data-testid="my-bookmark-metadata-label-doc-id">Doc ID</div>
+          <div class="metadata-value" data-testid="my-bookmark-metadata-value-doc-id">{{ documentInfoId() }}</div>
+        </div>
+        <ng-container *ngIf="!metadataError()">
+          <div class="metadata-item" [attr.data-testid]="'my-bookmark-metadata-item-' + field.label" *ngFor="let field of metadataFields()">
+            <div class="metadata-label" [attr.data-testid]="'my-bookmark-metadata-label-' + field.label">{{ field.label }}</div>
+            <div class="metadata-value" [attr.data-testid]="'my-bookmark-metadata-value-' + field.label">{{ field.value }}</div>
+          </div>
+          <div class="detail-message" data-testid="my-bookmark-metadata-empty" *ngIf="metadataFields().length === 0">No metadata fields found.</div>
+        </ng-container>
+      </div>
+    </div>
+
+    <div class="detail-content history-list" data-testid="my-bookmark-history-content" *ngIf="detailTab() === 'history'">
+      <div class="detail-message" data-testid="my-bookmark-history-no-selection" *ngIf="!activeFile()">Select a document to view history.</div>
+      <div class="detail-message" data-testid="my-bookmark-history-loading" *ngIf="activeFile() && loadingHistory()">Loading history…</div>
+      <div class="detail-message error" data-testid="my-bookmark-history-error" *ngIf="historyError()">{{ historyError() }}</div>
+      <ng-container *ngIf="activeFile() && !loadingHistory() && !historyError()">
+        <article class="history-entry" *ngFor="let entry of historyEntries()">
+          <div class="history-entry-header">
+            <time>{{ entry.created | date: 'dd/MM/yyyy HH:mm' }}</time>
+            <span class="history-user">{{ entry.user }}</span>
+            <span class="history-action">{{ historyActionLabel(entry.action) }}</span>
+          </div>
+          <div class="history-summary">{{ entry.summary }}</div>
+          <div class="history-fields" *ngIf="entry.fields.length">
+            <div *ngFor="let field of entry.fields"><strong>{{ field.key }}:</strong> {{ field.value }}</div>
+          </div>
+        </article>
+        <div class="detail-message" data-testid="my-bookmark-history-empty" *ngIf="historyEntries().length === 0">No history for this document yet.</div>
+      </ng-container>
+    </div>
+  </section>
+
+</div>

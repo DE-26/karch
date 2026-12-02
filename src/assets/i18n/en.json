@@ -1,0 +1,32 @@
+{
+  "COMMON": {
+    "CANCEL": "Cancel",
+    "UNPIN": "Unpin",
+    "RESET_LAYOUT": "Reset layout"
+  },
+  "DASHBOARD": {
+    "TITLE": "Dashboard",
+    "SUBTITLE": "Drag to reorder. Layout is saved for your account.",
+    "UNPIN_ALL": "Unpin all",
+    "BROWSE_REPORTS": "Browse reports",
+    "CARD_OPTIONS": "Card options",
+    "DRAG_TO_REORDER": "Drag to reorder",
+    "MOVE_UP": "Move up",
+    "MOVE_DOWN": "Move down",
+    "OPEN_RECORDS": "Open records",
+    "CLASSIFIED": "classified",
+    "PINNED": "Pinned",
+    "REFRESHED": "Refreshed",
+    "OPEN_FULL_REPORT": "Open full report",
+    "UNPIN_ALL_DIALOG": {
+      "TITLE": "Unpin all reports?",
+      "MESSAGE_ONE": "Remove <strong>{{count}} pinned report</strong> from your dashboard. System cards stay; you can pin reports again anytime.",
+      "MESSAGE_OTHER": "Remove <strong>{{count}} pinned reports</strong> from your dashboard. System cards stay; you can pin reports again anytime."
+    },
+    "TABLE": {
+      "DOCUMENT": "DOCUMENT",
+      "STATUS": "STATUS",
+      "UPDATED": "UPDATED"
+    }
+  }
+}

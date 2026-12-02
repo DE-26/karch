@@ -1,0 +1,383 @@
+
+:root {
+  /* =====================================================
+     PRIMARY — shared across all application pages
+  ===================================================== */
+  --color-primary: var(--color-primary-button-bg, #2f5ce0);
+  --color-primary-hover: var(--color-primary-button-hover, #2748b8);
+  --color-primary-light: var(--color-secondary-button-hover, #eef2ff);
+  --color-on-primary: var(--color-primary-button-text, #ffffff);
+  --color-general-table-header-bg : #225276;
+  --color-general-table-header-text : #ffffff;  
+
+  --color-secondary-button-bg-common:
+    var(--color-secondary-button-bg, #ffffff);
+
+  --color-border-focus: var(--color-primary);
+
+  /* =====================================================
+     GENERAL — shared backgrounds and surfaces
+  ===================================================== */
+  --color-bg-dark: #0b1220;
+
+  /* Page background: one value drives every page (branding: primary.page-bg-color) */
+  --color-sidepanel-main-bg-new: var(--color-general-page-bg, #f4f6fa);
+
+  --color-bg-page:
+    var(--color-sidepanel-main-bg-new);
+
+  /* Card / panel background: one value drives every page (branding: primary.card-bg-color) */
+  --color-card-bg: var(--color-app-card-bg, #ffffff);
+
+  --color-panel-light:
+    var(--color-card-bg);
+
+  --color-panel-muted:
+    var(--color-general-muted-bg, #f0f1f5);
+
+  --color-app-card-border:
+    var(--color-general-border, #e5e7eb);
+
+  --color-border:
+    var(--color-general-border, #e5e7eb);
+
+  --color-general-panel-bg:
+    var(--color-card-bg);
+
+  /* =====================================================
+     GENERAL — text
+  ===================================================== */
+  --color-text-primary:
+    var(--color-general-main-header, #0f172a);
+
+  --color-text-secondary:
+    var(--color-general-sub-header, #6b7280);
+
+  --color-text-placeholder:
+    var(--color-general-placeholder, #9ca3af);
+
+  --color-page-main-header:
+    var(--color-general-main-header, #0f172a);
+
+  --color-page-sub-header:
+    var(--color-general-sub-header, #6b7280);
+
+  /* =====================================================
+     GENERAL — tables
+  ===================================================== */
+  --color-table-header-bg:
+    var(--color-general-table-header-bg, var(--color-panel-muted));
+
+  --color-table-header-text:
+    var(--color-general-table-header-text, var(--color-text-secondary));
+
+  --color-table-row-border:
+    var(--color-general-table-row-border, var(--color-border));
+
+  --color-table-row-doc-text:
+    var(--color-general-table-cell-text, var(--color-text-primary));
+
+  --color-table-row-updated-text:
+    var(--color-general-table-muted-text, var(--color-text-secondary));
+
+  /* Table title + row hover (branding: advanced.table) */
+  --color-table-title:
+    var(--color-general-table-title, var(--color-page-main-header));
+
+  --color-table-row-hover:
+    var(--color-general-table-row-hover, var(--color-primary-light));
+
+  /* =====================================================
+     STATUS — shared semantic colors
+  ===================================================== */
+  --color-success: #16a34a;
+  --color-success-bg: #dcfce7;
+
+  --color-warning: #dc2626;
+  --color-warning-bg: #fee2e2;
+
+  --color-info: #2563eb;
+  --color-info-bg: #dbeafe;
+
+  --color-reminder: #da7700;
+
+  /* =====================================================
+     RADIUS / SHADOW
+  ===================================================== */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.15);
+
+  /* =====================================================
+     FONT
+  ===================================================== */
+  --font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* =====================================================
+     SIDEBAR / NAVIGATION
+  ===================================================== */
+  --color-navigation-drawer-bg: #ffffff;
+  --color-sidepanel-bg: var(--color-navigation-drawer-bg);
+  --color-login-brand-panel-bg: #225276;
+
+  --color-sidebar-brand-text:
+    var(--color-text-primary);
+
+  --color-sidebar-nav-text:
+    var(--color-text-secondary);
+
+  --color-sidebar-active-bg: var(--color-primary-light);
+
+  --color-dashboard-table-header-text:
+    var(--color-table-header-text);
+  --color-dashboard-table-header-bg: var(--color-table-header-bg);
+  --color-dashboard-table-row-border: var(--color-table-row-border);
+  --color-dashboard-table-row-hover: var(--color-table-row-hover);
+  --color-dashboard-legend-bar-bg: var(--color-panel-muted);
+
+  /* =====================================================
+     TOPBAR
+  ===================================================== */
+  --color-topbar-bg: #ffffff;
+  --color-topbar-border: var(--color-border);
+  --color-topbar-icon: var(--color-text-secondary);
+  --color-topbar-eyebrow: var(--color-text-secondary);
+  --color-topbar-h1: var(--color-text-primary);
+  --color-topbar-placeholder-text: var(--color-text-placeholder);
+
+  /* =====================================================
+     DASHBOARD
+  ===================================================== */
+  --color-dashboard-h2: var(--color-text-primary);
+  --color-dashboard-subtitle: var(--color-text-secondary);
+
+  --color-dashboard-card-bg: var(--color-card-bg);
+  --color-dashboard-card-text: var(--color-page-main-header);
+  --color-dashboard-chart-axis: var(--color-page-sub-header);
+  --color-dashboard-chart-grid: var(--color-border);
+  --color-dashboard-card-border: var(--color-border);
+  --color-dashboard-card-title: var(--color-text-secondary);
+
+  --color-dashboard-card-resetlayout-btn:
+    var(--color-text-secondary);
+
+  --color-dashboard-card-gotoreports-btn:
+    var(--color-primary);
+
+  --color-dashboard-pinned-border: var(--color-border);
+  --color-dashboard-pinned-muted-text: var(--color-text-secondary);
+  --color-dashboard-pinned-bar-bg: var(--color-panel-muted);
+
+  /* =====================================================
+     TOPBAR — notifications
+  ===================================================== */
+  --color-topbar-bell-btn-bg: #ffffff;
+  --color-topbar-bell-btn-border: var(--color-border);
+  --color-topbar-bell-btn-badge-bg: var(--color-warning);
+  --color-topbar-bell-btn-badge-text: #ffffff;
+
+  /* =====================================================
+     TOPBAR — user card
+  ===================================================== */
+  --color-topbar-usercard-bg: #ffffff;
+  --color-topbar-usercard-border: var(--color-border);
+  --color-topbar-usercard-avatar-bg: var(--color-primary);
+  --color-topbar-usercard-avatar-text: #ffffff;
+  --color-topbar-usercard-name: var(--color-text-primary);
+  --color-topbar-usercard-role: var(--color-text-secondary);
+  --color-topbar-usercard-logout-btn: var(--color-text-secondary);
+
+  /* =====================================================
+     TABLE CARD
+  ===================================================== */
+  --color-table-card-header-bg: var(--color-panel-light);
+  --color-table-card-header-border: var(--color-border);
+  --color-table-card-header-title: var(--color-text-secondary);
+  --color-table-card-header-link: var(--color-primary);
+
+  --color-table-status-success-bg: var(--color-info-bg);
+  --color-table-status-success-text: var(--color-info);
+
+  --color-table-status-warning-bg: var(--color-warning-bg);
+  --color-table-status-warning-text: var(--color-warning);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--color-text-primary);
+  background: var(--color-bg-page);
+  font-family: var(--font-family);
+}
+
+button,
+input,
+select,
+textarea,
+optgroup {
+  font-family: inherit;
+}
+
+/* =====================================================
+   PRINT
+===================================================== */
+@media print {
+  app-sidebar,
+  app-topbar,
+  .back-link,
+  .page-header,
+  .filters-card {
+    display: none !important;
+  }
+
+  .app-shell,
+  .app-content,
+  .page-body {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  [class$="-page"] {
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .report-card {
+    border: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+  }
+
+  .chart-card,
+  .table-card,
+  .summary-card {
+    break-inside: avoid;
+  }
+}
+
+/* =====================================================
+   REPORT PAGES — fixed header, scrollable content
+===================================================== */
+.report-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.report-page > .back-link,
+.report-page > .page-header,
+.report-page > .filters-card {
+  flex: 0 0 auto;
+}
+
+.report-page > .everstore-report,
+.report-page > .report-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.everstore-report > .report-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.report-card > .report-header {
+  flex: 0 0 auto;
+}
+
+.report-scroll-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* =====================================================
+   COMMON NAVIGATION LINK
+===================================================== */
+.back-link {
+  display: inline-block;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+/* =====================================================
+   COMMON PAGE HEADER
+===================================================== */
+.main-page-header {
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--color-text-primary);
+  }
+
+  p {
+    margin-top: 4px;
+    font-size: 14px;
+    color:var(--color-general-sub-header) !important;
+  }
+}
+
+/* =====================================================
+   SPLITTER
+===================================================== */
+.splitter {
+  width: 10px;
+  height: 100%;
+  flex: 0 0 10px;
+  position: relative;
+  cursor: col-resize;
+  user-select: none;
+  touch-action: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.splitter::before {
+  content: "";
+  width: 3px;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-general-border, #d6deea);
+  transition: 0.18s;
+}
+
+.splitter:hover::before {
+  background: var(--color-primary);
+  height: 100%;
+}
+
+.splitter.active::before {
+  width: 4px;
+  background: var(--color-primary);
+  height: 100%;
+  box-shadow: 0 0 12px rgba(37, 99, 235, 0.35);
+}

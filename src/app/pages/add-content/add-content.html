@@ -1,0 +1,652 @@
+<div class="add-content-page" data-testid="add-content-page">
+
+    <!-- Header -->
+
+    <div class="page-header main-page-header" data-testid="add-content-header">
+
+        <h2 data-testid="add-content-title">Add Content</h2>
+
+        <p data-testid="add-content-subtitle">
+            Drop documents in, or manage filesystem watchers and the API
+            ingestion service.
+        </p>
+
+    </div>
+
+    <div class="content-grid" data-testid="add-content-grid">
+
+        <!-- ===================================================== -->
+        <!-- LEFT -->
+        <!-- ===================================================== -->
+
+        <div class="left-column" data-testid="add-content-left-column">
+
+            <div class="card upload-card" data-testid="add-content-upload-card">
+
+                <!-- Header -->
+                <div
+                    class="card-header"
+                    data-testid="add-content-upload-card-header"
+                    style="display:flex; flex-direction:column; align-items:flex-start; gap:4px;">
+
+                    <h3 data-testid="add-content-upload-title">Upload Documents</h3>
+
+                    <p data-testid="add-content-upload-subtitle">
+                        Drag multiple Documents here or browse from your device.
+                    </p>
+
+                </div>
+
+                <!-- Upload Area -->
+
+                <div
+                    class="upload-zone"
+                    data-testid="add-content-upload-zone"
+                    [class.compact]="documents().length > 0"
+                    [class.dragging]="dragActive()"
+                    (dragover)="dragOver($event)"
+                    (dragleave)="dragLeave()"
+                    (drop)="dropFiles($event)"
+                >
+
+                   <input
+                        hidden
+                        #fileInput
+                        data-testid="add-content-file-input"
+                        type="file"
+                        multiple
+                        [attr.accept]="acceptedTypes"
+                        (change)="filesSelected($event)"
+                    />
+
+                    @if(documents().length===0){
+
+                    <div class="upload-empty" data-testid="add-content-upload-empty" >
+
+                        <div
+                            class="upload-icon"
+                            data-testid="add-content-upload-empty-icon"
+                            style="width:72px;height:72px;display:flex;align-items:center;justify-content:center;margin:0 auto;">
+
+                            <lucide-icon
+                                [img]="Upload"
+                                [size]="34">
+                            </lucide-icon>
+
+                        </div>
+
+                        <h4 data-testid="add-content-upload-empty-title">Drop Documents to add content</h4>
+
+                       <p data-testid="add-content-upload-empty-hint">
+                            PDF, images, video, Word and EML files supported.
+                        </p>
+
+                        <button
+                            class="primary-btn"
+                            data-testid="add-content-browse-btn"
+                            (click)="browseFiles(fileInput)">
+
+                            Browse Documents
+
+                        </button>
+
+                    </div>
+
+                    } @else {
+
+                    <div class="upload-filled" data-testid="add-content-upload-filled" >
+
+                        <div class="upload-top" data-testid="add-content-upload-top">
+
+                            <div class="upload-info">
+
+                                <div class="upload-icon" data-testid="add-content-upload-filled-icon">
+
+                                    <lucide-icon
+                                        [img]="Upload"
+                                        [size]="24">
+                                    </lucide-icon>
+
+                                </div>
+
+                                <div>
+
+                                    <h4 data-testid="add-content-upload-filled-title">Drop Documents to add content</h4>
+
+                                    <p data-testid="add-content-upload-filled-hint">
+                                        PDF, images, video, Word and EML files supported.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <button
+                                class="primary-btn"
+                                data-testid="add-content-browse-more-btn"
+                                (click)="browseFiles(fileInput)">
+
+                                Browse Documents
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    }
+
+                </div>
+
+                <!-- Queue -->
+
+                <div class="queue-card" data-testid="add-content-filing-queue-card">
+
+                    <label>
+
+                        <input
+                            type="checkbox"
+                            data-testid="add-content-filing-queue-checkbox"
+                            [checked]="openFilingQueue()"
+                            (change)="toggleQueue()"
+                        >
+
+                        <div>
+
+                            <strong data-testid="add-content-filing-queue-label">
+                                Open Filing Queue after adding documents
+                            </strong>
+
+                            <p data-testid="add-content-filing-queue-hint">
+                                Sends uploads into Filing so you can index
+                                metadata next.
+                            </p>
+
+                        </div>
+
+                    </label>
+
+                </div>
+
+                <!-- This wrapper grows -->
+
+                @if(documents().length){
+
+                <div class="documents-wrapper" data-testid="add-content-ready-section">
+
+                    <div class="ready-header" data-testid="add-content-ready-header">
+
+                        <h3 data-testid="add-content-ready-title">
+                            Ready to add ({{documents().length}})
+                        </h3>
+
+                        <button
+                            class="primary-btn"
+                            data-testid="add-content-add-documents-btn"
+                            (click)="addDocuments()">
+                            
+                            Add Documents
+
+                        </button>
+
+                    </div>
+
+                    <!-- ONLY THIS DIV SCROLLS -->
+
+                    <div class="file-list" data-testid="add-content-file-list">
+
+                       @for(file of documents();track file.name;let i=$index){
+
+<div class="file-item" [attr.data-testid]="'add-content-file-item-' + i">
+
+    <div class="file-details">
+
+        <div class="pdf-icon" [attr.data-testid]="'add-content-file-icon-' + i">
+            <lucide-icon
+                [img]="getFileIcon(file.kind)"
+                [size]="22">
+            </lucide-icon>
+        </div>
+
+        <div>
+            <div class="file-name" [attr.data-testid]="'add-content-file-name-' + i">
+                {{file.name}}
+            </div>
+            <div class="file-size" [attr.data-testid]="'add-content-file-size-' + i">
+                {{file.size}}
+            </div>
+        </div>
+
+    </div>
+
+    <button class="remove-btn" [attr.data-testid]="'add-content-file-remove-btn-' + i" (click)="removeFile(i)">
+        <lucide-icon [img]="Trash2" [size]="18"></lucide-icon>
+    </button>
+
+</div>
+
+}
+
+                    </div>
+
+                </div>
+
+                }
+
+            </div>
+
+        </div>
+
+        <!-- ===================================================== -->
+        <!-- RIGHT -->
+        <!-- ===================================================== -->
+
+        <div class="right-column" data-testid="add-content-right-column">
+
+            <div class="card" data-testid="add-content-api-card">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <h3 data-testid="add-content-api-title">API Ingestion Service</h3>
+
+                        <p data-testid="add-content-api-subtitle">
+                            Endpoint used by Power Automate, Zapier and other
+                            connectors.
+                        </p>
+
+                    </div>
+
+                    <span class="live-badge" data-testid="add-content-api-live-badge">
+
+                        <lucide-icon
+                            [img]="CheckCircle2"
+                            [size]="14">
+                        </lucide-icon>
+
+                        Live
+
+                    </span>
+
+                </div>
+
+                <div class="status-box" data-testid="add-content-api-status-box">
+
+                    <div class="status-top">
+
+                        <span class="green-dot" data-testid="add-content-api-status-dot"></span>
+
+                        <strong data-testid="add-content-api-status-text">
+                            Green · Healthy
+                        </strong>
+
+                        <span data-testid="add-content-api-uptime">
+                            99.98% uptime
+                        </span>
+
+                    </div>
+
+                    <div class="progress" data-testid="add-content-api-progress">
+
+                        <div class="progress-fill"></div>
+
+                    </div>
+
+                    <small data-testid="add-content-api-last-ingest">
+
+                        Last successful ingest · 2 minutes ago · Queue depth 0
+
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="card watcher-card" data-testid="add-content-watcher-card">
+                <div class="watcher-header" data-testid="add-content-watcher-header">
+                    <div>
+                        <h3 data-testid="add-content-watcher-title">Filesystem Watchers</h3>
+                        <p data-testid="add-content-watcher-subtitle">
+                            Watched folders that feed ingestion queues by
+                            document type.
+                        </p>
+                    </div>
+                    <button class="primary-btn" data-testid="add-content-add-queue-btn" (click)="openAddQueueForm()">
+
+                        <lucide-icon
+                            [img]="Plus"
+                            [size]="16">
+                        </lucide-icon>
+
+                        Add Queue
+
+                    </button>
+
+                </div>
+                <!-- ================================= -->
+                <!-- NEW FILESYSTEM QUEUE FORM -->
+                <!-- ================================= -->
+
+                @if (showAddQueueForm()) {
+
+                <div class="new-queue-form" data-testid="add-content-queue-form">
+                    <h4 data-testid="add-content-queue-form-title">New filesystem queue</h4>
+                    <div class="form-row">
+                        <label for="queueLocation" data-testid="add-content-queue-location-label">Location</label>
+                        <div class="location-input-group" data-testid="add-content-queue-location-group">
+                            <input
+                                id="queueLocation"
+                                data-testid="add-content-queue-location-input"
+                                type="text"
+                                readonly
+                                title="Select the folder using Browse only"
+                                placeholder="Browse to choose a folder path"
+                                [ngModel]="newQueueLocation()"
+                                (ngModelChange)="onQueueLocationChange($event)"
+                                [class.error]="queueLocationTouched() && !newQueueLocation().trim()"
+                            />
+
+                            <input
+                                hidden
+                                #folderInput
+                                data-testid="add-content-queue-folder-input"
+                                type="file"
+                                webkitdirectory
+                                (change)="folderSelected($event)"
+                            />
+
+                            <button
+                                type="button"
+                                class="browse-btn"
+                                data-testid="add-content-queue-browse-btn"
+                                (click)="browseFolder(folderInput)">
+
+                                <lucide-icon
+                                    [img]="FolderOpen"
+                                    [size]="15">
+                                </lucide-icon>
+
+                                Browse
+
+                            </button>
+
+                        </div>
+
+                        @if (queueLocationTouched() && !newQueueLocation().trim()) {
+                            <small class="field-error" data-testid="add-content-queue-location-error">A folder path is required.</small>
+                        } @else {
+                            
+                        }
+
+                    </div>
+
+                    <div class="form-row split">
+
+                        <div class="form-col">
+
+                            <label for="queueDocType" data-testid="add-content-queue-doc-type-label">Document type</label>
+
+                            <select
+                                id="queueDocType"
+                                data-testid="add-content-queue-doc-type-select"
+                                [ngModel]="newQueueDocType()"
+                                (ngModelChange)="onQueueDocTypeChange($event)"
+                                [class.error]="queueLocationTouched() && newQueueDocType() === null"
+                            >
+                                <option [ngValue]="null" disabled data-testid="add-content-queue-doc-type-placeholder">Select document type...</option>
+
+                                @for (type of docTypes; track type.id) {
+                                    <option [ngValue]="type" [attr.data-testid]="'add-content-queue-doc-type-option-' + type.id">{{ type.name }}</option>
+                                }
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-col ai-toggle-col">
+
+                            <label data-testid="add-content-queue-ai-label">Auto-index with AI</label>
+
+                            <button
+                                type="button"
+                                class="toggle-switch"
+                                data-testid="add-content-queue-ai-toggle"
+                                [class.on]="newQueueAiEnabled()"
+                                (click)="toggleQueueAi()"
+                                role="switch"
+                                [attr.aria-checked]="newQueueAiEnabled()">
+
+                                <span class="toggle-knob"></span>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    @if (newQueueAiEnabled()) {
+                        <div class="form-row">
+                            <label for="queue-auto-file-toggle" data-testid="add-content-queue-auto-file-label">Auto-file records (skip the Filing page)</label>
+                            <button
+                                type="button"
+                                id="queue-auto-file-toggle"
+                                data-testid="add-content-queue-auto-file-toggle"
+                                class="toggle-switch"
+                                [class.on]="newQueueAutoFile()"
+                                (click)="toggleQueueAutoFile()"
+                                role="switch"
+                                [attr.aria-checked]="newQueueAutoFile()">
+                                <span class="toggle-knob"></span>
+                            </button>
+                            <br>
+                            <small data-testid="add-content-queue-auto-file-note">
+                                Note : Uploaded files are AI-indexed and filed automatically. Files with missing
+                                required fields wait in the Filing page for review.
+                            </small>
+                        </div>
+                    }
+
+                    <div class="form-actions" data-testid="add-content-queue-form-actions">
+
+                        <button
+                            type="button"
+                            class="primary-btn"
+                            data-testid="add-content-queue-create-btn"
+                            (click)="createQueue()">
+
+                            Create Queue
+
+                        </button>
+
+                        <button
+                            type="button"
+                            class="cancel-btn"
+                            data-testid="add-content-queue-cancel-btn"
+                            (click)="cancelAddQueue()">
+
+                            Cancel
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                }
+
+               
+                <!-- EXISTING WATCHER LIST -->               
+
+                <div class="watcher-list" data-testid="add-content-watcher-list">
+
+                    @for (watcher of watchers(); track watcher.id) {
+
+                    <div class="watcher-item" [attr.data-testid]="'add-content-watcher-item-' + watcher.id">
+
+                        <div class="watcher-top" [attr.data-testid]="'add-content-watcher-top-' + watcher.id">
+
+                            <div
+                                class="watcher-path"
+                                [attr.data-testid]="'add-content-watcher-path-' + watcher.id"
+                                [attr.title]="'Folder: ' + folderNameOf(watcher)">
+                                {{ watcher.path }}
+                            </div>
+
+                            <button
+                                class="remove-watcher-btn"
+                                [attr.data-testid]="'add-content-watcher-remove-btn-' + watcher.id"
+                                (click)="removeWatcher(watcher.id)">
+
+                                <lucide-icon
+                                    [img]="Trash2"
+                                    [size]="15">
+                                </lucide-icon>
+
+                            </button>
+
+                        </div>
+
+                        <div class="tags" [attr.data-testid]="'add-content-watcher-tags-' + watcher.id">
+
+                            <span class="tag {{ watcherStatusClass(watcher.status) }}" [attr.data-testid]="'add-content-watcher-status-' + watcher.id">
+                                {{ watcher.status }}
+                            </span>
+
+                            <span class="tag" [attr.data-testid]="'add-content-watcher-doc-type-' + watcher.id">
+                                {{ watcher.documentTypeName }}
+                            </span>
+
+                            @if (watcher.aiEnabled) {
+
+                                <span class="tag purple" [attr.data-testid]="'add-content-watcher-ai-tag-' + watcher.id">
+
+                                    <lucide-icon
+                                        [img]="Sparkles"
+                                        [size]="11">
+                                    </lucide-icon>
+
+                                    AI-enabled
+
+                                </span>
+
+                            }@else {
+
+                                <span class="tag grey" [attr.data-testid]="'add-content-watcher-manual-tag-' + watcher.id">
+                                    Manual index
+                                </span>
+
+                            }
+
+                            @if (watcher.aiEnabled) {
+                                <button
+                                    type="button"
+                                    class="new-files-btn"
+                                    [attr.data-testid]="'add-content-watcher-auto-file-btn-' + watcher.id"
+                                    [title]="isAutoFile(watcher)
+                                        ? 'Files are filed automatically. Click to send them to the Filing page instead.'
+                                        : 'Files wait in the Filing page. Click to file them automatically.'"
+                                    (click)="toggleWatcherAutoFile(watcher)">
+                                    Auto-file: {{ isAutoFile(watcher) ? 'ON' : 'OFF' }}
+                                </button>
+                            }
+
+                            @if (needsReconnect(watcher.id)) {
+                                <button
+                                    type="button"
+                                    class="new-files-btn"
+                                    [attr.data-testid]="'add-content-watcher-reconnect-btn-' + watcher.id"
+                                    title="Browser needs permission again (read + delete) for this folder"
+                                    (click)="reconnectWatcher(watcher)">
+                                    Reconnect
+                                </button>
+                            }
+
+                            @if (activityFor(watcher.id); as activity) {
+
+                                @if (activity.current) {
+                                    <span class="tag purple" [attr.data-testid]="'add-content-watcher-activity-' + watcher.id" [attr.title]="activity.current">
+                                        {{ activity.stage === 'indexing' ? 'AI indexing…' : 'Uploading…' }}
+                                        @if (activity.pending > 0) {
+                                            ({{ activity.pending }} queued)
+                                        }
+                                    </span>
+                                }
+
+                                @if (activity.filed > 0) {
+                                    <span class="tag success" [attr.data-testid]="'add-content-watcher-filed-count-' + watcher.id">
+                                        {{ activity.filed }} filed
+                                    </span>
+                                } @else if (activity.uploaded > 0 && !activity.needsReview.length) {
+                                    <span class="tag success" [attr.data-testid]="'add-content-watcher-uploaded-count-' + watcher.id">
+                                        {{ activity.uploaded }} uploaded
+                                    </span>
+                                }
+
+                                @if (activity.needsReview.length) {
+                                    <button
+                                        type="button"
+                                        class="new-files-btn"
+                                        [attr.data-testid]="'add-content-watcher-need-review-btn-' + watcher.id"
+                                        title="Open the Filing page"
+                                        (click)="goToFiling()">
+                                        {{ activity.needsReview.length }} need review →
+                                    </button>
+                                }
+
+                                @if (activity.failed.length) {
+                                    <button
+                                        type="button"
+                                        class="new-files-btn"
+                                        [attr.data-testid]="'add-content-watcher-retry-failed-btn-' + watcher.id"
+                                        (click)="retryFailed(watcher)">
+                                        {{ activity.failed.length }} failed – Retry
+                                    </button>
+                                }
+
+                            }
+
+                        </div>
+
+                        @if (activityFor(watcher.id).needsReview.length) {
+                            <ul class="ready-file-list" [attr.data-testid]="'add-content-watcher-review-list-' + watcher.id" aria-label="Files that need review in the Filing page">
+                                @for (item of activityFor(watcher.id).needsReview; track item.name) {
+                                    <li [attr.data-testid]="'add-content-watcher-review-item-' + watcher.id + '--' + item.name">{{ item.name }} — {{ item.reason }}</li>
+                                }
+                            </ul>
+                        }
+
+                        @if (activityFor(watcher.id).failed.length) {
+                            <ul class="ready-file-list" [attr.data-testid]="'add-content-watcher-failed-list-' + watcher.id" aria-label="Files that failed to upload">
+                                @for (file of activityFor(watcher.id).failed; track file.name) {
+                                    <li [attr.data-testid]="'add-content-watcher-failed-item-' + watcher.id + '--' + file.name">{{ file.name }}</li>
+                                }
+                            </ul>
+                        }
+
+                    </div>
+
+                    } @empty {
+
+                        <div class="watcher-empty" data-testid="add-content-watcher-empty">
+                            No filesystem watchers configured yet.
+                        </div>
+
+                    }
+
+                </div>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div *ngIf="showUploadProgress" class="spinner-overlay" data-testid="add-content-upload-progress-overlay">
+  <div class="loader-wrapper" data-testid="add-content-upload-progress-loader">
+    <span class="loader"></span>
+    <span class="loader-percent" data-testid="add-content-upload-progress-percent">{{ uploadProgress.overallPercent }}%</span>
+  </div>
+
+</div>

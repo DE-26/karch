@@ -1,0 +1,146 @@
+<div class="popup-field" *ngIf="field">
+    <div class="popup-field-row">
+        <div class="autocomplete-wrapper">
+            <input
+                type="text"
+                [placeholder]="'Type or select ' + field.label.toLowerCase() + '...'"
+                [ngModel]="displayText()"
+                (input)="onInput($event)"
+                (focus)="onFocus()"
+                (blur)="onBlur()"
+                autocomplete="off">
+
+            <div class="autocomplete-options" *ngIf="dropdownOpen()">
+
+                <!-- reference data lookup (from Settings) -->
+                <ng-container *ngIf="isRemote; else staticOptions">
+                    <div
+                        class="autocomplete-option"
+                        *ngFor="let item of remoteItems()"
+                        (mousedown)="selectFromRemote(item)">
+                         {{ optionText(item) }}
+                    </div>
+
+                    <div class="autocomplete-empty" *ngIf="remoteLoading()">
+                        Loading...
+                    </div>
+
+                    <div class="autocomplete-empty" *ngIf="!remoteLoading() && remoteItems().length === 0">
+                        No matching options
+                    </div>
+                </ng-container>
+
+                <!-- hardcoded datasets (e.g. retention code) -->
+                <ng-template #staticOptions>
+                    <div
+                        class="autocomplete-option"
+                        *ngFor="let item of filteredInlineOptions()"
+                        (mousedown)="selectFromDropdown(item)">
+                        {{ displayValue(item) }}
+                    </div>
+
+                    <div class="autocomplete-empty" *ngIf="filteredInlineOptions().length === 0">
+                        No matching options
+                    </div>
+                </ng-template>
+            </div>
+        </div>
+
+        <button type="button" class="browse-btn" *ngIf="showBrowseButton" (click)="openBrowser()">
+            <lucide-icon [img]="BookOpen" size="15"></lucide-icon>
+            <span>Browse</span>
+        </button>
+    </div>
+</div>
+
+<!-- Browse modal (hardcoded datasets) -->
+<div class="popup-modal-overlay" *ngIf="browserOpen() && !isRemote" (click)="closeBrowser()">
+    <div class="popup-modal" (click)="$event.stopPropagation()">
+        <div class="popup-modal-header">
+            <div>
+                <h3>{{ dataset?.modal?.title }}</h3>
+                <p>{{ dataset?.modal?.description }}</p>
+            </div>
+            <button type="button" class="popup-close-btn" (click)="closeBrowser()">Close</button>
+        </div>
+
+        <input
+            type="text"
+            class="popup-filter-input"
+            placeholder="Filter..."
+            [ngModel]="filterText()"
+            (ngModelChange)="filterText.set($event)">
+
+        <div class="popup-item-list">
+            <ng-container *ngIf="dataset?.modal as m">
+                <div
+                    class="popup-item-card"
+                    *ngFor="let item of filteredModalItems()"
+                    [class.selected]="isSelected(item)"
+                    (click)="selectFromModal(item)">
+                    <div class="popup-item-top">
+                        <span class="popup-item-code">{{ item[m.topLeftKey] }}</span>
+                        <span
+                            class="popup-item-badge"
+                            [class.perm]="item[m.badgeKey] === m.permBadgeValue">
+                            {{ item[m.badgeKey] }}
+                        </span>
+                    </div>
+                    <h4>{{ item[m.titleKey] }}</h4>
+                    <p>{{ item[m.descriptionKey] }}</p>
+                </div>
+            </ng-container>
+
+            <div class="popup-item-empty" *ngIf="filteredModalItems().length === 0">
+                No results match your filter.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Browse modal (reference data, Excel lists) -->
+<div class="popup-modal-overlay" *ngIf="browserOpen() && isRemote" (click)="closeBrowser()">
+    <div class="popup-modal" (click)="$event.stopPropagation()">
+        <div class="popup-modal-header">
+            <div>
+                <h3>{{ field.label }}</h3>
+                <p>{{ field.lookupType }} – click a row to select it</p>
+            </div>
+            <button type="button" class="popup-close-btn" (click)="closeBrowser()">Close</button>
+        </div>
+
+        <input
+            type="text"
+            class="popup-filter-input"
+            placeholder="Filter..."
+            [ngModel]="filterText()"
+            (ngModelChange)="filterText.set($event)">
+
+        <div class="popup-table-wrap">
+            <div class="popup-item-empty" *ngIf="remoteBrowserLoading()">Loading...</div>
+            <div class="popup-item-empty" *ngIf="remoteBrowserError()">{{ remoteBrowserError() }}</div>
+
+            <table class="popup-table" *ngIf="!remoteBrowserLoading() && !remoteBrowserError()">
+                <caption class="visually-hidden">Remote browser selection list</caption>
+                <thead>
+                    <tr>
+                        <th *ngFor="let col of remoteColumns()">{{ col.columnLabel }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        *ngFor="let row of filteredRemoteRows()"
+                        [class.selected]="isRemoteSelected(row.item)"
+                        (click)="selectFromRemoteModal(row.item)">
+                        <td *ngFor="let col of remoteColumns()">{{ row.data[col.columnName] }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="popup-item-empty"
+                 *ngIf="!remoteBrowserLoading() && !remoteBrowserError() && filteredRemoteRows().length === 0">
+                No results match your filter.
+            </div>
+        </div>
+    </div>
+</div>

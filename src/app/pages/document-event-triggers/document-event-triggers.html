@@ -1,0 +1,201 @@
+<div class="triggers-page" data-testid="document-event-triggers-page">
+  <div class="triggers-header" data-testid="document-event-triggers-header">
+    <a class="back-link" (click)="goBack()" data-testid="document-event-triggers-back-link">← Back to Settings</a>
+    <div>
+      <h2 data-testid="document-event-triggers-title">Document Event Triggers</h2>
+      <p class="subtitle" data-testid="document-event-triggers-subtitle">
+        Configure document event triggers for form types. Triggers call external endpoints when document events occur.
+      </p>
+    </div>
+  </div>
+
+  <div class="triggers-body" data-testid="document-event-triggers-body">
+
+    <!-- LEFT: list + filters -->
+    <aside class="list-panel" data-testid="document-event-triggers-list-panel">
+      <div class="panel-head">
+        <h3 data-testid="document-event-triggers-list-title">Triggers ({{ triggers().length }})</h3>
+      </div>
+
+      <div class="list-tools" data-testid="document-event-triggers-list-tools">
+        <select
+          aria-label="Form type filter"
+          data-testid="document-event-triggers-form-filter-select"
+          [ngModel]="selectedForm()"
+          (ngModelChange)="onFormFilterChange($event)"
+          [disabled]="!formTypes().length">
+          @for (f of formTypes(); track f.value) {
+            <option [value]="f.value" [attr.data-testid]="'document-event-triggers-form-filter-option-' + f.value">{{ f.label }}</option>
+          }
+        </select>
+
+        <div class="search-row">
+          <div class="search-box" data-testid="document-event-triggers-search-box">
+            <lucide-icon [img]="Search" [size]="14"></lucide-icon>
+            <input
+              type="text"
+              placeholder="Search triggers by name or event type..."
+              aria-label="Search triggers"
+              data-testid="document-event-triggers-search-input"
+              [ngModel]="search()"
+              (ngModelChange)="search.set($event)" />
+          </div>
+          <button class="icon-btn" type="button" aria-label="Refresh triggers" title="Refresh" data-testid="document-event-triggers-refresh-btn"
+                  [disabled]="listLoading()" (click)="loadTriggers()">
+            <lucide-icon [img]="RefreshCw" [size]="14"></lucide-icon>
+          </button>
+        </div>
+
+        <button class="btn btn-primary new-btn" type="button" data-testid="document-event-triggers-new-btn" (click)="newTrigger()">
+          <lucide-icon [img]="Plus" [size]="14"></lucide-icon> New Trigger
+        </button>
+      </div>
+
+      <div class="list-scroll" data-testid="document-event-triggers-list">
+        @if (listLoading()) {
+          <p class="empty" data-testid="document-event-triggers-list-loading">Loading…</p>
+        } @else if (listError()) {
+          <p class="empty error-text" data-testid="document-event-triggers-list-error">{{ listError() }}</p>
+        } @else {
+          @for (t of filteredTriggers(); track t.id) {
+            <button type="button" class="list-item" [attr.data-testid]="'document-event-triggers-list-item-' + t.id" [class.selected]="t.id === selectedId()" (click)="select(t)">
+              <span class="li-main">
+                <span class="li-name" [attr.data-testid]="'document-event-triggers-list-item-name-' + t.id">{{ t.name }}</span>
+                <span class="li-sub" [attr.data-testid]="'document-event-triggers-list-item-event-type-' + t.id">{{ t.eventType }}</span>
+                <span class="li-sub" [attr.data-testid]="'document-event-triggers-list-item-endpoint-' + t.id">{{ t.endpointPath }}</span>
+              </span>
+              <span class="li-side">
+                <span class="status-pill" [attr.data-testid]="'document-event-triggers-list-item-status-' + t.id" [class.active]="t.enabled" [class.disabled]="!t.enabled">
+                  <span class="dot"></span>{{ t.enabled ? 'Active' : 'Disabled' }}
+                </span>
+                <lucide-icon [img]="ChevronRight" [size]="14"></lucide-icon>
+              </span>
+            </button>
+          } @empty {
+            <p class="empty" data-testid="document-event-triggers-list-empty">
+              {{ search().trim() ? 'No triggers match your search.' : 'No triggers for this form type yet. Click “New Trigger”.' }}
+            </p>
+          }
+        }
+      </div>
+    </aside>
+
+    <!-- RIGHT: trigger details -->
+    <section class="editor-panel" data-testid="document-event-triggers-editor-panel">
+      <div class="editor-head" data-testid="document-event-triggers-editor-head">
+        <div>
+          <h3 data-testid="document-event-triggers-editor-title">Trigger Details</h3>
+          <p class="editor-sub" data-testid="document-event-triggers-editor-subtitle">Add a new document event trigger or update an existing one.</p>
+        </div>
+        <div class="head-actions" data-testid="document-event-triggers-head-actions">
+          @if (!isNew()) {
+            <button class="btn btn-danger btn-sm" type="button" data-testid="document-event-triggers-delete-btn" (click)="confirmingDelete.set(true)">Delete</button>
+          }
+          <button class="btn btn-outline btn-sm" type="button" data-testid="document-event-triggers-clear-btn" (click)="newTrigger()">Clear</button>
+          <button class="btn btn-primary btn-sm" type="button" data-testid="document-event-triggers-save-btn"
+                  [disabled]="saving() || editorLoading() || (!isNew() && !hasChanges())" (click)="save()">
+            {{ saving() ? 'Saving…' : 'Save' }}
+          </button>
+        </div>
+      </div>
+
+      @if (confirmingDelete()) {
+        <div class="dialog-backdrop" data-testid="document-event-triggers-delete-dialog-backdrop" (click)="confirmingDelete.set(false)">
+          <section class="delete-dialog" data-testid="document-event-triggers-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="trigger-delete-title" (click)="$event.stopPropagation()">
+            <h3 id="trigger-delete-title" data-testid="document-event-triggers-delete-dialog-title">Delete trigger?</h3>
+            <p data-testid="document-event-triggers-delete-dialog-message">Delete “{{ name() }}”? This cannot be undone.</p>
+            <div class="dialog-actions">
+              <button class="btn btn-outline btn-sm" type="button" data-testid="document-event-triggers-delete-dialog-cancel-btn" (click)="confirmingDelete.set(false)">Cancel</button>
+              <button class="btn btn-danger btn-sm" type="button" data-testid="document-event-triggers-delete-dialog-confirm-btn" (click)="confirmDelete()">Delete</button>
+            </div>
+          </section>
+        </div>
+      }
+
+      @if (formError()) { <div class="form-error" role="alert" data-testid="document-event-triggers-form-error">{{ formError() }}</div> }
+
+      <div class="editor-scroll" [class.loading]="editorLoading()" data-testid="document-event-triggers-editor-scroll">
+
+        <div class="field">
+          <label for="det-name" data-testid="document-event-triggers-name-label">Name<span class="required-asterisk" aria-hidden="true">*</span></label>
+          <input id="det-name" type="text" data-testid="document-event-triggers-name-input" maxlength="150" [class.invalid]="errors()['name']"
+                 [ngModel]="name()" (ngModelChange)="name.set($event); clearError('name')" />
+          @if (errors()['name']) { <small class="err" data-testid="document-event-triggers-name-error">{{ errors()['name'] }}</small> }
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="det-form" data-testid="document-event-triggers-form-type-label">Form Type<span class="required-asterisk" aria-hidden="true">*</span></label>
+            <select id="det-form" data-testid="document-event-triggers-form-type-select" [class.invalid]="errors()['formName']"
+                    [disabled]="!isNew()"
+                    [ngModel]="formName()" (ngModelChange)="formName.set($event); clearError('formName')">
+              @for (f of formTypes(); track f.value) {
+                <option [value]="f.value" [attr.data-testid]="'document-event-triggers-form-type-option-' + f.value">{{ f.label }}</option>
+              }
+            </select>
+            @if (errors()['formName']) { <small class="err" data-testid="document-event-triggers-form-type-error">{{ errors()['formName'] }}</small> }
+          </div>
+          <div class="info-box" data-testid="document-event-triggers-form-type-info">
+            <lucide-icon [img]="Info" [size]="14"></lucide-icon>
+            <span>
+              {{ isNew() ? 'Select the form type this trigger belongs to.' : 'Form type cannot be changed for an existing trigger.' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="det-event" data-testid="document-event-triggers-event-type-label">Event Type<span class="required-asterisk" aria-hidden="true">*</span></label>
+            <select id="det-event" data-testid="document-event-triggers-event-type-select" [class.invalid]="errors()['eventType']"
+                    [ngModel]="eventType()" (ngModelChange)="eventType.set($event); clearError('eventType')">
+              <option value="" disabled data-testid="document-event-triggers-event-type-placeholder">Select event type</option>
+              @for (ev of eventTypes; track ev) {
+                <option [value]="ev" [attr.data-testid]="'document-event-triggers-event-type-option-' + ev">{{ ev }}</option>
+              }
+            </select>
+            @if (errors()['eventType']) { <small class="err" data-testid="document-event-triggers-event-type-error">{{ errors()['eventType'] }}</small> }
+          </div>
+          <div class="info-box" data-testid="document-event-triggers-event-type-info">
+            <lucide-icon [img]="Info" [size]="14"></lucide-icon>
+            <span>Only one trigger is allowed per form type and event type.</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="det-path" data-testid="document-event-triggers-endpoint-path-label">Endpoint Path<span class="required-asterisk" aria-hidden="true">*</span></label>
+          <input id="det-path" type="text" class="mono" data-testid="document-event-triggers-endpoint-path-input" placeholder="/your/endpoint" [class.invalid]="errors()['endpointPath']"
+                 [ngModel]="endpointPath()" (ngModelChange)="endpointPath.set($event); clearError('endpointPath')" />
+          @if (errors()['endpointPath']) { <small class="err" data-testid="document-event-triggers-endpoint-path-error">{{ errors()['endpointPath'] }}</small> }
+        </div>
+
+        <div class="field-row two-equal">
+          <div class="field">
+            <label for="det-method" data-testid="document-event-triggers-http-method-label">HTTP Method<span class="required-asterisk" aria-hidden="true">*</span></label>
+            <select id="det-method" data-testid="document-event-triggers-http-method-select" [ngModel]="httpMethod()" (ngModelChange)="httpMethod.set($event)">
+              <option value="POST" data-testid="document-event-triggers-http-method-option-post">POST</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="det-timeout" data-testid="document-event-triggers-timeout-label">Timeout (ms)<span class="required-asterisk" aria-hidden="true">*</span></label>
+            <input id="det-timeout" type="number" data-testid="document-event-triggers-timeout-input" min="1" step="1" [class.invalid]="errors()['timeoutMs']"
+                   [ngModel]="timeoutMs()" (ngModelChange)="timeoutMs.set($event); clearError('timeoutMs')" />
+            @if (errors()['timeoutMs']) { <small class="err" data-testid="document-event-triggers-timeout-error">{{ errors()['timeoutMs'] }}</small> }
+          </div>
+        </div>
+
+        <div class="enabled-row" data-testid="document-event-triggers-enabled-row">
+          <label class="switch">
+            <input type="checkbox" data-testid="document-event-triggers-enabled-switch" [disabled]="togglingEnabled()"
+                   [ngModel]="enabled()" (ngModelChange)="onEnabledChange($event)" />
+            <span class="switch-track" aria-hidden="true"></span>
+            <span data-testid="document-event-triggers-enabled-label">Enabled</span>
+          </label>
+          <span class="enabled-hint" data-testid="document-event-triggers-enabled-hint">
+            {{ enabled() ? 'Trigger is active and will be executed when the event occurs.' : 'Trigger is disabled and will not be executed.' }}
+          </span>
+        </div>
+
+      </div>
+    </section>
+  </div>
+</div>

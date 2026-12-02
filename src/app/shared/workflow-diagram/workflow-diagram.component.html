@@ -1,0 +1,119 @@
+<div class="workflow-diagram-shared">
+  <svg
+    class="workflow-diagram-shared-svg"
+    [attr.viewBox]="viewBox"
+    preserveAspectRatio="xMidYMid meet"
+    role="img"
+    [attr.aria-label]="definition?.description || workflow?.workflowDesc || workflow?.workflowName || 'Workflow diagram'">
+    <defs>
+      <marker
+        id="shared-workflow-arrow"
+        markerWidth="8"
+        markerHeight="8"
+        refX="7"
+        refY="3"
+        orient="auto"
+        markerUnits="strokeWidth">
+        <path d="M0,0 L0,6 L8,3 z" fill="#94a3b8"></path>
+      </marker>
+    </defs>
+
+    @for (edge of edges; track edge.id) {
+      <path
+        [attr.d]="edgePath(edge)"
+        class="workflow-diagram-shared-edge"
+        [class.active]="edge.active"
+        [class.rejected]="edge.active && edge.data?.decision === 'REJECTED'"
+        fill="none"
+        marker-end="url(#shared-workflow-arrow)"></path>
+      @if (edge.data?.decision) {
+        <text
+          class="workflow-diagram-shared-edge-label"
+          [class.active]="edge.active"
+          [class.rejected]="edge.active && edge.data?.decision === 'REJECTED'"
+          [attr.x]="edgeLabelX(edge)"
+          [attr.y]="edgeLabelY(edge)">{{ edge.label || (edge.active && edge.data?.decision === 'APPROVED' ? 'ACCEPTED' : edge.data?.decision) }}</text>
+      }
+    }
+
+    @for (node of nodes; track node.id) {
+      <foreignObject
+        [attr.x]="node.position.x"
+        [attr.y]="node.position.y"
+        [attr.width]="getNodeWidth(node)"
+        [attr.height]="getNodeHeight(node)">
+        <div
+          xmlns="http://www.w3.org/1999/xhtml"
+          class="workflow-diagram-shared-node"
+          [class.current]="node.task?.status === 'PENDING'"
+          [class.pending]="node.task?.status === 'PENDING' || node.task?.status === 'WAITING'"
+          [class.completed]="node.task?.status === 'COMPLETED'"
+          [class.rejected]="node.task?.status === 'REJECTED' || node.branch === 'REJECTED'"
+          [class.accepted]="node.branch === 'APPROVED'"
+          [class.start-node]="node.type === 'start'"
+          [class.approval-node]="node.type === 'approval'"
+          [class.gateway-node]="node.type === 'gateway'"
+          [class.end-node]="node.type === 'end'">
+
+          @if (node.type === 'start') {
+            <span class="node-icon start-icon" aria-hidden="true">▶</span>
+            <div class="node-type">START</div>
+            <div class="node-label">{{ node.data.label || 'Start' }}</div>
+          }
+
+          @if (node.type === 'approval') {
+            @if (node.task?.status === 'PENDING') {
+              <div class="current-marker">CURRENT</div>
+            }
+            <span class="approver-icon node-icon" aria-hidden="true"></span>
+            <div class="approval-copy">
+              <div class="node-type">APPROVER {{ node.task?.sequenceNo || 'STEP' }}</div>
+              <div class="node-label">{{ approverName(node) }}</div>
+              @if (node.task?.status) {
+                <div class="node-status">{{ node.task?.status }}</div>
+              }
+              @if (node.task?.decision) {
+                <div class="node-decision">{{ node.task?.decision }}</div>
+              }
+
+              @if (
+                (node.task?.status === 'PENDING' || node.task?.status === 'COMPLETED' || node.task?.status === 'REJECTED')
+                && (node.receivedAt || node.task?.createdAt)
+              ) {
+                <div class="node-received-time">
+                  <span class="time-label">Received:</span>
+                  {{ (node.receivedAt || node.task?.createdAt) | date:'MMM d, y, h:mm a' }}
+                </div>
+              }
+
+              @if (node.completedAt) {
+                <div class="node-completion-time">
+                  <span class="time-label">Completed:</span>
+                  {{ node.completedAt | date:'MMM d, y, h:mm a' }}
+                </div>
+              }
+            </div>
+          }
+
+          @if (node.type === 'gateway') {
+            <div class="gateway-shape"></div>
+            <div class="gateway-label">{{ node.data.label === 'Split' ? 'FORK' : 'JOIN' }}</div>
+          }
+
+          @if (node.type === 'end') {
+            <span class="end-icon" aria-hidden="true">
+              @if (node.branch === 'REJECTED') { <span>×</span> } @else { <span>✓</span> }
+            </span>
+            <div class="end-copy">
+              <div class="node-type">END</div>
+              <div class="node-label">{{ node.data.label || node.id }}</div>
+              @if (node.completedAt) {
+                <div class="node-completion-time">{{ node.completedAt | date:'MMM d, y, h:mm a' }}</div>
+              }
+            </div>
+          }
+        </div>
+      </foreignObject>
+    }
+  </svg>
+</div>

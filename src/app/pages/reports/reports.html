@@ -1,0 +1,54 @@
+<div class="reports-page">
+ 
+  <div class="reports-header">
+    <div>
+      <h2>My Reports</h2>
+      <p class="subtitle">
+        Pick a governed template, tune filters, then preview, export, or pin a slice to your dashboard.
+      </p>
+    </div>
+  </div>
+ 
+  <div class="reports-grid">
+ 
+    @for (report of reports; track report.route) {
+ 
+      <div
+        class="report-card"
+        (click)="useTemplate(report.route)">
+ 
+        <div class="icon-wrapper" [class]="report.color">
+          <lucide-icon [img]="report.icon"></lucide-icon>
+        </div>
+ 
+        <div class="card-content">
+ 
+          <h3>{{ report.title }}</h3>
+ 
+          <p>
+            {{ report.description }}
+          </p>
+ 
+        </div>
+ 
+        <button
+          class="template-btn"
+          type="button"
+          (click)="
+            $event.stopPropagation();
+            useTemplate(report.route)
+          ">
+ 
+          Use Template
+ 
+          <span>→</span>
+ 
+        </button>
+ 
+      </div>
+ 
+    }
+ 
+  </div>
+ 
+</div>

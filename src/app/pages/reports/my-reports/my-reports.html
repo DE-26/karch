@@ -1,0 +1,56 @@
+<div class="reports-page" data-testid="my-reports-page">
+ 
+  <div class="reports-header main-page-header" data-testid="my-reports-header">
+    <div>
+      <h2 data-testid="my-reports-title">My Reports</h2>
+      <p data-testid="my-reports-subtitle">
+        Pick a governed template, tune filters, then preview, export, or pin a slice to your dashboard.
+      </p>
+    </div>
+  </div>
+ 
+  <div class="reports-grid" data-testid="my-reports-grid">
+ 
+    @for (report of reports; track report.id) {
+ 
+      <div
+        class="report-card"
+        [attr.data-testid]="'my-reports-card-' + report.id"
+        (click)="useTemplate(report.id)">
+ 
+        <div class="icon-wrapper" [attr.data-testid]="'my-reports-card-icon-' + report.id" [class]="report.color">
+          <lucide-icon [img]="report.icon"></lucide-icon>
+        </div>
+ 
+        <div class="card-content" [attr.data-testid]="'my-reports-card-content-' + report.id">
+ 
+          <h3 [attr.data-testid]="'my-reports-card-title-' + report.id">{{ report.title }}</h3>
+ 
+          <p [attr.data-testid]="'my-reports-card-description-' + report.id">
+            {{ report.description }}
+          </p>
+ 
+        </div>
+ 
+        <button
+          class="template-btn"
+          [attr.data-testid]="'my-reports-use-template-btn-' + report.id"
+          type="button"
+          (click)="
+            $event.stopPropagation();
+            useTemplate(report.id)
+          ">
+ 
+          Use Template
+ 
+          <span>→</span>
+ 
+        </button>
+ 
+      </div>
+ 
+    }
+ 
+  </div>
+ 
+</div>

@@ -1,0 +1,807 @@
+<div class="records-page" data-testid="records-page" [class.advanced-open]="advancedOpen()" [class.saved-searches-open]="savedSearchesOpen()">
+  <div class="records-header main-page-header" data-testid="records-header">
+    <div>
+      <h2 data-testid="records-title">Records</h2>
+      <p data-testid="records-subtitle">Browse filed and in-progress records. Smart Search is broad; Advanced Search adds document-type fields.</p>
+    </div>
+    <div class="header-actions" data-testid="records-header-actions">
+      <div class="saved-search-dropdown" data-testid="records-saved-search-dropdown">
+        <button type="button" class="btn-advanced" data-testid="records-saved-search-btn" [attr.aria-expanded]="savedSearchesOpen()" (click)="toggleSavedSearches()">
+          <lucide-icon [img]="Save" [size]="19"></lucide-icon>
+          <span>Saved search</span>
+          <lucide-icon [img]="ChevronDown" [size]="14" [class.rotated]="savedSearchesOpen()"></lucide-icon>
+        </button>
+        @if (savedSearchesOpen()) {
+          <div class="advanced-panel saved-searches-panel" data-testid="records-saved-search-panel">
+            <div class="advanced-panel-header" data-testid="records-saved-search-panel-header">
+              <div>
+                <h3 data-testid="records-saved-search-title">Saved searches</h3>
+                <p data-testid="records-saved-search-subtitle">Click a saved search to apply its filters.</p>
+              </div>
+            </div>
+
+          @if (savedSearchesLoading()) {
+            <p class="saved-search-empty" data-testid="records-saved-search-loading">
+              Loading saved searches...
+            </p>
+          } @else if (!savedSearchesLoaded()) {
+            <p class="saved-search-empty" data-testid="records-saved-search-error">
+              Saved searches could not be loaded. Please try again.
+            </p>
+          } @else if (savedSearches().length === 0) {
+            <p class="saved-search-empty" data-testid="records-saved-search-empty">
+              No saved searches yet. Fill in Advanced search and click "Save Search".
+            </p>
+          } @else {
+              <div class="saved-search-list" data-testid="records-saved-search-list">
+                <div class="saved-search-list-header" aria-hidden="true">
+                  <span>Name</span>
+                  <span>Saved</span>
+                  <span></span>
+                </div>
+                @for (s of savedSearches(); track s.id) {
+                  <div class="saved-search-row" [attr.data-testid]="'records-saved-search-row-' + s.id">
+                    <button type="button" class="saved-search-main" [attr.data-testid]="'records-saved-search-apply-btn-' + s.id" (click)="applySavedSearch(s)">
+                      <span class="saved-search-name" [attr.data-testid]="'records-saved-search-name-' + s.id">{{ s.name }}</span>
+                      <span class="saved-search-date" [attr.data-testid]="'records-saved-search-date-' + s.id">{{ s.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="saved-search-delete"
+                      [attr.data-testid]="'records-saved-search-delete-btn-' + s.id"
+                      title="Delete saved search"
+                      (click)="deleteSavedSearch(s)">
+                      <lucide-icon [img]="Trash2" [size]="16"></lucide-icon>
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+      <button type="button" class="btn-advanced" data-testid="records-advanced-search-btn" (click)="toggleAdvanced()">
+        <lucide-icon [img]="SlidersHorizontal" [size]="16"></lucide-icon>
+        <span>Advanced search</span>
+        <lucide-icon [img]="ChevronDown" [size]="14" [class.rotated]="advancedOpen()"></lucide-icon>
+      </button>
+    </div>
+  </div>  
+
+  @if (advancedOpen()) {
+    <div class="advanced-backdrop" data-testid="records-advanced-backdrop" (click)="toggleAdvanced()"></div>
+    <div class="advanced-panel" data-testid="records-advanced-panel">
+      <div class="advanced-panel-header" data-testid="records-advanced-panel-header">
+        <div>
+          <h3 data-testid="records-advanced-title">Advanced search</h3>
+          <p data-testid="records-advanced-subtitle">Generic filters always apply. Choose a document type to search its specific metadata fields.</p>
+        </div>
+        <div class="advanced-header-actions">
+          <button type="button" class="clear-all-btn" data-testid="records-advanced-clear-all-btn" (click)="clearAll()">Clear all</button>
+          <button type="button" class="advanced-close-btn" data-testid="records-advanced-close-btn" aria-label="Close advanced search" (click)="toggleAdvanced()"><lucide-icon [img]="XIcon" [size]="16"></lucide-icon></button>
+        </div>
+      </div>
+
+      <div data-testid="records-advanced-grid" class="advanced-grid">
+        <div class="field">
+          <label data-testid="records-filter-doc-name-label">Doc name</label>
+          <input type="text" data-testid="records-filter-doc-name-input" [(ngModel)]="docNameFilter" placeholder="Search document name" />
+        </div>
+        <div class="field">
+          <label data-testid="records-filter-filed-by-label">Filed by</label>
+          <input type="text" data-testid="records-filter-filed-by-input" [(ngModel)]="filedByFilter" placeholder="Search filer / assignee" />
+        </div>
+        <div class="field">
+          <label data-testid="records-filter-date-from-label">Date from</label>
+          <input type="date" data-testid="records-filter-date-from-input" [(ngModel)]="dateFrom" />
+        </div>
+        <div class="field">
+          <label data-testid="records-filter-date-to-label">Date to</label>
+          <input type="date" data-testid="records-filter-date-to-input" [(ngModel)]="dateTo" />
+        </div>
+      </div>
+      <p class="hint" data-testid="records-filter-date-hint">Leave either side blank for an open range.</p>
+
+      <div data-testid="records-advanced-grid-search-by" class="advanced-grid three-col">
+        <div class="field">
+          <label data-testid="records-search-by-label">Search by</label>
+          <select data-testid="records-search-by-select" [ngModel]="searchMode()" (ngModelChange)="onSearchModeChange($event)">
+            <option value="docType" data-testid="records-search-by-option-doc-type">By Document Type</option>
+            <option value="fields" data-testid="records-search-by-option-fields">By Fields</option>
+          </select>
+        </div>
+
+        @if (searchMode() === 'docType') {
+        <div class="field">
+          <label data-testid="records-doc-type-label">Document type</label>
+          <select data-testid="records-doc-type-select" [ngModel]="selectedDocType()" (ngModelChange)="onDocTypeChange($event)">
+            <option value="" data-testid="records-doc-type-any-option">Any document type</option>
+            @for (dt of documentTypes(); track dt.id) {
+              <option [value]="dt.id" [attr.data-testid]="'records-doc-type-option-' + dt.id">{{ dt.name }}</option>
+            }
+          </select>
+        </div>
+        } @else {
+        <div class="field fields-dropdown" data-testid="records-fields-dropdown">
+          <label data-testid="records-fields-label">Fields</label>
+          <button type="button" class="fields-dropdown-trigger"
+            data-testid="records-fields-dropdown-btn"
+            [class.open]="fieldsDropdownOpen()"
+            [attr.aria-expanded]="fieldsDropdownOpen()"
+            (click)="toggleFieldsDropdown()">
+            <span>{{ selectedFieldNames().length
+              ? selectedFieldNames().length + (selectedFieldNames().length === 1 ? ' field selected' : ' fields selected')
+              : 'Select fields' }}</span>
+            <lucide-icon [img]="ChevronDown" [size]="14" [class.rotated]="fieldsDropdownOpen()"></lucide-icon>
+          </button>
+
+          @if (fieldsDropdownOpen()) {
+            <div class="fields-dropdown-backdrop" data-testid="records-fields-dropdown-backdrop" (click)="closeFieldsDropdown()"></div>
+            <div class="fields-dropdown-panel" data-testid="records-fields-dropdown-panel" (keydown.escape)="closeFieldsDropdown()">
+              @if (loadingAllMetaData()) {
+                <p class="fields-empty" data-testid="records-fields-loading">Loading fields...</p>
+              } @else if (allFieldList().length === 0) {
+                <p class="fields-empty" data-testid="records-fields-none">No searchable fields available.</p>
+              } @else {
+                <input type="text" class="fields-dropdown-search" data-testid="records-fields-search-input" autocomplete="off"
+                  [ngModel]="fieldListQuery()"
+                  (ngModelChange)="fieldListQuery.set($event)"
+                  placeholder="Search fields..." />
+
+                <div class="fields-dropdown-list" data-testid="records-fields-list">
+                  @for (item of filteredFieldList(); track item.fieldName) {
+                    <label class="fields-row" [attr.data-testid]="'records-fields-row-' + item.fieldName" [class.selected]="isFieldSelected(item.fieldName)">
+                      <input type="checkbox"
+                        [attr.data-testid]="'records-fields-checkbox-' + item.fieldName"
+                        [checked]="isFieldSelected(item.fieldName)"
+                        (change)="toggleFieldSelection(item.fieldName)" />
+                      <span class="fields-row-label" [attr.data-testid]="'records-fields-row-label-' + item.fieldName">{{ item.label }}</span>
+                      <span class="fields-row-types" [attr.data-testid]="'records-fields-row-types-' + item.fieldName">{{ item.docTypeNames.join(', ') }}</span>
+                    </label>
+                  } @empty {
+                    <p class="fields-empty" data-testid="records-fields-no-match">No fields match your search.</p>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+        }
+        <div class="field">
+          <label data-testid="records-filter-contents-label">Document contents</label>
+          <input type="text" data-testid="records-filter-contents-input" [(ngModel)]="documentContents" placeholder="Search OCR / document body text..." />
+        </div>
+      </div>
+      @if (searchMode() === 'docType') {
+        <p class="hint" data-testid="records-doc-type-hint">Select a document type above to reveal type-specific search fields (e.g. Course, Campus, Employee ID).</p>
+      } @else {
+        <p class="hint" data-testid="records-fields-hint">Open the Fields dropdown and tick the fields you want to search by. An input appears below for each ticked field.</p>
+      }
+
+    @if (searchMode() === 'docType') {
+    @if (loadingFields()) {
+  <div class="doctype-fieldset" data-testid="records-doctype-fields-loading-box">
+    <p class="loading-fields" data-testid="records-doctype-fields-loading">Loading fields...</p>
+  </div>
+} @else if (activeFields().length > 0) {
+  <div class="doctype-fieldset" data-testid="records-doctype-fields">
+    <h4 data-testid="records-doctype-fields-title">Document type fields</h4>
+    <div data-testid="records-doctype-fields-grid" class="advanced-grid three-col">
+      @for (f of activeFields(); track f.fieldName) {
+        <div class="field" [attr.data-testid]="'records-doctype-field-' + f.fieldName">
+          <label [attr.data-testid]="'records-doctype-field-label-' + f.fieldName">{{ f.label }}</label>
+
+         @if (f.fieldType === 'select') {
+  <div class="combo-select" [attr.data-testid]="'records-doctype-field-combo-' + f.fieldName" (focusout)="closeFieldDropdown()">
+    <input
+      type="text"
+      [ngModel]="dynamicFieldValues[f.fieldName]"
+      [attr.data-testid]="'records-doctype-field-combo-input-' + f.fieldName" (input)="onFieldInput(f.fieldName, $event)"
+      (focus)="onFieldFocus(f.fieldName)"
+      [placeholder]="'Search ' + f.label"
+      autocomplete="off"
+    />
+
+    @if (openFieldDropdown === f.fieldName) {
+      <div class="combo-dropdown" [attr.data-testid]="'records-doctype-field-options-' + f.fieldName">
+        @if (getFilteredOptions(f).length > 0) {
+          @for (opt of getFilteredOptions(f); track opt) {
+            <div class="combo-option" [attr.data-testid]="'records-doctype-field-option-' + f.fieldName + '--' + opt" (mousedown)="selectFieldOption(f.fieldName, opt)">
+              {{ opt }}
+            </div>
+          }
+        } @else {
+          <div class="combo-empty" [attr.data-testid]="'records-doctype-field-no-match-' + f.fieldName">No matches</div>
+        }
+      </div>
+    }
+  </div>
+} @else if (f.fieldType === 'date') {
+            <input type="date" [attr.data-testid]="'records-doctype-field-date-input-' + f.fieldName" [(ngModel)]="dynamicFieldValues[f.fieldName]" />
+          } @else {
+            <input type="text" [attr.data-testid]="'records-doctype-field-text-input-' + f.fieldName" [(ngModel)]="dynamicFieldValues[f.fieldName]" [placeholder]="'Search ' + f.label" />
+          }
+        </div>
+      }
+    </div>
+  </div>
+}
+    } @else {
+      @if (selectedFieldItems().length > 0) {
+        <div class="doctype-fieldset" data-testid="records-selected-fields">
+          <h4 data-testid="records-selected-fields-title">Selected fields</h4>
+          <div data-testid="records-selected-fields-grid" class="advanced-grid three-col">
+            @for (item of selectedFieldItems(); track item.fieldName) {
+              <div class="field" [attr.data-testid]="'records-selected-field-' + item.fieldName">
+                <label class="field-label-row">
+                  <span [attr.data-testid]="'records-selected-field-label-' + item.fieldName">{{ item.label }}</span>
+                  <button type="button" class="field-remove"
+                    [attr.data-testid]="'records-selected-field-remove-btn-' + item.fieldName"
+                    [attr.aria-label]="'Remove ' + item.label"
+                    (click)="removeSelectedField(item.fieldName)">×</button>
+                </label>
+                @if (item.fieldType === 'select') {
+                  <div class="combo-select" [attr.data-testid]="'records-selected-field-combo-' + item.fieldName" (focusout)="closeFieldDropdown()">
+                    <input type="text" autocomplete="off"
+                      [ngModel]="dynamicFieldValues[item.fieldName]"
+                      [attr.data-testid]="'records-selected-field-combo-input-' + item.fieldName" (input)="onFieldInput(item.fieldName, $event)"
+                      (focus)="onFieldFocus(item.fieldName)"
+                      [placeholder]="'Search ' + item.label" />
+
+                    @if (openFieldDropdown === item.fieldName) {
+                      <div class="combo-dropdown" [attr.data-testid]="'records-selected-field-options-' + item.fieldName">
+                        @if (getFilteredOptions(item).length > 0) {
+                          @for (opt of getFilteredOptions(item); track opt) {
+                            <div class="combo-option" [attr.data-testid]="'records-selected-field-option-' + item.fieldName + '--' + opt" (mousedown)="selectFieldOption(item.fieldName, opt)">{{ opt }}</div>
+                          }
+                        } @else {
+                          <div class="combo-empty" [attr.data-testid]="'records-selected-field-no-match-' + item.fieldName">No matches</div>
+                        }
+                      </div>
+                    }
+                  </div>
+                } @else if (item.fieldType === 'date') {
+                  <input type="date"
+                    [attr.data-testid]="'records-selected-field-date-input-' + item.fieldName"
+                    [(ngModel)]="dynamicFieldValues[item.fieldName]"
+                    (keydown.enter)="applyFilters()" />
+                } @else {
+                  <input type="text"
+                    [attr.data-testid]="'records-selected-field-text-input-' + item.fieldName"
+                    [(ngModel)]="dynamicFieldValues[item.fieldName]"
+                    [placeholder]="'Search ' + item.label"
+                    (keydown.enter)="applyFilters()" />
+                }
+                <span class="field-doctypes" [attr.data-testid]="'records-selected-field-doc-types-' + item.fieldName">{{ item.docTypeNames.join(', ') }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
+
+      <div class="advanced-actions" data-testid="records-advanced-actions">
+        <button type="button" class="btn-apply" data-testid="records-apply-filters-btn" (click)="applyFilters()">Apply filters</button>
+        <button type="button" class="btn-reset" data-testid="records-reset-advanced-btn" (click)="resetAdvanced()">Reset advanced</button>
+        <button type="button" class="btn-reset" data-testid="records-save-search-btn" [disabled]="!hasAnyFilterValue()"
+          [title]="hasAnyFilterValue() ? 'Save the current filters' : 'Add at least one filter to save a search'"
+          (click)="saveSearch()">
+          Save Search
+        </button>
+      </div>
+    </div>
+  }
+
+  <div class="results-bar" data-testid="records-results-bar">
+    <p class="results-count" data-testid="records-results-count">Showing <strong>{{ startIndex() }}</strong>-<strong>{{ endIndex() }}</strong> of {{ totalRecords() }} records</p>
+    <select class="sort-select" data-testid="records-sort-select" aria-label="Sort records"
+      [ngModel]="dateSortOrder()" (ngModelChange)="setDateSortOrder($event)">
+      <option value="desc" data-testid="records-sort-option-latest">Latest first</option>
+      <option value="asc" data-testid="records-sort-option-oldest">Oldest first</option>
+    </select>
+  </div>
+
+
+  <div class="records-table-card" data-testid="records-table-card">
+    @if (!hasReadAccess()) {
+
+      <div class="permission-message" data-testid="records-no-access">
+
+        <div class="permission-icon">
+          <lucide-icon [img]="FileText" [size]="32"></lucide-icon>
+        </div>
+
+        <h3 data-testid="records-no-access-title">No Record Access</h3>
+
+        <p data-testid="records-no-access-message">
+          You don't have permission to view any records.
+          Please contact your administrator to request access.
+        </p>
+
+      </div>
+
+    } @else {
+
+      <div class="records-table-card" data-testid="records-table-inner-card">
+
+        <table class="records-table" data-testid="records-table" [class.workflow-enabled]="WORKFLOW">
+                <caption class="visually-hidden">
+                    Records available for filing
+                </caption>
+              <thead>
+                <tr>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-title-btn" (click)="toggleSort('title')">Title {{ sortIndicator('title') }}</button></th>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-type-btn" (click)="toggleSort('type')">Type {{ sortIndicator('type') }}</button></th>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-status-btn" (click)="toggleSort('status')">Status {{ sortIndicator('status') }}</button></th>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-filed-by-btn" (click)="toggleSort('filedByName')">Filed by {{ sortIndicator('filedByName') }}</button></th>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-filing-date-btn" (click)="toggleSort('filingDate')">Filing date {{ sortIndicator('filingDate') }}</button></th>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-filing-health-btn" (click)="toggleSort('confidence')">Filing Health {{ sortIndicator('confidence') }}</button></th>
+                  @if (WORKFLOW) {
+                    <th data-testid="records-header-workflow">Workflow</th>
+                  }
+                  <th data-testid="records-header-download">Download</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (loading()) {
+                  <tr>
+                    <td colspan="8" class="loading-row" data-testid="records-table-loading">Loading records...</td>
+                  </tr>
+                  } @else if (records().length === 0) {
+                    <tr>
+                      <td colspan="8" class="empty-row" data-testid="records-table-empty">
+                        @if (smartNoResults()) {
+                          No results found for your search. Try another document type or search term.
+                        } @else {
+                          No records found.
+                        }
+                      </td>
+                    </tr>
+                  }@else {
+                  @for (row of records(); track row.id) {
+                    <tr [attr.data-testid]="'records-row-' + row.id" (click)="goToDocumentReviewRow(row.id)">
+                      <td>
+                        <div class="title-cell" [attr.data-testid]="'records-row-title-cell-' + row.id">
+                          
+                          <app-bookmark-button
+                            [attr.data-testid]="'records-row-bookmark-btn-' + row.id"
+                            [doc]="{ id: row.id, fileName: row.title, docType: row.type }"
+                            [size]="16">
+                          </app-bookmark-button>
+                         
+                          <div class="title-details">
+                            <span class="title" [attr.data-testid]="'records-row-title-' + row.id" [attr.title]="row.title">{{ row.title }}</span>
+                            <span class="time-ago" [attr.data-testid]="'records-row-time-ago-' + row.id">{{ row.timeAgo }}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="type-cell" [attr.data-testid]="'records-row-type-' + row.id">{{ row.type }}</td>
+                      <td>
+                        <span
+                          class="status-pill pill-success"
+                          [attr.data-testid]="'records-row-status-' + row.id"
+                          [class.pill-ai-indexed]="row.status === 'AI Indexed'"
+                        >
+                          {{ row.status }}
+                        </span>
+                      </td>
+                      <td>
+                        <div class="filed-by-cell">
+                          <div class="avatar" [attr.data-testid]="'records-row-filed-by-avatar-' + row.id" [style.background]="row.filedByColor">{{ row.filedByInitials }}</div>
+                          <span [attr.data-testid]="'records-row-filed-by-' + row.id">{{ row.filedByName }}</span>
+                        </div>
+                      </td>
+                      <td class="date-cell" [attr.data-testid]="'records-row-filing-date-' + row.id">{{ row.filingDate }}</td>
+                      <td>
+                        <div class="confidence-ring" [attr.data-testid]="'records-row-filing-health-' + row.id" [style.--ring-color]="confidenceColor(row.confidence)">
+                          {{ row.confidence }}
+                        </div>
+                      </td>
+                    @if (WORKFLOW) {
+                      <td class="workflow-cell">
+
+                        @if (row.hasWorkflow) {
+
+                          <button
+                            type="button"
+                            class="workflow-record-btn"
+                            [attr.data-testid]="'records-row-workflow-btn-' + row.id"
+                            [title]="
+                              row.workflowCount === 1
+                                ? 'View workflow'
+                                : 'View ' + row.workflowCount + ' workflows'
+                            "
+                            (click)="$event.stopPropagation(); openWorkflow(row)"
+                          >
+
+                            <lucide-icon
+                              [img]="Route"
+                              [size]="18">
+                            </lucide-icon>
+
+                            @if (row.workflowCount > 1) {
+                              <span class="workflow-count" [attr.data-testid]="'records-row-workflow-count-' + row.id">
+                                {{ row.workflowCount }}
+                              </span>
+                            }
+
+                          </button>
+
+                        }
+
+                      </td>
+                    }
+
+                      <td class="download-cell">
+
+                        <button
+                          type="button"
+                          class="download-btn"
+                          [attr.data-testid]="'records-row-download-btn-' + row.id"
+                          title="Download record"
+                          (click)="$event.stopPropagation(); downloadRecord(row)">
+
+                          <lucide-icon
+                            [img]="Download"
+                            [size]="20">
+                          </lucide-icon>
+
+                        </button>
+
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+
+      </div>
+
+    }
+    
+
+    <div class="table-footer" data-testid="records-table-footer">
+      <span class="showing-text" data-testid="records-showing-text">Showing <strong>{{ startIndex() }}</strong>-<strong>{{ endIndex() }}</strong> of {{ totalRecords() }}</span>
+      <div class="pagination" data-testid="records-pagination">
+        <button type="button" class="page-btn" data-testid="records-prev-page-btn" [disabled]="currentPage() === 1" (click)="prevPage()">
+          <lucide-icon [img]="ChevronLeft" [size]="14"></lucide-icon>
+          Prev
+        </button>
+        <span class="page-indicator" data-testid="records-page-indicator">{{ currentPage() }} / {{ totalPages }}</span>
+        <button type="button" class="page-btn" data-testid="records-next-page-btn" [disabled]="currentPage() === totalPages" (click)="nextPage()">
+          Next
+          <lucide-icon [img]="ChevronRight" [size]="14"></lucide-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+ 
+  <!-- SAVE SEARCH NAME POPUP --> 
+  @if (saveSearchModalOpen()) {
+    <div class="save-search-overlay" data-testid="records-save-search-overlay" (click)="closeSaveSearchModal()">
+      <div class="save-search-modal" data-testid="records-save-search-modal" (click)="$event.stopPropagation()" (keydown.escape)="closeSaveSearchModal()">
+        <h3 data-testid="records-save-search-title">Save search</h3>
+        <p data-testid="records-save-search-subtitle">Give this search a name so you can find it later.</p>
+
+        <label for="saveSearchName" data-testid="records-save-search-name-label">Save search name</label>
+        <input
+          id="saveSearchName"
+          data-testid="records-save-search-name-input"
+          type="text"
+          autofocus
+          maxlength="60"
+          placeholder="e.g. Exam results-sem1"
+          [ngModel]="saveSearchName()"
+          (ngModelChange)="saveSearchName.set($event); saveSearchError.set(null)"
+          (keydown.enter)="confirmSaveSearch()"
+        />
+
+        @if (saveSearchError()) {
+          <span class="save-search-error" data-testid="records-save-search-error">{{ saveSearchError() }}</span>
+        }
+
+        <div class="save-search-actions" data-testid="records-save-search-actions">
+          <button type="button" class="btn-reset" data-testid="records-save-search-cancel-btn" (click)="closeSaveSearchModal()">Cancel</button>
+          <button type="button" class="btn-apply" data-testid="records-save-search-confirm-btn" (click)="confirmSaveSearch()">Save</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================================= -->
+<!-- WORKFLOW POPUP -->
+<!-- ========================================================= -->
+
+@if (WORKFLOW && workflowPopupOpen()) {
+
+  <div
+    class="workflow-modal-overlay"
+    data-testid="records-workflow-overlay"
+    (click)="closeWorkflow()"
+  >
+
+    <div
+      class="workflow-modal"
+      data-testid="records-workflow-modal"
+      (click)="$event.stopPropagation()"
+    >
+
+      <!-- HEADER -->
+
+      <div class="workflow-modal-header" data-testid="records-workflow-header">
+
+        <div>
+
+        @if (selectedWorkflow()) {
+          <div class="workflow-breadcrumb" data-testid="records-workflow-breadcrumb">
+            <lucide-icon [img]="Folder" [size]="15"></lucide-icon>
+
+            @if (workflowList().length > 1) {
+              <button
+                type="button"
+                class="workflow-back-btn"
+                data-testid="records-workflow-back-btn"
+                (click)="backToWorkflowList()">
+                Back to workflows
+              </button>
+
+              <lucide-icon
+                class="breadcrumb-chevron"
+                [img]="ChevronRight"
+                [size]="13">
+              </lucide-icon>
+            }
+
+            <span class="workflow-eyebrow" data-testid="records-workflow-eyebrow">WORKFLOW</span>
+          </div>
+            <div class="workflow-title-row" data-testid="records-workflow-title-row">
+              <span class="workflow-title-icon"><lucide-icon [img]="FileText" [size]="21"></lucide-icon></span>
+              <div>
+                <h2 data-testid="records-workflow-title">{{ selectedDefinition()?.description || selectedWorkflow()?.workflowDesc || selectedWorkflow()?.workflowName }}</h2>
+                <p data-testid="records-workflow-document-number">Document #{{ selectedWorkflow()?.businessKey }}</p>
+              </div>
+            </div>
+
+          } @else {
+
+            <span class="workflow-eyebrow" data-testid="records-workflow-list-eyebrow">
+              WORKFLOWS
+            </span>
+
+            <h2 data-testid="records-workflow-list-title">
+              Document workflows
+            </h2>
+
+            <p data-testid="records-workflow-list-document-number">
+              Document #{{ selectedWorkflowDocumentId() }}
+            </p>
+
+          }
+
+        </div>
+
+        <button
+          type="button"
+          class="workflow-close-btn"
+          data-testid="records-workflow-close-btn"
+          (click)="closeWorkflow()"
+        >
+          ×
+        </button>
+
+      </div>
+
+
+      <!-- LOADING -->
+
+      @if (workflowLoading()) {
+
+        <div class="workflow-loading" data-testid="records-workflow-loading">
+
+          <div class="workflow-spinner"></div>
+
+          <span>
+            Loading workflow...
+          </span>
+
+        </div>
+
+      }
+
+
+      <!-- ERROR -->
+
+      @else if (workflowError()) {
+
+        <div class="workflow-error" data-testid="records-workflow-error">
+          {{ workflowError() }}
+        </div>
+
+      }
+
+      <!-- MULTIPLE WORKFLOWS -->
+
+      @else if (
+        !selectedWorkflow() &&
+        workflowList().length > 1
+      ) {
+
+        <div class="workflow-selection" data-testid="records-workflow-selection">
+
+          <div class="workflow-selection-header">
+
+            <div>
+              <h3 data-testid="records-workflow-selection-title">Select a workflow</h3>
+
+              <span>
+                {{ workflowList().length }}
+                workflows found
+              </span>
+            </div>
+
+          </div>
+
+          <div class="workflow-selection-list" data-testid="records-workflow-selection-list">
+
+            @for (
+              workflow of workflowList();
+              track workflow.workflowId || workflow.businessKey
+            ) {
+
+              <button
+                type="button"
+                class="workflow-selection-card"
+                [attr.data-testid]="'records-workflow-selection-card-' + (workflow.workflowId || workflow.businessKey)"
+                (click)="selectWorkflow(workflow)"
+              >
+
+                <div class="workflow-selection-main">
+
+                  <div class="workflow-selection-icon">
+
+                    <lucide-icon
+                      [img]="Route"
+                      [size]="20">
+                    </lucide-icon>
+
+                  </div>
+
+                  <div>
+
+                    <strong [attr.data-testid]="'records-workflow-selection-name-' + (workflow.workflowId || workflow.businessKey)">
+                      {{ workflow.workflowDesc || workflow.workflowName }}
+                    </strong>
+
+                    <span>
+                      Workflow ID:
+                      {{ workflow.workflowId }}
+                    </span>
+
+                  </div>
+
+                </div>
+
+                <div class="workflow-selection-details">
+
+                  <div class="workflow-selection-status" [attr.data-testid]="'records-workflow-selection-status-box-' + (workflow.workflowId || workflow.businessKey)">
+
+                    <span class="workflow-selection-label">
+                      Status
+                    </span>
+
+                    <strong [attr.data-testid]="'records-workflow-selection-status-' + (workflow.workflowId || workflow.businessKey)">
+                      {{ workflow.status || 'UNKNOWN' }}
+                    </strong>
+
+                  </div>
+
+                  <div class="workflow-selection-status" [attr.data-testid]="'records-workflow-selection-step-box-' + (workflow.workflowId || workflow.businessKey)">
+
+                    <span class="workflow-selection-label">
+                      Current step
+                    </span>
+
+                    <strong [attr.data-testid]="'records-workflow-selection-step-' + (workflow.workflowId || workflow.businessKey)">
+                      {{ workflow.currentNode || '-' }}
+                    </strong>
+
+                  </div>
+
+                  <div class="workflow-selection-status" [attr.data-testid]="'records-workflow-selection-created-box-' + (workflow.workflowId || workflow.businessKey)">
+
+                    <span class="workflow-selection-label">
+                      Created
+                    </span>
+
+                    <strong [attr.data-testid]="'records-workflow-selection-created-' + (workflow.workflowId || workflow.businessKey)">
+                      {{ workflow.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                    </strong>
+
+                  </div>
+
+                </div>
+
+                <div class="workflow-selection-arrow">
+                  →
+                </div>
+
+              </button>
+
+            }
+
+          </div>
+
+        </div>
+
+      }
+
+      <!-- WORKFLOW -->
+
+      @else if (
+        selectedWorkflow() &&
+        selectedDefinition()
+      ) {
+
+        <div class="workflow-content" data-testid="records-workflow-content">
+
+          <!-- ================================================= -->
+          <!-- WORKFLOW DIAGRAM -->
+          <!-- ================================================= -->
+
+          <div class="workflow-scroll">
+
+            <h3 class="workflow-section-title" data-testid="records-workflow-section-title">Workflow</h3>
+
+            <div
+              class="workflow-diagram"
+              data-testid="records-workflow-diagram"
+              *ngIf="selectedDefinition() as definition"
+            >
+
+              <app-workflow-diagram [definition]="definition" [workflow]="selectedWorkflow()"></app-workflow-diagram>
+
+            </div>
+
+          </div>
+
+
+          <!-- ================================================= -->
+          <!-- STATUS SUMMARY -->
+          <!-- ================================================= -->
+
+          <div class="workflow-summary" data-testid="records-workflow-summary">
+
+            <div class="workflow-summary-item">
+              <span class="workflow-summary-icon status-icon"><lucide-icon [img]="Clock" [size]="20"></lucide-icon></span>
+              <span class="workflow-summary-copy"><span>Status</span><strong class="summary-status-value" data-testid="records-workflow-summary-status">{{ selectedWorkflow()?.status }}</strong></span>
+            </div>
+
+            <div class="workflow-summary-item">
+              <span class="workflow-summary-icon user-icon"><lucide-icon [img]="User" [size]="19"></lucide-icon></span>
+              <span class="workflow-summary-copy"><span>Current step</span><strong data-testid="records-workflow-summary-current-step">{{ selectedWorkflow()?.currentNode || '-' }}</strong></span>
+            </div>
+
+            <div class="workflow-summary-item">
+              <span class="workflow-summary-icon key-icon"><lucide-icon [img]="KeyRound" [size]="19"></lucide-icon></span>
+              <span class="workflow-summary-copy"><span>Business key</span><strong data-testid="records-workflow-summary-business-key">{{ selectedWorkflow()?.businessKey }}</strong></span>
+            </div>
+
+            <div class="workflow-summary-item">
+              <span class="workflow-summary-icon version-icon"><lucide-icon [img]="Tag" [size]="18"></lucide-icon></span>
+              <span class="workflow-summary-copy"><span>Version</span><strong data-testid="records-workflow-summary-version">{{ selectedWorkflow()?.version }}</strong></span>
+            </div>
+
+          </div>
+
+
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+
+}
+</div>

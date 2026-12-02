@@ -1,0 +1,138 @@
+<div class="manual-page">
+  <aside class="manual-sidebar" data-testid="user-manual-sidebar" [class.mobile-open]="mobileNavOpen()">
+    <div class="manual-sidebar-head" data-testid="user-manual-sidebar-head">
+      <button class="manual-brand" type="button" data-testid="user-manual-brand-btn" (click)="selectedChapterId.set('welcome'); selectedSectionId.set('')">
+        <span class="manual-brand-icon"><lucide-icon [img]="BookOpen" [size]="19"></lucide-icon></span>
+        <span><strong>EverStore</strong><small>Help Center</small></span>
+      </button>
+      <button class="mobile-close" type="button" data-testid="user-manual-mobile-close-btn" (click)="mobileNavOpen.set(false)" aria-label="Close navigation"><lucide-icon [img]="X" [size]="18"></lucide-icon></button>
+    </div>
+
+    <div class="manual-search" data-testid="user-manual-search">
+      <lucide-icon [img]="Search" [size]="17"></lucide-icon>
+      <input type="search" data-testid="user-manual-search-input" aria-label="Search help articles" placeholder="Search help articles..." [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" />
+      @if (searchTerm()) { <button type="button" data-testid="user-manual-search-clear-btn" aria-label="Clear search" (click)="clearSearch()">×</button> }
+    </div>
+
+    <div class="nav-caption" data-testid="user-manual-nav-caption">USER GUIDE</div>
+    <nav class="manual-nav" data-testid="user-manual-nav" aria-label="User manual chapters">
+      <button class="nav-home" type="button" data-testid="user-manual-nav-home-btn" [class.active]="isWelcome()" (click)="selectedChapterId.set('welcome'); selectedSectionId.set(''); mobileNavOpen.set(false)">
+        <lucide-icon [img]="Home" [size]="17"></lucide-icon><span>Help Center</span>
+      </button>
+      @for (chapter of filteredChapters(); track chapter.id) {
+        <div class="chapter-nav-group" [attr.data-testid]="'user-manual-nav-group-' + chapter.id">
+          <button class="chapter-nav-title" type="button" [attr.data-testid]="'user-manual-nav-chapter-' + chapter.id" [class.chapter-active]="selectedChapterId() === chapter.id" (click)="selectChapter(chapter)">
+            <span class="chapter-number" [attr.data-testid]="'user-manual-nav-chapter-number-' + chapter.id">{{ chapter.number }}</span><span class="chapter-label" [attr.data-testid]="'user-manual-nav-chapter-label-' + chapter.id">{{ chapter.title }}</span>
+            <span class="chapter-toggle" [attr.data-testid]="'user-manual-nav-chapter-toggle-' + chapter.id" (click)="toggleChapter(chapter.id, $event)"><lucide-icon [img]="isExpanded(chapter.id) ? ChevronDown : ChevronRight" [size]="15"></lucide-icon></span>
+          </button>
+          @if (isExpanded(chapter.id) || searchTerm()) {
+            <div class="section-nav-list" [attr.data-testid]="'user-manual-nav-section-list-' + chapter.id">
+              @for (section of chapter.sections; track section.id) {
+                <button type="button" class="section-nav-link" [attr.data-testid]="'user-manual-nav-section-' + chapter.id + '-' + section.id" [class.active]="selectedChapterId() === chapter.id && selectedSectionId() === section.id" (click)="selectSection(chapter, section)">{{ section.title }}</button>
+              }
+            </div>
+          }
+        </div>
+      }
+      @if (filteredChapters().length === 0) {
+        <div class="no-nav-results" data-testid="user-manual-nav-no-results">No matching topics found.</div>
+      }
+    </nav>
+
+    <div class="manual-sidebar-foot" data-testid="user-manual-sidebar-foot">
+      <div class="help-mini-icon" data-testid="user-manual-help-icon"><lucide-icon [img]="LifeBuoy" [size]="17"></lucide-icon></div>
+      <div data-testid="user-manual-help-text"><strong>Need more help?</strong><span>Contact your system administrator.</span></div>
+    </div>
+  </aside>
+  <button class="mobile-nav-backdrop" type="button" data-testid="user-manual-mobile-backdrop" aria-label="Close menu" (click)="mobileNavOpen.set(false)" [class.visible]="mobileNavOpen()"></button>
+
+  <main class="manual-main" data-testid="user-manual-main">
+    <header class="manual-topbar" data-testid="user-manual-topbar">
+      <button class="mobile-menu-trigger" type="button" data-testid="user-manual-mobile-menu-btn" (click)="mobileNavOpen.set(true)" aria-label="Open chapters"><lucide-icon [img]="Menu" [size]="20"></lucide-icon></button>
+      <div class="breadcrumbs" data-testid="user-manual-breadcrumbs"><span>Help Center</span>@if (selectedChapter(); as chapter) {<lucide-icon [img]="ChevronRight" [size]="14"></lucide-icon><strong data-testid="user-manual-breadcrumb-chapter">{{ chapter.title }}</strong>}</div>
+      <div class="topbar-version" data-testid="user-manual-version">User Guide <span>•</span> v2.1097.1102</div>
+      <a class="pdf-download-btn" [href]="manualPdfUrl" download="EverStore_User_Manual.pdf" data-testid="user-manual-download-pdf"><lucide-icon [img]="Download" [size]="16"></lucide-icon><span>Download PDF</span></a>
+    </header>
+
+    <div class="manual-content" data-testid="user-manual-content">
+      @if (isWelcome()) {
+        <section class="welcome-hero" data-testid="user-manual-welcome-hero">
+          <div class="eyebrow" data-testid="user-manual-welcome-eyebrow"><span class="eyebrow-dot"></span> EVERSTORE HELP CENTER</div>
+          <h1 data-testid="user-manual-welcome-title">How can we help<br/><span>you today?</span></h1>
+          <p data-testid="user-manual-welcome-subtitle">Find answers, learn how to use EverStore, and get the most out of your document and records management workspace.</p>
+          <div class="hero-search" data-testid="user-manual-hero-search">
+            <lucide-icon [img]="Search" [size]="20"></lucide-icon>
+            <input type="search" data-testid="user-manual-hero-search-input" placeholder="Search for articles, topics, or keywords..." [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" aria-label="Search all help articles" />
+            <span data-testid="user-manual-hero-search-label">Search</span>
+          </div>
+          <div class="hero-meta" data-testid="user-manual-hero-meta"><span><lucide-icon [img]="BookOpen" [size]="14"></lucide-icon> 20 guide sections</span><span><lucide-icon [img]="Clock3" [size]="14"></lucide-icon> Easy step-by-step guides</span></div>
+        </section>
+
+        @if (searchTerm()) {
+          <section class="search-results-block" data-testid="user-manual-search-results">
+            <div class="section-heading"><div><span class="eyebrow" data-testid="user-manual-search-results-eyebrow">SEARCH</span><h2 data-testid="user-manual-search-results-title">Search results</h2><p data-testid="user-manual-search-results-subtitle">Matching chapters and topics in the user manual.</p></div></div>
+            <div class="result-list" data-testid="user-manual-search-result-list">
+              @for (chapter of filteredChapters(); track chapter.id) {
+                @for (section of chapter.sections; track section.id) {
+                  <button class="result-item" type="button" [attr.data-testid]="'user-manual-search-result-' + chapter.id + '-' + section.id" (click)="selectSection(chapter, section)"><span class="result-icon"><lucide-icon [img]="chapter.icon" [size]="18"></lucide-icon></span><span><strong>{{ section.title }}</strong><small>{{ chapter.title }} · {{ section.summary }}</small></span><lucide-icon [img]="ArrowRight" [size]="17"></lucide-icon></button>
+                }
+              }
+            </div>
+          </section>
+        } @else {
+          <section class="popular-section" data-testid="user-manual-popular-section">
+            <div class="section-heading"><div><span class="eyebrow" data-testid="user-manual-popular-eyebrow">START HERE</span><h2 data-testid="user-manual-popular-title">Popular topics</h2><p data-testid="user-manual-popular-subtitle">Quick links to help you get started with EverStore.</p></div><button class="text-link" type="button" data-testid="user-manual-browse-all-topics-btn" (click)="selectChapter(chapters[0])">Browse all topics <lucide-icon [img]="ArrowRight" [size]="15"></lucide-icon></button></div>
+            <div class="popular-grid" data-testid="user-manual-popular-grid">
+              @for (topic of popularTopics; track topic.title) {
+                <button class="topic-card" type="button" [attr.data-testid]="'user-manual-topic-card-' + topic.title" (click)="openTopic(topic)">
+                  <div class="topic-card-top"><span class="topic-icon" [class]="'topic-icon ' + topic.tone"><lucide-icon [img]="topic.icon" [size]="20"></lucide-icon></span><lucide-icon class="topic-arrow" [img]="ArrowRight" [size]="17"></lucide-icon></div>
+                  <strong [attr.data-testid]="'user-manual-topic-title-' + topic.title">{{ topic.title }}</strong><p [attr.data-testid]="'user-manual-topic-description-' + topic.title">{{ topic.description }}</p><span class="topic-read">Explore guide <lucide-icon [img]="ArrowRight" [size]="13"></lucide-icon></span>
+                </button>
+              }
+            </div>
+          </section>
+          <section class="all-chapters-section" data-testid="user-manual-all-chapters-section">
+            <div class="section-heading"><div><span class="eyebrow" data-testid="user-manual-all-chapters-eyebrow">EXPLORE THE GUIDE</span><h2 data-testid="user-manual-all-chapters-title">All help topics</h2><p data-testid="user-manual-all-chapters-subtitle">Browse the user manual by chapter.</p></div></div>
+            <div class="chapter-card-grid" data-testid="user-manual-chapter-card-grid">
+              @for (chapter of chapters; track chapter.id) {
+                <button class="chapter-card" type="button" [attr.data-testid]="'user-manual-chapter-card-' + chapter.id" (click)="selectChapter(chapter)"><span class="chapter-card-number" [attr.data-testid]="'user-manual-chapter-card-number-' + chapter.id">{{ chapter.number }}</span><span class="chapter-card-copy"><strong [attr.data-testid]="'user-manual-chapter-card-title-' + chapter.id">{{ chapter.title }}</strong><small [attr.data-testid]="'user-manual-chapter-card-summary-' + chapter.id">{{ chapter.summary }}</small></span><lucide-icon [img]="ArrowRight" [size]="17"></lucide-icon></button>
+              }
+            </div>
+          </section>
+        }
+      } @else if (selectedChapter(); as chapter) {
+        <article class="article-view" data-testid="user-manual-article">
+          <div class="article-kicker" data-testid="user-manual-article-kicker"><span>CHAPTER {{ chapter.number }}</span><span class="kicker-divider">/</span><span>USER GUIDE</span></div>
+          <h1 data-testid="user-manual-article-title">{{ selectedSection()?.title || chapter.title }}</h1>
+          <p class="article-intro" data-testid="user-manual-article-intro">{{ selectedSection()?.summary || chapter.summary }}</p>
+          <div class="article-rule"></div>
+
+          @if (selectedSection(); as section) {
+            @if (section.paragraphs?.length) { @for (paragraph of section.paragraphs; track $index) { <p class="article-paragraph" [attr.data-testid]="'user-manual-article-paragraph-' + $index">{{ paragraph }}</p> } }
+            @if (section.bullets?.length) {
+              <ul class="article-bullets" data-testid="user-manual-article-bullets">@for (bullet of section.bullets; track $index) { <li [attr.data-testid]="'user-manual-article-bullet-' + $index">{{ bullet }}</li> }</ul>
+            }
+            @if (section.image) { <figure class="article-figure" data-testid="user-manual-article-figure"><img data-testid="user-manual-article-image" [src]="section.image" [alt]="section.imageAlt || section.title" loading="lazy"/><figcaption data-testid="user-manual-article-figure-caption">{{ section.imageAlt || section.title }}</figcaption></figure> }
+            @if (section.steps?.length) {
+              <h2 class="article-subheading" data-testid="user-manual-steps-heading">Step by step</h2>
+              <ol class="steps-list" data-testid="user-manual-steps-list">@for (step of section.steps; track $index) { <li [attr.data-testid]="'user-manual-step-' + $index"><span class="step-number" [attr.data-testid]="'user-manual-step-number-' + $index">{{ $index + 1 }}</span><span [attr.data-testid]="'user-manual-step-text-' + $index">{{ step }}</span></li> }</ol>
+            }
+            @if (section.result) { <div class="result-callout" data-testid="user-manual-result-callout"><strong data-testid="user-manual-result-callout-title">Result</strong><p data-testid="user-manual-result-callout-text">{{ section.result }}</p></div> }
+            @if (section.note) { <div class="info-callout" data-testid="user-manual-note-callout"><span class="callout-mark" data-testid="user-manual-note-callout-mark">i</span><p data-testid="user-manual-note-callout-text">{{ section.note }}</p></div> }
+            @if (!section.paragraphs?.length && !section.bullets?.length && !section.steps?.length && !section.image) {
+              <div class="draft-notice" data-testid="user-manual-draft-notice"><span class="draft-notice-icon" data-testid="user-manual-draft-notice-icon"><lucide-icon [img]="BookOpen" [size]="20"></lucide-icon></span><div data-testid="user-manual-draft-notice-text"><strong data-testid="user-manual-draft-notice-title">Detailed instructions are not included in the supplied draft yet.</strong><p data-testid="user-manual-draft-notice-message">This topic appears in the EverStore User Manual contents. The article content can be added here when the relevant chapter is ready.</p></div></div>
+            }
+          } @else {
+            <div class="chapter-intro-card" data-testid="user-manual-chapter-intro-card"><span class="chapter-intro-icon" data-testid="user-manual-chapter-intro-icon"><lucide-icon [img]="chapter.icon" [size]="25"></lucide-icon></span><div data-testid="user-manual-chapter-intro-text"><strong data-testid="user-manual-chapter-intro-title">In this chapter</strong><p data-testid="user-manual-chapter-intro-summary">{{ chapter.summary }}</p></div></div>
+            <div class="chapter-section-grid" data-testid="user-manual-chapter-section-grid">@for (section of chapter.sections; track section.id) {<button type="button" [attr.data-testid]="'user-manual-chapter-section-' + section.id" (click)="selectSection(chapter, section)"><span [attr.data-testid]="'user-manual-chapter-section-title-' + section.id">{{ section.title }}</span><small [attr.data-testid]="'user-manual-chapter-section-summary-' + section.id">{{ section.summary }}</small><lucide-icon [img]="ArrowRight" [size]="16"></lucide-icon></button>}</div>
+          }
+
+          <div class="article-footer-nav" data-testid="user-manual-article-footer">
+            <button type="button" class="back-to-home" data-testid="user-manual-back-to-home-btn" (click)="selectedChapterId.set('welcome'); selectedSectionId.set('')"><lucide-icon [img]="ArrowLeft" [size]="15"></lucide-icon> Help Center</button>
+            <span data-testid="user-manual-footer-text">EverStore User Manual · November 2026</span>
+          </div>
+        </article>
+      }
+    </div>
+  </main>
+</div>

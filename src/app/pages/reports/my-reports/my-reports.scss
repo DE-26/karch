@@ -1,0 +1,222 @@
+.reports-page {
+  background: var(--color-sidepanel-main-bg-new);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.reports-header {
+  flex: 0 0 auto;
+
+ 
+}
+
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(220px, 1fr));
+  gap: 14px;
+  align-items: start;   // ← ADD THIS: cards size to their own content, not the tallest row-mate
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 4px;
+}
+
+.report-card {
+  height: 180px;
+  background: var(--color-panel-light);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+
+  padding: 16px;
+
+  display: flex;
+  flex-direction: column;
+
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: rgba(47, 92, 224, .18);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, .06);
+
+    .template-btn {
+      color: var(--color-primary-hover);
+
+      span {
+        transform: translateX(3px);
+      }
+    }
+
+    .icon-wrapper {
+      transform: scale(1.04);
+    }
+  }
+}
+
+.icon-wrapper {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 10px;
+
+  color: white;
+
+  lucide-icon {
+    display: flex;
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  svg {
+    stroke-width: 2.2;
+  }
+}
+
+/* ---------- Icon Colors ---------- */
+
+.icon-wrapper.blue        { background: rgb(37, 99, 235); }
+.icon-wrapper.lightorange { background: rgb(249, 115, 22); }
+.icon-wrapper.darkorange  { background: rgb(234, 88, 12); }
+.icon-wrapper.red         { background: rgb(225, 29, 72); }
+.icon-wrapper.darkgreen   { background: rgb(15, 118, 110); }
+.icon-wrapper.purple      { background: rgb(124, 58, 237); }
+.icon-wrapper.darkblue    { background: rgb(3, 105, 161); }
+
+/* -------------------------------- */
+
+.card-content {
+  margin-bottom: 12px;
+}
+
+.card-content h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.card-content p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.template-btn {
+  padding-top: 4px;
+  flex-shrink: 0;
+  width: fit-content;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  background: transparent;
+  border: none;
+  padding-left: 0;
+  padding-right: 0;
+
+  color: var(--color-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  span {
+    font-size: 15px;
+    transition: transform 0.2s ease;
+  }
+}
+
+/* ---------- Tablet ---------- */
+
+@media (max-width: 1200px) {
+  .reports-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 768px) {
+  .reports-page {
+    padding: 16px;
+  }
+
+  .reports-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .reports-header h2 {
+    font-size: 20px;
+  }
+}
+
+/* ---------- Phone: compact list rows (desktop untouched) ---------- */
+@media (max-width: 768px) {
+  .reports-page { height: auto; overflow: visible; padding: 0; gap: 12px; }
+
+  /* header pinned at the top (over the 16px .page-body padding) */
+  .reports-header {
+    position: sticky;
+    top: -20px;
+    z-index: 100;
+    margin-top: -16px;
+    padding: 8px 0 8px;
+    background: var(--color-sidepanel-main-bg-new, #f4f6fa);
+  }
+
+  .reports-grid { overflow: visible; grid-template-columns: 1fr; gap: 8px; padding: 0; }
+
+  .report-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: center;
+    height: auto;
+    padding: 12px 36px 12px 12px;
+    border-radius: 12px;
+
+    &::after {
+      content: "\203A";
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 22px;
+      line-height: 1;
+      color: var(--color-text-secondary);
+    }
+
+    &:hover { transform: none; }
+  }
+
+  .icon-wrapper { width: 40px; height: 40px; margin: 0; border-radius: 10px; }
+
+  .card-content { margin: 0; min-width: 0; }
+  .card-content h3 { font-size: 15px; margin: 0; }
+  .card-content p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .template-btn { display: none; }
+}

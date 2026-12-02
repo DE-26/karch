@@ -1,0 +1,195 @@
+<div class="settings-page">
+  <div class="settings-header">
+    <h2>Settings</h2>
+    <p class="subtitle">
+      Manage your application configuration.
+    </p>
+  </div>
+
+  <div class="settings-state" *ngIf="rolesLoading" role="status">
+    <strong>Checking your access</strong>
+    <p>Please wait while we load your available settings.</p>
+  </div>
+
+  <div class="settings-state" *ngIf="!rolesLoading && rolesLoadFailed" role="alert">
+    <strong>Unable to load settings</strong>
+    <p>We couldn't check your access. Please try again later or contact your administrator.</p>
+  </div>
+
+  <div class="settings-empty-state" *ngIf="!rolesLoading && !rolesLoadFailed && !canViewAdminSettings && !canManageUsers">
+    <div class="settings-empty-card">
+      <div class="settings-empty-icon">
+        <lucide-icon [img]="Lock" [size]="28"></lucide-icon>
+      </div>
+      <strong>No settings available</strong>
+      <p>You don't have permission to access any settings. Contact your administrator if you need access.</p>
+    </div>
+  </div>
+
+  <div class="settings-grid" *ngIf="!rolesLoading && !rolesLoadFailed && (canViewAdminSettings || canManageUsers)">
+
+    <!-- Card 1: Metadata & reference data (functional) -->
+    <div class="settings-card" *ngIf="canViewAdminSettings">
+      <div class="icon-wrapper metadata">
+        <lucide-icon [img]="FileText" [size]="20"></lucide-icon>
+      </div>
+
+      <div class="card-body">
+        <h3>Document Types</h3>
+        <p class="card-desc">
+          Manage document types, metadata fields
+          and reusable reference data.
+        </p>
+
+        <div class="card-actions">
+          <button class="btn btn-primary" type="button" (click)="goToDocumentTypes()" data-testid="settings-document-types-btn">
+            <lucide-icon [img]="FileText" [size]="16"></lucide-icon>
+            Document types
+          </button>
+          <button class="btn btn-outline" type="button" (click)="goToReferenceData()" data-testid="settings-reference-data-btn">
+            <lucide-icon [img]="Database" [size]="16"></lucide-icon>
+            Reference data
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-card" *ngIf="canViewAdminSettings">
+      <div class="icon-wrapper branding">
+        <lucide-icon [img]="Palette" [size]="20"></lucide-icon>
+      </div>
+
+      <div class="card-body">
+        <h3>Branding configuration</h3>
+        <p class="card-desc">
+          View, add, and manage brandings of the system.
+        </p>
+
+        <div class="card-actions">
+          <button class="btn btn-primary" type="button" (click)="onAddBranding()" data-testid="settings-add-branding-btn">
+            <lucide-icon [img]="Plus" [size]="16"></lucide-icon>
+            Add branding
+          </button>
+          <button class="btn btn-outline" type="button" (click)="onUpdateBranding()" data-testid="settings-update-branding-btn">
+            <lucide-icon [img]="Pencil" [size]="16"></lucide-icon>
+            Update branding
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: User management (functional)   -->
+    <div class="settings-card" *ngIf="canManageUsers">
+      <div class="icon-wrapper users">
+        <lucide-icon [img]="Users" [size]="20"></lucide-icon>
+      </div>
+
+      <div class="card-body">
+        <h3>User management</h3>
+        <p class="card-desc">
+          View, add, and manage user accounts and their access to the system.
+        </p>
+
+        <div class="card-actions">
+          <button class="btn btn-primary" type="button" (click)="goToUserManagement()" data-testid="settings-user-management-btn">
+            <lucide-icon [img]="Users" [size]="16"></lucide-icon>
+            Go to User Management
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-card" *ngIf="canViewAdminSettings">
+      <div class="icon-wrapper ai-prompt">
+        <lucide-icon [img]="BrainCircuit" [size]="20"></lucide-icon>
+      </div>
+
+      <div class="card-body">
+        <h3>AI Prompt</h3>
+        <p class="card-desc">
+          Upload the AI Prompt. Make any changes from the previouse prompt and update.
+        </p>
+        <div class="card-actions">
+          <input #promptFile type="file" accept=".txt,text/plain" hidden (change)="onPromptFileSelected($event)" data-testid="settings-ai-prompt-file-input"/>
+
+          <button class="btn btn-primary" type="button" [disabled]="uploading" (click)="promptFile.click()" data-testid="settings-ai-prompt-upload-btn">
+            <lucide-icon [img]="Upload" [size]="16"></lucide-icon>
+           {{ uploading ? 'Uploading…' : 'Upload Prompt' }}
+          </button>
+          <button class="btn btn-outline" type="button"  [disabled]="downloading" (click)="onDownloadPrompt()" data-testid="settings-ai-prompt-download-btn">
+            <lucide-icon [img]="Download" [size]="16"></lucide-icon>
+            Download Latest Prompt
+          </button>
+        </div>
+      </div>
+    </div>
+
+     <!-- Workflow Designer -->
+      <div class="settings-card" *ngIf="canViewAdminSettings">
+        <div class="icon-wrapper workflow">
+          <lucide-icon [img]="Workflow" [size]="20"></lucide-icon>
+        </div>
+
+        <div class="card-body">
+          <h3>Workflow Designer</h3>
+
+          <p class="card-desc">
+            Design workflow templates visually, configure approval
+            steps, and export workflow definitions as JSON.
+          </p>
+
+          <div class="card-actions">
+            <button
+              class="btn btn-primary"
+              type="button" data-testid="settings-workflow-designer-btn"
+              (click)="goToWorkflowDesigner()">
+              <lucide-icon [img]="Workflow" [size]="16"></lucide-icon>
+              Workflow Designer
+            </button>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="settings-card" *ngIf="canViewAdminSettings">
+      <div class="icon-wrapper collections">
+        <lucide-icon [img]="FolderTree" [size]="20"></lucide-icon>
+      </div>
+
+      <div class="card-body">
+        <h3>Collections Designer</h3>
+        <p class="card-desc">
+          Create and manage virtual collections and hierarchies.
+        </p>
+
+        <div class="card-actions">
+          <button class="btn btn-primary" type="button" (click)="goToCollectionsDesigner()" data-testid="settings-collections-designer-btn">
+            <lucide-icon [img]="FolderTree" [size]="16"></lucide-icon>
+            Manage
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-card" *ngIf="canViewAdminSettings">
+      <div class="icon-wrapper triggers">
+        <lucide-icon [img]="Zap" [size]="20"></lucide-icon>
+      </div>
+ 
+      <div class="card-body">
+        <h3>Document Event Triggers</h3>
+        <p class="card-desc">
+          Configure triggers that call external endpoints when document events occur.
+        </p>
+ 
+        <div class="card-actions">
+          <button class="btn btn-primary" type="button" (click)="goToDocumentEventTriggers()" data-testid="settings-document-event-triggers-btn">
+            <lucide-icon [img]="Zap" [size]="16"></lucide-icon>
+            Manage
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

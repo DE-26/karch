@@ -1,0 +1,523 @@
+.sidebar {
+  width: 240px;
+  height: 100vh;
+  background: var(--color-navigation-drawer-bg);
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  transition: width 0.25s ease;
+  overflow: hidden;
+ 
+  &.collapsed {
+    width: 72px;
+    overflow: visible; 
+ 
+    .sidebar-header {
+      justify-content: center;
+      padding: 0;
+    }
+    .sidebar-nav {
+      overflow: visible;
+    }
+ 
+    .brand {
+      justify-content: center;
+    }
+ 
+    .brand-name {
+      opacity: 0;
+      width: 0;
+      margin: 0;
+    }
+ 
+    .collapse-btn {
+      display: none;
+    }
+ 
+    .sidebar-nav,
+    .sidebar-footer {
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+ 
+    .sidebar-nav a,
+    .sidebar-footer a,
+    .collapse-btn-mini {
+      justify-content: center;
+      padding: 12px 0;
+      gap: 0;
+ 
+      span {
+        display: none;
+      }
+    }
+  }
+}
+ 
+ 
+/* ==========================
+   Sidebar Header
+========================== */
+ 
+.sidebar-header {
+  height: 72px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+ 
+ 
+/* ==========================
+   Brand Logo + Name
+========================== */
+ 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  min-width: 0;
+}
+ 
+ 
+.logo-mark {
+  width: 70%;
+  height: auto;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+ 
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+ 
+ 
+.brand-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-sidebar-brand-text, var(--color-text-primary));
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 1;
+  width: auto;
+  transition:
+    opacity 0.2s ease,
+    width 0.25s ease;
+}
+ 
+ 
+ 
+/* ==========================
+   Collapse Button
+========================== */
+ 
+.collapse-btn {
+ 
+  background: transparent;
+  border: none;
+ 
+  width: 30px;
+  height: 30px;
+ 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+ 
+  border-radius: 6px;
+ 
+  cursor: pointer;
+ 
+  color: var(--color-sidebar-text, var(--color-app-card-bg));
+
+  transition: background 0.15s ease, color 0.15s ease;
+
+
+  &:hover {
+    background: var(--color-sidebar-hover-bg, var(--color-app-card-bg));
+    color: var(--color-sidebar-hover-text, var(--color-navigation-drawer-bg));
+  }
+}
+
+.collapse-btn[data-tooltip] {
+  position: relative;
+
+  &::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    background: #000;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+    z-index: 2000;
+  }
+
+  &:hover::after {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+ 
+ 
+ 
+/* ==========================
+   Navigation
+========================== */
+ 
+.sidebar-nav,
+.sidebar-footer {
+ 
+  display: flex;
+  flex-direction: column;
+ 
+  padding: 12px;
+ 
+  gap: 4px;
+ 
+ 
+  a {
+ 
+    display: flex;
+    align-items: center;
+ 
+    gap: 12px;
+ 
+    padding: 10px 12px;
+ 
+    border-radius: var(--radius-sm);
+ 
+    text-decoration: none;
+ 
+    color: var(--color-sidebar-text, var(--color-app-card-bg));
+
+    font-size: 14px;
+ 
+    font-weight: 500;
+ 
+    white-space: nowrap;
+ 
+    overflow: hidden;
+ 
+ 
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
+ 
+ 
+    lucide-icon {
+      flex-shrink: 0;
+    }
+ 
+ 
+    &:hover {
+      background: var(--color-sidebar-hover-bg, var(--color-app-card-bg));
+      color: var(--color-sidebar-hover-text, var(--color-navigation-drawer-bg));
+    }
+
+
+    &.active {
+
+      background: var(--color-sidebar-active-bg);
+
+      color: var(--color-sidebar-active-text, var(--color-navigation-drawer-bg));
+ 
+      font-weight: 600;
+
+    }
+
+    &.disabled,
+    &.disabled:hover {
+      background: transparent;
+      color: var(--color-sidebar-text, var(--color-app-card-bg));
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+  }
+}
+
+
+/* Take remaining height */
+ 
+.sidebar-nav {
+  flex: 1;
+}
+ 
+ 
+ 
+/* ==========================
+   Footer
+========================== */
+ 
+.sidebar-footer {
+ 
+  padding-bottom: 16px;
+ 
+ 
+  .collapse-btn-mini {
+ 
+    width: 100%;
+ 
+    display: flex;
+    align-items: center;
+ 
+    gap: 12px;
+ 
+    padding: 10px 12px;
+ 
+    border-radius: var(--radius-sm);
+ 
+    background: transparent;
+ 
+    border: none;
+ 
+    color: var(--color-sidebar-text, var(--color-app-card-bg));
+
+    cursor: pointer;
+
+
+    transition: background 0.15s ease, color 0.15s ease;
+
+
+    &:hover {
+      background: var(--color-sidebar-hover-bg, var(--color-app-card-bg));
+      color: var(--color-sidebar-hover-text, var(--color-navigation-drawer-bg));
+    }
+ 
+  }
+}
+ 
+ 
+ 
+/* ==========================
+   Collapsed Icon Center Fix
+========================== */
+button {
+  font: inherit;
+  line-height: 1;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+ 
+a {
+  line-height: 1;
+}
+ 
+svg {
+  display: block;
+}
+ 
+lucide-icon {
+  display: inline-flex;
+  line-height: 0;
+}
+.reports-menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.reports-header {
+  padding: 16px 12px 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-sidebar-text, var(--color-app-card-bg));
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.coded-submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  a {
+    padding-left: 24px; /* indent so it reads as a child of Reports */
+    font-size: 13px;
+  }
+}
+
+.sidebar-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0 12px;
+  padding: 18px 12px;
+  border-top: 1px solid rgb(255 255 255 / 18%);
+  color: var(--color-sidebar-text, var(--color-app-card-bg));
+}
+
+.product-name {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.01em;
+}
+
+.tenant-name {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  opacity: .72;
+}
+.version-tag {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-sidebar-text, var(--color-app-card-bg));
+  opacity: .58;
+}
+ 
+.sidebar.collapsed .reports-header .reports-header-mini {
+  display: block;
+  font-size: 8px;
+  line-height: 1.1;
+  color: var(--color-sidebar-text, rgba(255, 255, 255, 0.55));
+  opacity: .7;
+  letter-spacing: 0px;
+  white-space: normal;
+}
+
+.sidebar.collapsed .sidebar-nav a,
+.sidebar.collapsed .coded-submenu a,
+.sidebar.collapsed .collapse-btn-mini {
+  position: relative;
+  overflow: visible;
+
+  &::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    background: #000;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+    z-index: 1999 !important;
+  }
+
+  &:hover::after {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.sidebar.collapsed .reports-header {
+  display: none;
+}
+
+.sidebar.collapsed .coded-submenu a {
+  padding-left: 0; /* fall back to icon-centered style when collapsed */
+  justify-content: center;
+}
+
+.reports-submenu-mini{
+  font-size: 12px;color:var(--color-sidebar-active-bg )
+}
+
+
+/* ==========================
+   Tablet / Phone drawer
+   (desktop is unaffected)
+========================== */
+
+.drawer-backdrop,
+.drawer-close-btn {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(280px, 82vw);
+    height: 100dvh;
+    z-index: 1100;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+    box-shadow: none;
+    overflow-y: auto;
+
+    &.drawer-open {
+      transform: translateX(0);
+      visibility: visible;
+      transition: transform 0.25s ease;
+      box-shadow: 8px 0 28px rgba(15, 23, 42, 0.35);
+    }
+  }
+
+  .sidebar-header {
+    padding: 0 12px 0 16px;
+  }
+
+  .logo-mark {
+    width: 120px;
+  }
+
+  .drawer-close-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    color: var(--color-app-card-bg);
+
+    &:hover {
+      background: rgb(255 255 255 / 12%);
+    }
+  }
+
+  .drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    background: rgba(15, 23, 42, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+
+    &.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  .sidebar-nav a {
+    padding: 12px;
+    font-size: 15px;
+  }
+}

@@ -1,0 +1,1132 @@
+<div class="page-header main-page-header" data-testid="filing-header">
+    <div class="filing-header-row" data-testid="filing-header-row">
+        <div class="filing-header-copy" data-testid="filing-header-copy">
+            <h2 data-testid="filing-title">Filing</h2>
+
+            <p data-testid="filing-subtitle" *ngIf="filteredDocuments().length > 0">
+                Choose a document type, complete required metadata, then file into the RMS.
+                {{ filteredDocuments().length }} awaiting classification.
+            </p>
+
+            <p data-testid="filing-empty-message" *ngIf="filteredDocuments().length === 0">No records awaiting filing.</p>
+        </div>
+
+        <div class="filing-header-actions" data-testid="filing-header-actions" *ngIf="WORKFLOW">
+            <button
+                *ngIf="!selected() || canStartWorkflowForSelected()"
+                type="button"
+                class="workflow-header-btn"
+                data-testid="filing-workflow-header-btn"
+                [disabled]="!selected() || !selected()?.documentTypeId"
+                (click)="openWorkflowCreator()">
+                <lucide-icon [img]="Workflow" [size]="15"></lucide-icon>
+                <span>{{ workflowConfigured() ? 'Edit Workflow' : 'Start Workflow' }}</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div
+    #filingPage
+    class="filing-page"
+    data-testid="filing-page"
+    [attr.data-tab]="mobileTab()"
+    *ngIf="filteredDocuments().length > 0">
+
+    <!-- PHONE TABS -->
+    <div class="mobile-tabs-wrap" data-testid="filing-mobile-tabs-wrap">
+        <div class="mobile-tabs" data-testid="filing-mobile-tabs" role="tablist" aria-label="Filing sections">
+            <button type="button" role="tab" [class.active]="mobileTab() === 'queue'" [attr.aria-selected]="mobileTab() === 'queue'" data-testid="filing-mobile-queue-tab" (click)="mobileTab.set('queue')">Queue</button>
+            <button type="button" role="tab" [class.active]="mobileTab() === 'metadata'" [attr.aria-selected]="mobileTab() === 'metadata'" [disabled]="!selected()" data-testid="filing-mobile-metadata-tab" (click)="mobileTab.set('metadata')">Metadata</button>
+        </div>
+    </div>
+
+
+    <!-- LEFT PANEL -->
+    <aside class="queue-panel" data-testid="filing-queue-panel" aria-label="Records to File" [style.flexBasis.px]="queueWidth()">
+        <div class="queue-header" data-testid="filing-queue-header">
+            <div>
+                <h2 data-testid="filing-queue-title">Records to File</h2>
+                <p data-testid="filing-queue-count">{{ filteredDocuments().length }}  in queue</p>
+            </div>
+        </div>
+
+        <div class="queue-list" data-testid="filing-queue-list">
+            <div
+                class="queue-card"
+                [attr.data-testid]="'filing-queue-item-' + doc.id"
+                *ngFor="let doc of filteredDocuments()"
+                [class.active]="selected()?.id === doc.id"
+                (click)="select(doc); mobileTab.set('metadata')">
+                <div class="card-header">
+                    <div class="document-info">
+                        <div class="title-row">
+                            <h4 [attr.data-testid]="'filing-queue-item-name-' + doc.id">{{ doc.name }}</h4>
+                            <span class="card-health__badge" [attr.data-testid]="'filing-queue-item-ready-badge-' + doc.id" *ngIf="getDocHealth(doc).ready">
+                                <span class="badge-check">✓</span> Ready
+                            </span>
+                            <span class="card-health__fraction" [attr.data-testid]="'filing-queue-item-fields-count-' + doc.id" *ngIf="doc.documentTypeId && !getDocHealth(doc).ready">
+                                {{ getDocHealth(doc).completed }}/{{ getDocHealth(doc).total }} fields
+                            </span>
+                            <button
+                                type="button"
+                                class="delete-btn"
+                                [attr.data-testid]="'filing-queue-item-delete-btn-' + doc.id"
+                                aria-label="Delete pending document"
+                                title="Delete pending document"
+                                (click)="removeDocument(doc, $event)">
+                                <lucide-icon [img]="Trash2" [size]="16"></lucide-icon>
+                            </button>
+                        </div>
+                        <p class="doc-meta" [attr.data-testid]="'filing-queue-item-meta-' + doc.id">
+                            <span class="doc-type" [attr.data-testid]="'filing-queue-item-doc-type-' + doc.id" *ngIf="doc.documentType">{{ doc.documentType }}</span>
+                            <span *ngIf="doc.documentType"> · </span>
+                            {{ doc.uploadedAt | date:'MMM d, y • h:mm a' }}
+                        </p>
+                    </div>
+                </div>
+                <div class="card-health" [attr.data-testid]="'filing-queue-item-health-' + doc.id" *ngIf="doc.documentTypeId">
+                    <div class="card-health__track">
+                        <span
+                            class="card-health__fill"
+                            [attr.data-testid]="'filing-queue-item-health-fill-' + doc.id"
+                            [class.complete]="getDocHealth(doc).ready"
+                            [style.width.%]="getDocHealthPercent(doc)">
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="queue-footer" data-testid="filing-queue-footer">
+            {{ filteredDocuments().length }} items
+        </div>
+    </aside>
+
+    <div
+        class="splitter"
+        data-testid="filing-left-splitter"
+        tabindex="0"
+        role="separator"
+        aria-orientation="vertical"
+        [class.active]="resizing() === 'left'"
+        (mousedown)="startResize($event, 'left')">
+    </div>
+
+    <!-- CENTER PANEL -->
+    <section class="viewer-panel" data-testid="filing-viewer-panel" style="flex:1 1 auto;">
+        <div class="viewer-header" data-testid="filing-viewer-header">
+            <div>
+                <h2 data-testid="filing-viewer-title">{{ selected()?.name || 'No Document Selected' }}</h2>
+                <p data-testid="filing-viewer-hint-choose-type" *ngIf="selected() && !selected()?.documentTypeId">
+                    Choose a document type in the metadata panel to begin indexing.
+                </p>
+                <p data-testid="filing-viewer-hint-select-text" *ngIf="selected()?.documentTypeId && fileKind() === 'pdf'">
+                    Select text mode: click or drag PDF text into
+                    <strong data-testid="filing-active-field-label">{{ activeFieldLabel() }}</strong>. Tab moves to the next field.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- PDF Toolbar -->
+       <!-- Toolbar: full controls only for PDF -->
+        <div class="pdf-toolbar" data-testid="filing-pdf-toolbar" *ngIf="fileKind() === 'pdf'">
+
+            <div class="toolbar-group">
+                <button
+                    type="button"
+                    [class.active-tool]="handToolActive()"
+                    data-testid="filing-pdf-scroll-tool-btn" (click)="setHandTool(true)">
+                    <lucide-icon [img]="Hand" size="16"></lucide-icon>
+                    <span>Scroll</span>
+                </button>
+
+                <button
+                    type="button"
+                    [class.active-tool]="!handToolActive()"
+                    data-testid="filing-pdf-select-text-tool-btn" (click)="setHandTool(false)">
+                    <lucide-icon [img]="Type" size="16"></lucide-icon>
+                    <span>Select text</span>
+                </button>
+            </div>
+
+            <div class="toolbar-group search-group">
+                <button type="button" data-testid="filing-pdf-find-btn" [class.active-tool]="isSearchOpen()" (click)="toggleSearch()">
+                    <lucide-icon [img]="Search" size="16"></lucide-icon>
+                    <span>Find</span>
+                </button>
+            </div>
+
+            <div class="toolbar-group">
+                <button
+                    type="button"
+                    [class.active-tool]="magnifierEnabled()"
+                    [attr.aria-pressed]="magnifierEnabled()"
+                    [title]="magnifierEnabled() ? 'Turn magnifier off' : 'Turn magnifier on'"
+                    data-testid="filing-pdf-magnifier-btn" (click)="toggleMagnifier()">
+                    <lucide-icon [img]="ZoomIn" size="16"></lucide-icon>
+                    <span>Magnifier {{ magnifierEnabled() ? 'On' : 'Off' }}</span>
+                </button>
+            </div>
+
+            <div class="toolbar-group page-group">
+                <button type="button" data-testid="filing-pdf-prev-page-btn" (click)="previousPage()">
+                    <lucide-icon [img]="ChevronLeft" size="18"></lucide-icon>
+                </button>
+
+                <input
+                    class="page-input"
+                    data-testid="filing-pdf-page-input"
+                    type="number"
+                    [value]="currentPage()"
+                    (change)="goToPage($event)"
+                    min="1">
+
+                <span data-testid="filing-pdf-total-pages">of {{ totalPages() > 0 ? totalPages() : '…' }}</span>
+
+                <button type="button" data-testid="filing-pdf-next-page-btn" (click)="nextPage()">
+                    <lucide-icon [img]="ChevronRight" size="18"></lucide-icon>
+                </button>
+            </div>
+
+            <div class="toolbar-group zoom-group">
+                <button type="button" data-testid="filing-pdf-zoom-out-btn" (click)="zoomOut()">−</button>
+                <span data-testid="filing-pdf-zoom-level">{{ zoom() === 'auto' ? 'Auto' : zoom() + '%' }}</span>
+                <button type="button" data-testid="filing-pdf-zoom-in-btn" (click)="zoomIn()">+</button>
+            </div>
+
+            <div class="toolbar-group">
+                <button
+                    type="button"
+                    [class.active-tool]="fitActive()"
+                    aria-label="Fit to width"
+                    data-testid="filing-pdf-fit-btn"
+                    (click)="fitWidth()">
+                    <lucide-icon class="fit-icon" [img]="Maximize2" size="16"></lucide-icon>
+                    <span class="fit-text">Fit</span>
+                </button>
+                <button type="button" data-testid="filing-pdf-rotate-btn" (click)="rotate()" title="Rotate">
+                    <lucide-icon [img]="RotateCw" size="16"></lucide-icon>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Lightweight toolbar for images: zoom + rotate only -->
+        <div class="pdf-toolbar" data-testid="filing-image-toolbar" *ngIf="fileKind() === 'image'">
+            <div class="toolbar-group zoom-group">
+                <button type="button" data-testid="filing-image-zoom-out-btn" (click)="zoomOut()">−</button>
+                <span data-testid="filing-image-zoom-level">{{ zoom() === 'auto' ? 'Auto' : zoom() + '%' }}</span>
+                <button type="button" data-testid="filing-image-zoom-in-btn" (click)="zoomIn()">+</button>
+            </div>
+            <div class="toolbar-group">
+                <button type="button" data-testid="filing-image-rotate-btn" (click)="rotate()" title="Rotate">
+                    <lucide-icon [img]="RotateCw" size="16"></lucide-icon>
+                </button>
+            </div>
+            <div class="toolbar-group">
+                <button
+                    type="button"
+                    [class.active-tool]="magnifierEnabled()"
+                    [attr.aria-pressed]="magnifierEnabled()"
+                    [title]="magnifierEnabled() ? 'Turn magnifier off' : 'Turn magnifier on'"
+                    data-testid="filing-image-magnifier-btn" (click)="toggleMagnifier()">
+                    <lucide-icon [img]="ZoomIn" size="16"></lucide-icon>
+                    <span>Magnifier {{ magnifierEnabled() ? 'On' : 'Off' }}</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Search row -->
+        <div class="search-input-group" data-testid="filing-pdf-search-group" *ngIf="isSearchOpen() && fileKind() === 'pdf'">
+            <input
+                type="text"
+                placeholder="Search in PDF..."
+                [ngModel]="searchQuery()"
+                (ngModelChange)="searchQuery.set($event)"
+                (keyup.enter)="performSearch()"
+                class="search-input"
+            data-testid="filing-pdf-search-input"
+                autofocus>
+            <button type="button" class="search-action" data-testid="filing-pdf-search-btn" (click)="performSearch()">Find</button>
+            <button type="button" class="search-close" data-testid="filing-pdf-search-close-btn" (click)="closeSearch()">✕</button>
+        </div>
+
+        <!-- VIEWER -->
+        <div
+            class="pdf-view"
+            data-testid="filing-preview"
+            [class.magnifier-active]="magnifierEnabled()"
+            (mousedown)="onPdfViewMouseDown()"
+            (click)="onPdfViewClick($event)"
+            (mousemove)="onPdfViewMouseMove($event)"
+            (mouseleave)="onPdfViewMouseLeave()">
+
+            <!-- PDF Magnifier -->
+            <div
+                class="pdf-magnifier"
+                data-testid="filing-pdf-magnifier"
+                *ngIf="magnifier() as mag"
+                [style.left.px]="mag.left"
+                [style.top.px]="mag.top"
+                [style.background-image]="'url(' + mag.image + ')'"
+                [style.background-size]="mag.backgroundSize"
+                [style.background-position]="mag.backgroundPosition">
+                <div
+                    class="magnifier-highlight"
+                    data-testid="filing-pdf-magnifier-highlight"
+                    *ngIf="mag.highlight as h"
+                    [style.left.px]="h.left"
+                    [style.top.px]="h.top"
+                    [style.width.px]="h.width"
+                    [style.height.px]="h.height">
+                </div>
+            </div>
+            <ng-container [ngSwitch]="fileKind()">
+
+                <!-- PDF -->
+                <ng-container *ngSwitchCase="'pdf'">
+                    <ng-container *ngIf="previewSrc() as src; else emptyPreview">
+                        <ngx-extended-pdf-viewer
+                                data-testid="filing-pdf-viewer"
+                                [src]="src"
+                                [httpHeaders]="pdfHttpHeaders()"    
+                                [page]="currentPage()"
+                                [zoom]="zoom()"
+                                [rotation]="rotation()"
+                                [textLayer]="true"
+                                [handTool]="handToolActive()"    
+                                [showHandToolButton]="false"
+                                (pdfLoaded)="pdfLoaded($event)"
+                                (pageRendered)="onPageRendered($event)"
+                                (pdfLoaded)="pdfLoaded($event)"
+                                height="100%"
+                                [showToolbar]="false"
+                                [showSidebarButton]="false"
+                                [showFindButton]="false"
+                                [showOpenFileButton]="false"
+                                [showPrintButton]="false"
+                                [showDownloadButton]="false"
+                                [showPresentationModeButton]="false"
+                                [showPropertiesButton]="false"
+                                [showSecondaryToolbarButton]="false"
+                                [sidebarVisible]="false">
+                            </ngx-extended-pdf-viewer>
+                        <div class="unsupported-preview pdf-loading-overlay" data-testid="filing-pdf-loading" *ngIf="pdfLoading()">
+                            <div class="convert-spinner"></div>
+                            <h2>Loading document…</h2>
+                        </div>
+                    </ng-container>
+                </ng-container>
+
+                <!-- IMAGE -->
+               <!-- IMAGE -->
+<ng-container *ngSwitchCase="'image'">
+    <div class="image-preview" data-testid="filing-image-preview" *ngIf="previewSrc() as src; else emptyPreview">
+        <div class="ocr-loading" data-testid="filing-image-ocr-loading" *ngIf="ocrLoading()">🔍 Scanning text in image…</div>
+
+        <img
+            data-testid="filing-image-view"
+            [src]="src"
+            [alt]="selected()?.name"
+            [ngStyle]="imageStyle()"
+            (load)="onImageLoad($event)"
+            (mousemove)="onImageMouseMove($event)"
+            (click)="onImageClick($event)"
+            (mouseleave)="onPdfViewMouseLeave()">
+
+        <div
+            class="word-hover-highlight"
+            data-testid="filing-image-word-highlight"
+            *ngIf="wordHighlight() as h"
+            [style.left.px]="h.left"
+            [style.top.px]="h.top"
+            [style.width.px]="h.width"
+            [style.height.px]="h.height">
+        </div>
+    </div>
+</ng-container>
+
+                <!-- VIDEO -->
+                <ng-container *ngSwitchCase="'video'">
+                    <div class="video-preview" data-testid="filing-video-preview" *ngIf="previewSrc() as src; else emptyPreview">
+                       <video [src]="src" controls data-testid="filing-video-player">
+                        <track
+                            kind="subtitles"
+                            src="assets/subtitles/video.vtt"
+                            srclang="en"
+                            label="English"
+                            default
+                        />
+                    </video>
+                    </div>
+                </ng-container>
+
+                <!-- WORD / EXCEL / PPT — no in-browser renderer, offer download -->
+                <!-- WORD / EXCEL — rendered client-side as HTML. PPT stays download-only -->
+<ng-container *ngSwitchCase="'office'">
+
+  <div class="office-preview" data-testid="filing-office-preview" *ngIf="officeHtml() as html">
+    <div class="office-page" [innerHTML]="html"></div>
+  </div>
+
+  <div class="unsupported-preview" data-testid="filing-office-loading" *ngIf="!officeHtml() && convertingOffice()">
+    <div class="convert-spinner"></div>
+    <h2>Loading preview…</h2>
+    <p>{{ selected()?.name }}</p>
+  </div>
+
+  <div class="unsupported-preview" data-testid="filing-office-error" *ngIf="!officeHtml() && !convertingOffice() && conversionError()">
+    <lucide-icon [img]="FileText" size="48"></lucide-icon>
+    <h2>Preview not available</h2>
+    <p data-testid="filing-office-error-message">{{ conversionError() }}</p>
+    <a class="download-btn" data-testid="filing-office-download-btn" [href]="previewSrc()" [download]="selected()?.name">
+      <lucide-icon [img]="Download" size="16"></lucide-icon>
+      Download file
+    </a>
+  </div>
+
+</ng-container>
+
+                <ng-container *ngSwitchCase="'eml'">
+
+  <div class="eml-preview" data-testid="filing-eml-preview" *ngIf="emlData() as mail">
+    <div class="eml-headers" data-testid="filing-eml-headers">
+      <div class="eml-row" data-testid="filing-eml-from"><strong>From:</strong> {{ mail.from }}</div>
+      <div class="eml-row" data-testid="filing-eml-to"><strong>To:</strong> {{ mail.to }}</div>
+      <div class="eml-row" data-testid="filing-eml-subject"><strong>Subject:</strong> {{ mail.subject }}</div>
+      <div class="eml-row" data-testid="filing-eml-date" *ngIf="mail.date"><strong>Date:</strong> {{ mail.date }}</div>
+    </div>
+
+    <div class="eml-attachments" data-testid="filing-eml-attachments" *ngIf="mail.attachments.length">
+      <span *ngFor="let a of mail.attachments" class="eml-attachment-chip" [attr.data-testid]="'filing-eml-attachment-' + a.filename">
+        📎 {{ a.filename }}
+      </span>
+    </div>
+
+    <div class="eml-body" data-testid="filing-eml-body">
+      <div *ngIf="mail.html" [innerHTML]="mail.html"></div>
+      <pre *ngIf="!mail.html">{{ mail.text }}</pre>
+    </div>
+  </div>
+
+  <div class="unsupported-preview" data-testid="filing-eml-loading" *ngIf="!emlData() && loadingEml()">
+    <div class="convert-spinner"></div>
+    <h2>Loading email…</h2>
+  </div>
+
+  <div class="unsupported-preview" data-testid="filing-eml-error" *ngIf="!emlData() && !loadingEml() && emlError()">
+    <lucide-icon [img]="FileText" size="48"></lucide-icon>
+    <h2>Preview not available</h2>
+    <p data-testid="filing-eml-error-message">{{ emlError() }}</p>
+    <a class="download-btn" data-testid="filing-eml-download-btn" [href]="previewSrc()" [download]="selected()?.name">
+      <lucide-icon [img]="Download" size="16"></lucide-icon>
+      Download file
+    </a>
+  </div>
+
+</ng-container>
+
+                <!-- UNKNOWN / NO FILE -->
+                <ng-container *ngSwitchDefault>
+                    <ng-container *ngTemplateOutlet="emptyPreview"></ng-container>
+                </ng-container>
+
+
+
+            </ng-container>
+
+            <ng-template #emptyPreview>
+               <div class="unsupported-preview" data-testid="filing-preview-loading" *ngIf="previewLoading()">
+                    <div class="convert-spinner"></div>
+                    <h2>Loading document…</h2>
+                </div>
+            </ng-template>
+
+    <ng-container *ngIf="fileKind() === 'pdf'">
+    <div
+        class="word-hover-highlight"
+        data-testid="filing-pdf-word-highlight"
+        *ngIf="wordHighlight() as h"
+        [style.left.px]="h.left"
+        [style.top.px]="h.top"
+        [style.width.px]="h.width"
+        [style.height.px]="h.height">
+    </div>
+</ng-container>
+        </div>
+       
+      
+
+        <!-- PDF Viewer -->
+        
+    </section>
+
+    <div
+        class="splitter "
+        data-testid="filing-right-splitter"
+        tabindex="0"
+        role="separator"
+        aria-orientation="vertical"
+        [class.active]="resizing() === 'right'"
+        (mousedown)="startResize($event, 'right')">
+    </div>
+    <!-- RIGHT PANEL -->
+    <aside class="metadata-panel" data-testid="filing-metadata-panel" *ngIf="selected() as doc" aria-label="Required meatada" [style.flexBasis.px]="metadataWidth()">
+        <div class="meta-header" data-testid="filing-metadata-header">
+            <div>
+                <h3 data-testid="filing-metadata-title">Required Metadata</h3>
+                <p data-testid="filing-metadata-hint-select-type" *ngIf="!doc.documentTypeId">Select a document type to continue</p>
+                <p data-testid="filing-metadata-progress" *ngIf="doc.documentTypeId">{{ completedFieldsCount() }} of {{ visibleDynamicFields().length }} fields complete</p>
+            </div>
+    @if (AI_CLASSIFICATION) {
+          <button
+            type="button"
+            class="ai-btn"
+            data-testid="filing-ai-index-btn"
+            [disabled]="!canRunAiIndex()"
+            [title]="documentReady() ? '' : 'Wait until the document finishes loading'"
+            (click)="runAiIndex()">
+            <span>✨</span>
+            {{ aiIndexing() ? 'Indexing…' : 'AI Index' }}
+        </button>
+
+    }
+        </div>
+
+        <output class="ai-index-progress" data-testid="filing-ai-index-progress" *ngIf="aiIndexing()" aria-live="polite">
+            <div class="ai-index-progress-indicator">
+                <span class="ai-index-spinner" aria-hidden="true"></span>
+                <span class="ai-index-percent" data-testid="filing-ai-index-percent">{{ aiIndexProgress() }}%</span>
+            </div>
+            <div class="ai-index-progress-copy">
+                <strong data-testid="filing-ai-index-stage">{{ aiIndexStage() }}</strong>
+                <progress class="ai-index-progress-track" data-testid="filing-ai-index-progress-bar" [value]="aiIndexProgress()" max="100"></progress>
+            </div>
+            <button type="button" class="ai-index-cancel" data-testid="filing-ai-index-cancel-btn" (click)="cancelAiIndex()">Cancel</button>
+        </output>
+
+        <div class="filing-error" data-testid="filing-ai-index-error" *ngIf="aiIndexError()">
+            {{ aiIndexError() }}
+        </div>
+
+        <div class="metadata-body" data-testid="filing-metadata-body">
+            <div class="form-group">
+                <label data-testid="filing-doc-type-label">Document Type</label>
+                <select data-testid="filing-doc-type-select" [ngModel]="doc.documentTypeId" (ngModelChange)="onDocTypeChange($event)">
+                    <option [ngValue]="undefined" disabled selected data-testid="filing-doc-type-placeholder">Select document type...</option>
+                    <option *ngFor="let type of docTypes()" [attr.data-testid]="'filing-doc-type-option-' + type.id" [ngValue]="type.id">{{ type.name }}</option>
+                </select>
+
+            </div>
+
+            <div class="fields-placeholder" data-testid="filing-fields-placeholder" *ngIf="!doc.documentTypeId">
+                Select a document type above to show the required indexing fields.
+            </div>
+
+            <div class="loading-fields" data-testid="filing-fields-loading" *ngIf="doc.documentTypeId && loadingFields()">
+                Loading fields...
+            </div>
+
+            <div class="dynamic-fields" data-testid="filing-dynamic-fields" *ngIf="doc.documentTypeId && !loadingFields()">
+                <div
+    class="form-group"
+    [attr.data-testid]="'filing-field-' + field.fieldName"
+    *ngFor="let field of visibleDynamicFields()"
+    [class.required-empty]="field.required && !getFieldValue(field.fieldName)"
+    [class.active]="activeField() === field.fieldName"
+    [class.has-error]="getFieldError(field.fieldName)">
+
+    <div class="field-label-row">
+        <label [attr.data-testid]="'filing-field-label-' + field.fieldName">{{ field.label }}</label>
+        <span
+            class="field-status"
+            [attr.data-testid]="'filing-field-status-' + field.fieldName"
+            [class.required]="field.required"
+            [class.active]="activeField() === field.fieldName">
+            {{ activeField() === field.fieldName ? 'Active' : (field.required ? 'Required' : 'Optional') }}
+        </span>
+    </div>
+
+<input
+        #metadataField
+        [attr.data-field-name]="field.fieldName"
+        *ngIf="field.fieldType === 'text'"
+        [attr.data-testid]="'filing-field-text-input-' + field.fieldName"
+        type="text"
+        [maxlength]="field.maxLen || 9999"
+        [readonly]="field.disabled"
+        [placeholder]="'Enter ' + field.label.toLowerCase()"
+        [ngModel]="getFieldValue(field.fieldName)"
+        (ngModelChange)="setFieldValue(field.fieldName, $event)"
+        (focus)="onFieldFocus(field.fieldName)"
+        (keydown.tab)="onMetadataTab($event, field.fieldName)"
+        (blur)="activeField.set(null)">
+
+    <input
+        #metadataField
+        [attr.data-field-name]="field.fieldName"
+        *ngIf="field.fieldType === 'number'"
+        [attr.data-testid]="'filing-field-number-input-' + field.fieldName"
+        type="number"
+        [placeholder]="'Enter ' + field.label.toLowerCase()"
+        [ngModel]="getFieldValue(field.fieldName)"
+        (ngModelChange)="setFieldValue(field.fieldName, $event)"
+        (focus)="onFieldFocus(field.fieldName)"
+        (keydown.tab)="onMetadataTab($event, field.fieldName)"
+        (blur)="activeField.set(null)">
+
+    <input
+        #metadataField
+        [attr.data-field-name]="field.fieldName"
+        *ngIf="field.fieldType === 'date'"
+        [attr.data-testid]="'filing-field-date-input-' + field.fieldName"
+        type="date"
+        [ngModel]="getFieldValue(field.fieldName)"
+        (ngModelChange)="setFieldValue(field.fieldName, $event)"
+        (input)="onDateInput(field.fieldName, $event)"
+       (focus)="onFieldFocus(field.fieldName)"
+        (keydown.tab)="onMetadataTab($event, field.fieldName)"
+        (blur)="activeField.set(null)">
+
+    <div class="toggle-row" [attr.data-testid]="'filing-field-toggle-row-' + field.fieldName" *ngIf="field.fieldType === 'checkbox'">
+        <button
+            type="button"
+            class="toggle-switch"
+            [attr.data-testid]="'filing-field-toggle-' + field.fieldName"
+            [class.on]="isCheckboxOn(field)"
+            (click)="toggleCheckboxField(field)"
+            role="switch"
+            [attr.aria-checked]="isCheckboxOn(field)">
+            <span class="toggle-knob"></span>
+        </button>
+        <span class="toggle-text" [attr.data-testid]="'filing-field-toggle-text-' + field.fieldName" [class.on]="isCheckboxOn(field)">
+             {{ isCheckboxOn(field) ? field.onLabel : field.offLabel }}
+        </span>
+    </div>
+
+ <div class="autocomplete-wrapper" [attr.data-testid]="'filing-field-select-' + field.fieldName" *ngIf="field.fieldType === 'select'">
+    <input
+        #metadataField
+        [attr.data-field-name]="field.fieldName"
+        [attr.data-testid]="'filing-field-select-input-' + field.fieldName"
+        type="text"
+        [placeholder]="'Search ' + field.label.toLowerCase() + '...'"
+        [ngModel]="getFieldValue(field.fieldName)"
+        (input)="filterOptions(field, $event)"
+        (focus)="onFieldFocus(field.fieldName)"
+        (keydown.tab)="onMetadataTab($event, field.fieldName)"
+        (blur)="onSelectFieldBlur(field)"
+        autocomplete="off">
+
+
+
+    <div class="autocomplete-options" [attr.data-testid]="'filing-field-select-options-' + field.fieldName" *ngIf="activeField() === field.fieldName">
+        <div
+            class="autocomplete-option"
+            [attr.data-testid]="'filing-field-select-option-' + field.fieldName + '--' + opt"
+            *ngFor="let opt of getFilteredOptions(field)"
+            (mousedown)="onOptionSelected(field, opt)">
+            {{ opt }}
+        </div>
+
+        <div class="autocomplete-empty" [attr.data-testid]="'filing-field-select-empty-' + field.fieldName" *ngIf="getFilteredOptions(field).length === 0">
+            No results found
+        </div>
+    </div>
+</div>
+
+<app-browse
+    [attr.data-testid]="'filing-field-popup-' + field.fieldName"
+    *ngIf="field.fieldType === 'popup'"
+    [field]="field"
+    [value]="getFieldValue(field.fieldName)"
+    (valueChange)="onPopupValueChange(field, $event)"
+    (selected)="onPopupSelected(field, $event)"
+    (invalidChange)="onLookupInvalidChange(field, $event)">
+</app-browse>
+    
+    <small class="field-limit"
+       [attr.data-testid]="'filing-field-limit-' + field.fieldName"
+       *ngIf="isAtMaxLength(field) && !getFieldError(field.fieldName)">
+        Maximum {{ field.maxLen }} characters allowed.
+    </small> 
+
+    <small class="field-error" [attr.data-testid]="'filing-field-error-' + field.fieldName" *ngIf="getFieldError(field.fieldName)">
+        {{ getFieldError(field.fieldName) }}
+    </small>
+</div>
+            </div>
+
+          
+
+            <div class="form-group comments-group" data-testid="filing-comments-section">
+                <div class="field-label-row">
+                    <label data-testid="filing-comments-label">Comments</label>
+                    <span class="field-status" data-testid="filing-comments-status">Optional</span>
+                </div>
+
+                <div class="comment-input-wrap" data-testid="filing-comment-input-wrap">
+                  <textarea
+                    #commentInput
+                    data-testid="filing-comment-input"
+                    rows="3"
+                    placeholder="e.g. @Maya Chen — confirm invoice total against PO…"
+                    [ngModel]="newCommentText()"
+                    (ngModelChange)="newCommentText.set($event)"
+                    (input)="onCommentInput($event)"
+                    (keydown)="onCommentKeydown($event)"
+                    (blur)="onCommentBlur()">
+                  </textarea>
+                  <div class="mention-dropdown" data-testid="filing-mention-dropdown" *ngIf="mentionQuery() !== null && mentionResults().length">
+                    <button type="button" class="mention-option"
+                      [attr.data-testid]="'filing-mention-option-' + i"
+                      *ngFor="let member of mentionResults(); let i = index"
+                      [class.active]="i === mentionActiveIndex()"
+                      (mousedown)="$event.preventDefault(); selectMention(member)">
+                      <span class="mention-avatar" [attr.data-testid]="'filing-mention-avatar-' + i" [style.background]="member.color">{{ member.initials }}</span>
+                      <span class="mention-name" [attr.data-testid]="'filing-mention-name-' + i">{{ member.name }}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                    type="button"
+                    class="add-comment-btn"
+                    data-testid="filing-add-comment-btn"
+                    [disabled]="!newCommentText().trim()"
+                    (click)="addComment()">
+                    Add comment
+                </button>
+
+                <div class="comment-list" data-testid="filing-comment-list" *ngIf="doc.notes?.length; else noComments">
+                    <div class="comment-item" [attr.data-testid]="'filing-comment-item-' + doc.notes.indexOf(comment)" *ngFor="let comment of doc.notes">
+                        <div class="comment-avatar" [attr.data-testid]="'filing-comment-avatar-' + doc.notes.indexOf(comment)" [style.background]="comment.color || '#7C3AED'">{{ comment.initials || 'U' }}</div>
+                        <div class="comment-content">
+                        <span class="comment-author" [attr.data-testid]="'filing-comment-author-' + doc.notes.indexOf(comment)">{{ comment.author || 'You' }}</span>
+                        <div class="comment-date" [attr.data-testid]="'filing-comment-date-' + doc.notes.indexOf(comment)">{{ comment.createdAt | date:'MMM d, h:mm a' }}</div>
+                        <p class="comment-text" [attr.data-testid]="'filing-comment-text-' + doc.notes.indexOf(comment)">{{ comment.text }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <ng-template #noComments>
+                    <div class="no-comments" data-testid="filing-no-comments">No comments yet.</div>
+                </ng-template>
+            </div>
+        </div>
+
+            <div class="meta-footer" data-testid="filing-meta-footer">
+
+                <div class="workflow-status-message" data-testid="filing-workflow-status-message"  *ngIf="WORKFLOW && workflowConfigured()">
+                    <lucide-icon [img]="Workflow" [size]="14"></lucide-icon>
+                    <span>
+                        <strong>{{ workflowType() === 'SERIAL_APPROVAL_DYNAMIC' ? 'Serial approval' : 'Parallel approval' }}</strong>
+                        workflow added. It will automatically start after filing this document.
+                    </span>
+                </div>
+
+                <button
+                type="button"
+                class="file-btn"
+                data-testid="filing-file-record-btn"
+                [disabled]="
+                    !isValid() ||
+                    filingInProgress()
+                "
+                (click)="fileCurrentRecord()">
+
+                    <ng-container
+                        *ngIf="!filingInProgress(); else progressTpl">
+
+                        File record
+
+                    </ng-container>
+
+                    <ng-template
+                        #progressTpl>
+
+                        Filing… {{ filingProgress() }}%
+
+                    </ng-template>
+
+                </button>
+
+                <div
+                    class="filing-error"
+                    data-testid="filing-filing-error"
+                    *ngIf="filingError()">
+
+                    {{ filingError() }}
+
+                </div>
+
+            </div>
+    </aside>
+</div>
+
+<!-- ============================================================
+     WORKFLOW CREATOR
+     ============================================================ -->
+
+<div
+    class="workflow-create-overlay"
+    data-testid="filing-workflow-overlay"
+    *ngIf="WORKFLOW && workflowCreatorOpen()"
+    (click)="closeWorkflowCreator()">
+
+    <div
+        class="workflow-create-modal"
+        data-testid="filing-workflow-modal"
+        (click)="$event.stopPropagation()">
+
+        <!-- HEADER -->
+
+        <div class="workflow-create-header" data-testid="filing-workflow-header">
+
+            <div>
+
+                <div class="workflow-create-title" data-testid="filing-workflow-title">
+                    Start Approval Workflow
+                </div>
+
+                <div class="workflow-create-subtitle" data-testid="filing-workflow-subtitle">
+                    Select the approval type and users for this document.
+                </div>
+
+            </div>
+
+            <button
+                type="button"
+                class="workflow-create-close"
+                data-testid="filing-workflow-close-btn"
+                (click)="closeWorkflowCreator()">
+
+                ×
+
+            </button>
+
+        </div>
+
+
+        <!-- BODY -->
+
+        <div class="workflow-create-body" data-testid="filing-workflow-body">
+
+            <!-- WORKFLOW TYPE -->
+        <div class="workflow-create-layout" data-testid="filing-workflow-layout">
+
+            <div class="workflow-create-section workflow-type-section" data-testid="filing-workflow-type-section">
+                <label class="workflow-create-label" data-testid="filing-workflow-type-label">
+                    Workflow Type
+                </label>
+
+            <div class="workflow-mode-grid" data-testid="filing-workflow-type-grid">
+
+                <!-- SERIAL -->
+
+                    <button
+                        type="button"
+                        class="workflow-mode-btn"
+                        [class.active]="workflowType() === 'SERIAL_APPROVAL_DYNAMIC'"
+                        data-testid="filing-workflow-serial-btn" (click)="setWorkflowType('SERIAL_APPROVAL_DYNAMIC')">
+
+                        <div class="workflow-mode-title" data-testid="filing-workflow-serial-title">
+                            Serial Approval
+                        </div>
+
+                        <div class="workflow-mode-description" data-testid="filing-workflow-serial-description">
+                            Approver 1 must approve first,
+                            followed by Approver 2.
+                            A rejection ends the workflow.
+                        </div>
+
+                    </button>
+
+
+                <!-- PARALLEL -->
+
+                    <button
+                        type="button"
+                        class="workflow-mode-btn"
+                        [class.active]="workflowType() === 'PARALLEL_APPROVAL_DYNAMIC'"
+                        data-testid="filing-workflow-parallel-btn" (click)="setWorkflowType('PARALLEL_APPROVAL_DYNAMIC')">
+
+                        <div class="workflow-mode-title" data-testid="filing-workflow-parallel-title">
+                            Parallel Approval
+                        </div>
+
+                        <div class="workflow-mode-description" data-testid="filing-workflow-parallel-description">
+                            All selected approvers will approve
+                            at the same time.
+                        </div>
+
+                    </button>
+
+            </div>
+
+    </div>
+
+    <div class="workflow-create-section workflow-approvers-section" data-testid="filing-workflow-approvers-section">
+            <!-- APPROVERS -->
+
+            <label class="workflow-create-label" data-testid="filing-workflow-approvers-label">
+                Approvers
+            </label>
+                <div
+                    class="workflow-users-loading"
+                    data-testid="filing-workflow-users-loading"
+                    *ngIf="workflowApproverPermissionsLoading()"
+                    title="Loading users with read access">
+                        <p class="workflow-help" data-testid="filing-workflow-users-loading-text">
+                                    Loading users with read access
+                         </p>
+                    <span class="workflow-loading-spinner" data-testid="filing-workflow-users-loading-spinner"></span>
+
+                </div>
+
+                <!-- APPROVER SELECTION TYPE -->
+
+                <div class="approver-source-selector" data-testid="filing-workflow-source-selector">
+
+                <button
+                    type="button"
+                    [class.active]="workflowApproverSource() === 'USER'"
+                    data-testid="filing-workflow-source-users-btn" (click)="workflowApproverSource.set('USER')">
+
+                    <span>Individual Users</span>
+                </button>
+
+                <button
+                    type="button"
+                    [class.active]="workflowApproverSource() === 'GROUP'"
+                    data-testid="filing-workflow-source-groups-btn" (click)="workflowApproverSource.set('GROUP')">
+
+                    <span>Workflow Groups</span>
+                </button>
+
+                </div>
+
+                <!-- WORKFLOW GROUP SELECTION -->
+
+                <div
+                class="workflow-group-selector"
+                data-testid="filing-workflow-group-selector"
+                *ngIf="workflowApproverSource() === 'GROUP'">
+
+                <ng-container *ngIf="!workflowGroupsLoading()">
+
+                    <select
+                    class="workflow-approver-input"
+                    data-testid="filing-workflow-group-select"
+                    [ngModel]="selectedWorkflowGroupId()"
+                    (ngModelChange)="selectedWorkflowGroupId.set($event)">
+
+                    <option value="" data-testid="filing-workflow-group-placeholder">Select a group...</option>
+
+                    <option
+                        *ngFor="let group of filteredWorkflowGroups()"
+                        [attr.data-testid]="'filing-workflow-group-option-' + group.id"
+                        [value]="group.id">
+
+                        {{ group.groupName }}
+
+                    </option>
+
+                    </select>
+
+                    <div
+                    class="workflow-group-empty"
+                    data-testid="filing-workflow-group-empty"
+                    *ngIf="filteredWorkflowGroups().length === 0">
+
+                    No matching workflow groups found.
+
+                    </div>
+
+                </ng-container>
+
+                <button
+                    type="button"
+                    class="workflow-add-group-btn"
+                    data-testid="filing-workflow-add-group-btn"
+                    [disabled]="
+                    !selectedWorkflowGroupId() ||
+                    workflowGroupMembersLoading() ||
+                    workflowApproverPermissionsLoading()
+                    "
+                    (click)="addWorkflowGroupApprovers()">
+
+                    {{ workflowGroupMembersLoading()
+                        ? 'Adding members...'
+                        : 'Add Group Approvers' }}
+
+                </button>
+
+                <div
+                    class="workflow-group-message"
+                    data-testid="filing-workflow-group-message"
+                    *ngIf="workflowGroupMessage()">
+
+                    {{ workflowGroupMessage() }}
+
+                </div>
+
+                </div>
+
+            <div
+            class="workflow-approver-input-wrap"
+            data-testid="filing-workflow-approver-input-wrap"
+            *ngIf="workflowApproverSource() === 'USER'">
+            <input
+                #workflowApproverInput
+                data-testid="filing-workflow-approver-input"
+                type="text"
+                class="workflow-approver-input"
+                placeholder="Type @ to select an approver..."
+                [value]="workflowApproverText()"
+                (input)="onWorkflowApproverInput($event)"
+                (keydown)="onWorkflowApproverKeydown($event)"
+                (blur)="onWorkflowApproverBlur()"
+                [disabled]="workflowApproverPermissionsLoading()"
+                autocomplete="off">
+
+
+                <!-- MENTION DROPDOWN -->
+
+                <div
+                    class="mention-dropdown"
+                    data-testid="filing-workflow-mention-dropdown"
+                    *ngIf="
+                        workflowMentionQuery() !== null &&
+                        workflowMentionResults().length
+                    ">
+
+                    <button
+                        type="button"
+                        class="mention-option"
+                        [attr.data-testid]="'filing-workflow-mention-option-' + i"
+                        *ngFor="
+                            let member of workflowMentionResults();
+                            let i = index
+                        "
+                        [class.active]="
+                            i === workflowMentionActiveIndex()
+                        "
+                        (mousedown)="
+                            $event.preventDefault();
+                            selectWorkflowApprover(member, workflowApproverInput)
+                        ">
+
+                        <span
+                            class="mention-avatar"
+                            [attr.data-testid]="'filing-workflow-mention-avatar-' + i"
+                            [style.background]="member.color">
+
+                            {{ member.initials }}
+
+                        </span>
+
+                        <span
+                            class="mention-name"
+                            [attr.data-testid]="'filing-workflow-mention-name-' + i">
+
+                            {{ member.name }}
+
+                        </span>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- SELECTED APPROVERS -->
+
+            <div
+                class="workflow-selected-users"
+                data-testid="filing-workflow-selected-users"
+                *ngIf="workflowApprovers().length">
+
+                <div
+                    class="workflow-selected-user"
+                    [attr.data-testid]="'filing-workflow-selected-user-' + i"
+                    *ngFor="
+                        let member of workflowApprovers();
+                        let i = index
+                    ">
+
+                    <span
+                        class="workflow-selected-user-avatar"
+                        [attr.data-testid]="'filing-workflow-selected-user-avatar-' + i"
+                        [style.background]="member.color">
+
+                        {{ member.initials }}
+
+                    </span>
+
+                    <span [attr.data-testid]="'filing-workflow-selected-user-name-' + i">
+                        {{ member.name }}
+                    </span>
+
+                    <button
+                        type="button"
+                        class="workflow-remove-user"
+                        [attr.data-testid]="'filing-workflow-selected-user-remove-btn-' + i"
+                        (click)="removeWorkflowApprover(i)">
+
+                        ×
+
+                    </button>
+
+                </div>
+
+            </div>
+    </div>
+
+            <!-- ERROR -->
+
+            <div
+                class="workflow-create-error"
+                data-testid="filing-workflow-error"
+                *ngIf="workflowCreateError()">
+
+                {{ workflowCreateError() }}
+
+            </div>
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <div class="workflow-create-footer" data-testid="filing-workflow-footer">
+
+            <button
+                type="button"
+                class="workflow-cancel-btn"
+                data-testid="filing-workflow-cancel-btn"
+                (click)="closeWorkflowCreator()">
+
+                Cancel
+
+            </button>
+
+            <button
+                type="button"
+                class="workflow-submit-btn"
+                data-testid="filing-workflow-submit-btn"
+                [disabled]="workflowApprovers().length < 1"
+                (click)="createWorkflowFromFiling()">
+
+                Start Workflow
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>

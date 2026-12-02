@@ -1,0 +1,2141 @@
+<div class="user-management">
+
+  <!-- Header -->
+  <div class="user-management-intro">
+
+    <a class="back-link" data-testid="user-back-link" (click)="goBack()">
+      ← Back to settings
+    </a>
+
+    <div class="usermanagement-header">
+
+      <div>
+        <h2>User / Group Management</h2>
+        <p class="subtitle">
+          View, manage, and update user accounts, groups, and access across your organization.
+        </p>
+      </div>
+
+      <div class="management-actions">
+
+        <button
+          type="button"
+          class="btn-add-user"
+          data-testid="user-add-btn"
+          (click)="openPopup()">
+          + Add User
+        </button>
+
+        <button
+          type="button"
+          class="btn-add-user"
+          data-testid="group-add-btn"
+          (click)="openGroupPopup()">
+          + Add Group
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- User / Group Switch -->
+  <div class="management-switch">
+
+    <button
+      type="button"
+      data-testid="management-users-switch"
+      [class.active]="managementView === 'users'"
+      (click)="setManagementView('users')">
+      Users
+    </button>
+
+    <button
+      type="button"
+      data-testid="management-groups-switch"
+      [class.active]="managementView === 'groups'"
+      (click)="setManagementView('groups')">
+      Groups
+    </button>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- USERS VIEW -->
+  <!-- ===================================================== -->
+
+  <div class="management-view" *ngIf="managementView === 'users'">
+
+    <!-- User Search -->
+    <!-- phone: Filters button opens the same fields as a popup -->
+    <div class="filter-bar">
+      <button type="button" class="filter-trigger" (click)="filtersOpen = true">
+        <lucide-icon [img]="SlidersHorizontal" [size]="16"></lucide-icon>
+        Filters
+        <span class="filter-badge" *ngIf="activeFilterCount()">{{ activeFilterCount() }}</span>
+      </button>
+    </div>
+    <div class="filter-backdrop" *ngIf="filtersOpen" (click)="filtersOpen = false"></div>
+
+    <div class="search-filters" [class.sheet-open]="filtersOpen">
+      <div class="sheet-header">
+        <h3>Filters</h3>
+        <button type="button" class="sheet-close" aria-label="Close filters" (click)="filtersOpen = false">×</button>
+      </div>
+
+
+      <div class="filter-field">
+        <label for="filterFirstName">First Name</label>
+
+        <input
+          id="filterFirstName"
+          data-testid="user-filter-first-name-input"
+          type="text"
+          [(ngModel)]="filterFirstName"
+          [ngModelOptions]="{standalone: true}"
+        />
+      </div>
+
+
+      <div class="filter-field">
+        <label for="filterLastName">Last Name</label>
+
+        <input
+          id="filterLastName"
+          data-testid="user-filter-last-name-input"
+          type="text"
+          [(ngModel)]="filterLastName"
+          [ngModelOptions]="{standalone: true}"
+        />
+      </div>
+
+
+      <div class="filter-field">
+        <label for="filterStatus">Status</label>
+
+        <select
+          id="filterStatus"
+          data-testid="user-filter-status-select"
+          [(ngModel)]="filterStatus"
+          [ngModelOptions]="{standalone: true}">
+          
+          <option
+            *ngFor="let opt of statusOptions"
+            [value]="opt.value">
+            {{ opt.label }}
+          </option>
+
+        </select>
+      </div>
+
+
+      <div class="filter-field">
+        <label for="filterUserId">User Id</label>
+
+        <input
+          id="filterUserId"
+          data-testid="user-filter-user-id-input"
+          type="text"
+          [(ngModel)]="filterUserId"
+          [ngModelOptions]="{standalone: true}"
+        />
+      </div>
+
+
+      <div class="filter-actions">
+
+        <button
+          type="button"
+          class="btn-submit btn-add-user"
+          data-testid="user-search-btn"
+          (click)="searchUsers(); filtersOpen = false">
+          Search
+        </button>
+
+        <button
+          type="button"
+          class="btn-cancel"
+          data-testid="user-cancel-btn"
+          (click)="clearSearch()">
+          Clear
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- User Table -->
+    <div class="user-table-card">
+
+      <table class="user-table" data-testid="user-table">
+        <caption class="visually-hidden">
+           User table
+        </caption>
+        <thead>
+
+          <tr>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Status</th>
+            <th>Email</th>
+            <th>User Id</th>
+            <th></th>
+          </tr>
+
+        </thead>
+
+
+        <tbody>
+
+          <tr *ngFor="let user of users" [attr.data-testid]="'user-row-' + user.userId">
+
+            <td data-testid="user-first-name-cell">
+              {{ user.firstName }}
+            </td>
+
+            <td data-testid="user-last-name-cell">
+              {{ user.lastName }}
+            </td>
+
+            <td data-testid="user-status-cell">
+
+              <span
+                class="status-cell"
+                [style.color]="getStatusColor(user.status)">
+
+                <span
+                  class="status-dot"
+                  [style.background-color]="getStatusColor(user.status)">
+                </span>
+
+                {{ getStatusLabel(user.status) }}
+
+              </span>
+
+            </td>
+
+            <td data-testid="user-email-cell">
+              {{ user.email }}
+            </td>
+
+            <td data-testid="user-id-cell">
+              {{ user.userId }}
+            </td>
+
+            <td>
+
+              <div class="table-actions">
+
+                <button
+                  type="button"
+                  class="btn-action btn-edit"
+                  [attr.data-testid]="'user-edit-btn-' + user.userId"
+                  (click)="editUser(user)"
+                  [attr.aria-label]="'Edit ' + user.firstName + ' ' + user.lastName"
+                  title="Edit user">
+
+                  <lucide-icon
+                    [img]="Pencil"
+                    [size]="16">
+                  </lucide-icon>
+
+                </button>
+
+
+                <button
+                  type="button"
+                  class="btn-action btn-delete"
+                  [attr.data-testid]="'user-lock-btn-' + user.userId"
+                  [style.background-color]="getStatusBgColor(user.status)"
+                  (click)="requestDeleteUser(user)"
+                  [attr.aria-label]="'Delete ' + user.firstName + ' ' + user.lastName"
+                  [title]="user.status === 'A' ? 'Lock' : 'Unlock'">
+
+                  <lucide-icon
+                    [img]="getStatusIcon(user.status)"
+                    [size]="16"
+                    [style.color]="getIconColor(user.status)">
+                  </lucide-icon>
+
+                </button>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+
+          <tr *ngIf="!users.length">
+
+            <td
+              colspan="7"
+              data-testid="user-table-empty"
+              class="empty-row">
+              No users added yet
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+
+      <!-- User Pagination -->
+      <div class="table-footer">
+
+        <span class="showing-text" data-testid="user-pagination-summary">
+          Showing {{ users.length }} of {{ totalRecords() }}
+        </span>
+
+        <div class="pagination">
+
+          <button
+            type="button"
+            class="page-btn"
+            data-testid="user-page-prev-btn"
+            [disabled]="currentPage() === 1"
+            (click)="prevPage()">
+
+            <lucide-icon
+              [img]="ChevronLeft"
+              [size]="14">
+            </lucide-icon>
+
+            Prev
+
+          </button>
+
+
+          <span class="page-indicator" data-testid="user-page-indicator">
+            {{ currentPage() }} / {{ totalPages }}
+          </span>
+
+
+          <button
+            type="button"
+            class="page-btn"
+            data-testid="user-page-next-btn"
+            [disabled]="currentPage() === totalPages"
+            (click)="nextPage()">
+
+            Next
+
+            <lucide-icon
+              [img]="ChevronRight"
+              [size]="14">
+            </lucide-icon>
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- GROUPS VIEW -->
+  <!-- ===================================================== -->
+
+  <div class="management-view" *ngIf="managementView === 'groups'">
+
+
+  <!-- Group Search -->
+  <!-- phone: Filters button opens the same fields as a popup -->
+    <div class="filter-bar">
+      <button type="button" class="filter-trigger" (click)="filtersOpen = true">
+        <lucide-icon [img]="SlidersHorizontal" [size]="16"></lucide-icon>
+        Filters
+        <span class="filter-badge" *ngIf="activeFilterCount()">{{ activeFilterCount() }}</span>
+      </button>
+    </div>
+    <div class="filter-backdrop" *ngIf="filtersOpen" (click)="filtersOpen = false"></div>
+
+    <div class="search-filters" [class.sheet-open]="filtersOpen">
+      <div class="sheet-header">
+        <h3>Filters</h3>
+        <button type="button" class="sheet-close" aria-label="Close filters" (click)="filtersOpen = false">×</button>
+      </div>
+
+
+    <div class="filter-field">
+      <label for="groupFilter">
+        Group Name
+      </label>
+
+      <input
+        id="groupFilter"
+        data-testid="group-filter-name-input"
+        type="text"
+        [(ngModel)]="groupFilterText"
+        [ngModelOptions]="{standalone: true}"
+        placeholder="Search groups..."
+      />
+    </div>
+
+    <div class="filter-field">
+      <label for="groupUserFilter">
+        User Name
+      </label>
+
+      <input
+        id="groupUserFilter"
+        data-testid="group-filter-user-input"
+        type="text"
+        [(ngModel)]="groupUserSearchText"
+        [ngModelOptions]="{standalone: true}"
+        placeholder="Search by user name..."
+      />
+    </div>
+
+    <div class="filter-actions">
+
+      <button
+        type="button"
+        class="btn-submit btn-add-user"
+        data-testid="group-search-btn"
+        (click)="searchGroups(); filtersOpen = false">
+        Search
+      </button>
+
+      <button
+        type="button"
+        class="btn-cancel"
+        data-testid="group-clear-btn"
+        (click)="clearGroupSearch()">
+        Clear
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <div class="user-table-card">
+
+      <table class="user-table" data-testid="group-table">
+        <caption class="visually-hidden">
+            Group table
+        </caption>
+        <thead>
+
+          <tr>
+            <th>Group Name</th>
+            <th>Description</th>
+            <th>Users</th>
+            <th>Actions</th>
+          </tr>
+
+        </thead>
+
+
+        <tbody>
+
+          <tr
+            *ngFor="let group of pagedGroups()" [attr.data-testid]="'group-row-' + group.group_name">
+            <td class="group-name-cell" data-testid="group-name-cell">
+
+              <span
+                class="group-name-tooltip"
+                [attr.title]="getGroupPermissionTooltip(group)">
+
+                {{ group.group_name }}
+
+              </span>
+
+            </td>
+            <td data-testid="group-description-cell">
+              {{ group.description }}
+            </td>
+            <td>
+              <button
+                type="button"
+                class="group-users-button"
+                [attr.data-testid]="'group-users-btn-' + group.group_name"
+                (click)="openGroupUsers(group)">
+
+                {{ getUsersForGroup(group.id).length }}
+                {{ getUsersForGroup(group.id).length === 1 ? 'User' : 'Users' }}
+
+              </button>
+            </td>           
+            <td>
+
+              <div class="table-actions">
+
+                <button
+                  type="button"
+                  class="btn-action btn-edit"
+                  [attr.data-testid]="'group-edit-btn-' + group.group_name"
+                  (click)="editGroup(group)"
+                  title="Edit Group">
+
+                  <lucide-icon
+                    [img]="Pencil"
+                    [size]="15">
+                  </lucide-icon>
+
+                </button>
+                <button
+                  type="button"
+                  class="btn-action btn-delete"
+                  [attr.data-testid]="'group-delete-btn-' + group.group_name"
+                  (click)="deleteGroup(group)"
+                  title="Delete Group">
+
+                  <lucide-icon
+                    [img]="Trash2"
+                    [size]="15">
+                  </lucide-icon>
+
+                </button>
+              </div>
+
+            </td>
+
+          </tr>
+
+
+        <tr *ngIf="filteredGroups().length === 0">
+
+          <td
+            colspan="4"
+            data-testid="group-table-empty"
+            class="empty-row">
+            No groups found
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+      <!-- Group Pagination -->
+      <div class="table-footer">
+
+        <span class="showing-text" data-testid="group-pagination-summary">
+          Showing
+          {{ pagedGroups().length }}
+          of
+          {{ filteredGroups().length }}
+        </span>
+
+
+        <div class="pagination">
+
+          <button
+            type="button"
+            class="page-btn"
+            data-testid="group-page-prev-btn"
+            [disabled]="groupCurrentPage() === 1"
+            (click)="prevGroupPage()">
+
+            <lucide-icon
+              [img]="ChevronLeft"
+              [size]="14">
+            </lucide-icon>
+
+            Prev
+
+          </button>
+
+
+          <span class="page-indicator" data-testid="group-page-indicator">
+            {{ groupCurrentPage() }} / {{ groupTotalPages }}
+          </span>
+
+
+          <button
+            type="button"
+            class="page-btn"
+            data-testid="group-page-next-btn"
+            [disabled]="groupCurrentPage() === groupTotalPages"
+            (click)="nextGroupPage()">
+
+            Next
+
+            <lucide-icon
+              [img]="ChevronRight"
+              [size]="14">
+            </lucide-icon>
+
+          </button>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- USER POPUP -->
+  <!-- ===================================================== -->
+
+  <div
+    class="modal-overlay"
+    *ngIf="isPopupOpen"
+    (click)="closePopup()">
+
+    <div
+      class="modal-content edit-modal-content"
+      data-testid="user-popup-modal"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+
+        <h2 data-testid="user-popup-title">
+          {{ editingUserId ? 'Edit User' : 'Add User' }}
+        </h2>
+
+        <button
+          type="button"
+          class="btn-close"
+          data-testid="user-popup-close-btn"
+          (click)="closePopup()">
+          &times;
+        </button>
+
+      </div>
+
+
+      <div
+        class="popup-tabs"
+        role="tablist"
+        aria-label="User details">
+
+        <button
+          type="button"
+          class="popup-tab"
+          data-testid="user-popup-personal-tab"
+          [class.active]="activeTab === 'personal'"
+          role="tab"
+          [attr.aria-selected]="activeTab === 'personal'"
+          (click)="setActiveTab('personal')">
+          Personal
+        </button>
+
+
+        <button
+          type="button"
+          class="popup-tab"
+          data-testid="user-popup-groups-tab"
+          [class.active]="activeTab === 'access'"
+          role="tab"
+          [attr.aria-selected]="activeTab === 'access'"
+          (click)="setActiveTab('access')">
+          Permission Groups
+        </button>
+
+
+        <button
+          type="button"
+          class="popup-tab"
+          data-testid="user-popup-permissions-tab"
+          [class.active]="activeTab === 'advanced'"
+          [class.disabled]="advancedTabDisabled"
+          [disabled]="advancedTabDisabled"
+          role="tab"
+          [attr.aria-selected]="activeTab === 'advanced'"
+          (click)="setActiveTab('advanced')">
+          Individual Permissions
+        </button>
+
+      </div>
+
+
+      <form
+        [formGroup]="userForm"
+        (ngSubmit)="onSubmit()">
+
+
+        <!-- PERSONAL TAB -->
+        <section
+          class="tab-panel"
+          role="tabpanel"
+          *ngIf="activeTab === 'personal'">
+
+
+          <div class="form-group">
+
+            <label for="firstName">
+              First Name
+              <span class="required">*</span>
+            </label>
+
+            <input
+              id="firstName"
+              data-testid="user-popup-first-name-input"
+              type="text"
+              formControlName="firstName"
+              [class.invalid]="f['firstName'].invalid && f['firstName'].touched"
+            />
+
+            <span
+              class="error-msg"
+              data-testid="user-popup-first-name-error"
+              *ngIf="f['firstName'].invalid && f['firstName'].touched">
+              First name is required
+            </span>
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label for="lastName">
+              Last Name
+              <span class="required">*</span>
+            </label>
+
+            <input
+              id="lastName"
+              data-testid="user-popup-last-name-input"
+              type="text"
+              formControlName="lastName"
+              [class.invalid]="f['lastName'].invalid && f['lastName'].touched"
+            />
+
+            <span
+              class="error-msg"
+              data-testid="user-popup-last-name-error"
+              *ngIf="f['lastName'].invalid && f['lastName'].touched">
+              Last name is required
+            </span>
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label for="email">
+              Email
+              <span class="required">*</span>
+            </label>
+
+            <input
+              id="email"
+              data-testid="user-popup-email-input"
+              type="email"
+              formControlName="email"
+              [class.invalid]="f['email'].invalid && f['email'].touched"
+            />
+
+            <span
+              class="error-msg"
+              data-testid="user-popup-email-error"
+              *ngIf="f['email'].invalid && f['email'].touched">
+
+              <span *ngIf="f['email'].errors?.['required']">
+                Email is required
+              </span>
+
+              <span *ngIf="f['email'].errors?.['email']">
+                Enter a valid email
+              </span>
+
+            </span>
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label for="userId">
+              User Id
+              <span class="required">*</span>
+            </label>
+
+            <input
+              id="userId"
+              data-testid="user-popup-user-id-input"
+              type="text"
+              formControlName="userId"
+              autocomplete="off"
+              [class.invalid]="f['userId'].invalid && f['userId'].touched"
+            />
+
+            <span
+              class="error-msg"
+              data-testid="user-popup-user-id-error"
+              *ngIf="f['userId'].invalid && f['userId'].touched">
+              User Id is required
+            </span>
+
+          </div>
+
+
+          <!-- Create Password -->
+          <div
+            class="form-group"
+            *ngIf="!editingUserId">
+
+            <label for="password">
+              Password
+              <span class="required">*</span>
+            </label>
+
+            <div class="password-input-wrapper">
+
+            <input
+              id="password"
+              data-testid="user-popup-password-input"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="new-password"
+              (input)="onPasswordInput()"
+              [class.invalid]="f['password'].invalid && f['password'].touched"
+            />
+
+              <button
+                type="button"
+                class="password-toggle-btn"
+                data-testid="user-popup-password-toggle-btn"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+
+                <lucide-icon
+                  [img]="showPassword ? eye : eyeOff"
+                  [size]="16">
+                </lucide-icon>
+
+              </button>
+
+            </div>
+
+          <!-- Password Strength -->
+          <div
+            class="password-strength"
+            *ngIf="f['password'].value">
+
+            <div class="password-strength-header">
+              <span>Password strength</span>
+              <strong
+              data-testid="user-popup-password-strength"
+                [class.weak]="passwordStrengthLabel === 'Weak'"
+                [class.medium]="passwordStrengthLabel === 'Medium'"
+                [class.strong]="passwordStrengthLabel === 'Strong'">
+                {{ passwordStrengthLabel }}
+              </strong>
+            </div>
+
+            <div class="password-strength-bar">
+              <span
+                *ngFor="let level of [1, 2, 3, 4, 5]"
+                [class.active]="passwordStrength >= level"
+                [class.weak]="passwordStrengthLabel === 'Weak'"
+                [class.medium]="passwordStrengthLabel === 'Medium'"
+                [class.strong]="passwordStrengthLabel === 'Strong'">
+              </span>
+            </div>
+
+            <!-- Password Requirements -->
+            <div class="password-requirements-wrapper">
+
+              <!-- Only show conditions that are NOT satisfied -->
+              <div class="password-strength-checks">
+
+                <div
+                  *ngIf="!passwordStrengthChecks.minLength"
+                  class="password-requirement-invalid">
+
+                  <span>○</span>
+                  At least 8 characters
+
+                </div>
+
+                <div
+                  *ngIf="!passwordStrengthChecks.uppercase"
+                  class="password-requirement-invalid">
+
+                  <span>○</span>
+                  One uppercase letter
+
+                </div>
+
+                <div
+                  *ngIf="!passwordStrengthChecks.lowercase"
+                  class="password-requirement-invalid">
+
+                  <span>○</span>
+                  One lowercase letter
+
+                </div>
+
+                <div
+                  *ngIf="!passwordStrengthChecks.number"
+                  class="password-requirement-invalid">
+
+                  <span>○</span>
+                  One number
+
+                </div>
+
+                <div
+                  *ngIf="!passwordStrengthChecks.special"
+                  class="password-requirement-invalid">
+
+                  <span>○</span>
+                  One special character
+
+                </div>
+
+              </div>
+
+
+              <!-- Requirements Info Icon -->
+              <div
+                class="password-requirements-info"
+                (mouseenter)="showAllPasswordConditions = true"
+                (mouseleave)="showAllPasswordConditions = false">
+
+                <button
+                  type="button"
+                  class="password-info-btn"
+                  data-testid="user-popup-password-info-btn"
+                  (click)="togglePasswordConditions($event)"
+                  aria-label="Show password requirements">
+
+                <lucide-icon
+                  [img]="Info"
+                  [size]="20">
+                </lucide-icon>
+
+                </button>
+
+
+                <!-- All Password Requirements -->
+                <div
+                  class="password-requirements-tooltip"
+                  *ngIf="showAllPasswordConditions">
+
+                  <div class="password-tooltip-title">
+                    Password requirements
+                  </div>
+
+                  <div
+                    class="password-tooltip-item"
+                    [class.valid]="passwordStrengthChecks.minLength">
+
+                    <span>
+                      {{ passwordStrengthChecks.minLength ? '✓' : '○' }}
+                    </span>
+
+                    At least 8 characters
+
+                  </div>
+
+
+                  <div
+                    class="password-tooltip-item"
+                    [class.valid]="passwordStrengthChecks.uppercase">
+
+                    <span>
+                      {{ passwordStrengthChecks.uppercase ? '✓' : '○' }}
+                    </span>
+
+                    One uppercase letter
+
+                  </div>
+
+
+                  <div
+                    class="password-tooltip-item"
+                    [class.valid]="passwordStrengthChecks.lowercase">
+
+                    <span>
+                      {{ passwordStrengthChecks.lowercase ? '✓' : '○' }}
+                    </span>
+
+                    One lowercase letter
+
+                  </div>
+
+
+                  <div
+                    class="password-tooltip-item"
+                    [class.valid]="passwordStrengthChecks.number">
+
+                    <span>
+                      {{ passwordStrengthChecks.number ? '✓' : '○' }}
+                    </span>
+
+                    One number
+
+                  </div>
+
+
+                  <div
+                    class="password-tooltip-item"
+                    [class.valid]="passwordStrengthChecks.special">
+
+                    <span>
+                      {{ passwordStrengthChecks.special ? '✓' : '○' }}
+                    </span>
+
+                    One special character
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+            <div
+              class="password-validation-errors"
+              *ngIf="passwordValidationErrors.length > 0">
+
+              <div
+                class="password-validation-error"
+                *ngFor="let error of passwordValidationErrors">
+                {{ error }}
+              </div>
+
+            </div>
+
+
+            <span
+              class="error-msg"
+              data-testid="user-popup-password-error"
+              *ngIf="f['password'].invalid && f['password'].touched">
+
+              <span *ngIf="f['password'].errors?.['required']">
+                Password is required
+              </span>
+
+              <span *ngIf="f['password'].errors?.['minlength']">
+                Min 6 characters
+              </span>
+
+            </span>
+
+          </div>
+          <!-- Confirm Password -->
+          <div
+            class="form-group"
+            *ngIf="!editingUserId">
+
+            <label for="confirmPassword">
+              Confirm Password
+              <span class="required">*</span>
+            </label>
+
+            <div class="password-input-wrapper">
+
+                <input
+                  id="confirmPassword"
+                  data-testid="user-popup-confirm-password-input"
+                  [type]="showPassword ? 'text' : 'password'"
+                  formControlName="confirmPassword"
+                  autocomplete="new-password"
+                  (input)="onConfirmPasswordInput()"
+                  [class.invalid]="
+                    f['confirmPassword'].invalid &&
+                    f['confirmPassword'].touched
+                  "
+                />
+
+              <button
+                type="button"
+                class="password-toggle-btn"
+                data-testid="user-popup-confirm-password-toggle-btn"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+
+                <lucide-icon
+                  [img]="showPassword ? eye : eyeOff"
+                  [size]="16">
+                </lucide-icon>
+
+              </button>
+
+            </div>
+
+                <!-- Password Match Status -->
+              <div
+                class="password-match-message password-match-error"
+                data-testid="user-popup-password-mismatch"
+                *ngIf="f['confirmPassword'].value && isPasswordMismatch()">
+
+                <span class="password-match-icon">
+                  ✕
+                </span>
+
+                <span>
+                  Passwords do not match
+                </span>
+
+              </div>
+
+              <div
+                class="password-match-message password-match-success"
+                data-testid="user-popup-password-match"
+                *ngIf="isPasswordMatched()">
+
+                <span class="password-match-icon">
+                  ✓
+                </span>
+
+                <span>
+                  Passwords match
+                </span>
+
+              </div>
+
+          </div>
+        </section>
+
+
+        <!-- GROUP TAB -->
+        <section
+          class="tab-panel"
+          role="tabpanel"
+          *ngIf="activeTab === 'access'">
+
+
+          <div class="form-group-for-group">
+
+            <!-- Selected Groups -->
+            <div
+              class="selected-groups-chips"
+              *ngIf="hasSelectedGroups()">
+
+              <span
+                class="group-chip"
+                *ngFor="let group of selectedGroupsList()">
+
+                {{ group.group_name }}
+
+                <button
+                  type="button"
+                  class="chip-remove-btn"
+                  [attr.data-testid]="'user-popup-group-chip-remove-' + group.group_name"
+                  (click)="toggleGroup(group.id)"
+                  [attr.aria-label]="'Remove ' + group.group_name">
+
+                  <lucide-icon
+                    [img]="X"
+                    [size]="12">
+                  </lucide-icon>
+
+                </button>
+
+              </span>
+
+            </div>
+
+
+            <label for="groups">
+              Groups <span class="optional-label">(optional)</span>
+            </label>
+
+
+            <div
+              class="group-select"
+              (focusout)="onGroupFocusOut()">
+
+              <div class="group-select-input-wrap">
+
+                <input
+                  id="groups"
+                  data-testid="user-popup-groups-input"
+                  type="text"
+                  class="group-search-input"
+                  style="border: 1px solid transparent"
+                  [(ngModel)]="groupSearchText"
+                  [ngModelOptions]="{standalone: true}"
+                  (input)="onGroupSearchInput()"
+                  (focus)="openGroupDropdown()"
+                  placeholder="Search groups..."
+                  autocomplete="off"
+                />
+
+
+                <lucide-icon
+                  [img]="ChevronDown"
+                  [size]="16"
+                  class="chevron-icon"
+                  data-testid="user-popup-groups-chevron"
+                  [class.rotated]="groupDropdownOpen"
+                  (mousedown)="$event.preventDefault()"
+                  (click)="toggleGroupDropdown()">
+                </lucide-icon>
+
+              </div>
+
+
+              <div
+                class="group-dropdown"
+                data-testid="user-popup-groups-dropdown"
+                *ngIf="groupDropdownOpen"
+                role="listbox"
+                aria-multiselectable="true">
+
+                <label
+                  class="group-option"
+                  *ngFor="let group of filteredAuthGroups()"
+                  [class.selected]="isGroupSelected(group.id)"
+                  (mouseenter)="showGroupTooltip(group, $event)">
+
+                  <input
+                    type="checkbox"
+                    [attr.data-testid]="'user-popup-group-option-' + group.group_name"
+                    [checked]="isGroupSelected(group.id)"
+                    (mousedown)="$event.preventDefault()"
+                    (change)="toggleGroup(group.id)"
+                  />
+
+                  <span class="group-option-name">
+                    {{ group.group_name }}
+                  </span>
+
+                  <lucide-icon
+                    *ngIf="isGroupSelected(group.id)"
+                    [img]="Check"
+                    [size]="14"
+                    class="check-icon">
+                  </lucide-icon>
+
+                </label>
+
+
+                <p
+                  class="combo-empty"
+                  *ngIf="filteredAuthGroups().length === 0">
+                  No matches
+                </p>
+
+              </div>
+
+            </div>
+
+
+          </div>
+
+        </section>
+
+
+        <!-- ADVANCED TAB -->
+        <section
+          class="tab-panel"
+          role="tabpanel"
+          *ngIf="activeTab === 'advanced'">
+
+
+          <div
+            class="form-group-for-group"
+            *ngFor="let field of accessFields">
+
+
+            <div class="access-label-row">
+
+              <label [for]="field.key">
+                {{ field.label }}
+              </label>
+
+
+              <div
+                class="selected-groups-chips"
+                *ngIf="hasSelectedAccess(field.key)">
+
+                <span
+                  class="group-chip"
+                  *ngFor="let documentType of selectedAccessList(field.key)">
+
+                  {{ documentType }}
+
+                  <button
+                    type="button"
+                    class="chip-remove-btn"
+                    [attr.data-testid]="'user-perm-' + field.key + '-chip-remove-' + documentType"
+                    (click)="toggleDocumentTypeAccess(field.key, documentType)"
+                    [attr.aria-label]="'Remove ' + documentType">
+
+                    <lucide-icon
+                      [img]="X"
+                      [size]="10">
+                    </lucide-icon>
+
+                  </button>
+
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <div class="group-select">
+
+              <div class="group-select-input-wrap">
+
+                <input
+                  [id]="field.key"
+                  [attr.data-testid]="'user-perm-' + field.key + '-input'"
+                  type="text"
+                  class="group-search-input"
+                  style="border: 1px solid transparent"
+                  [value]="accessSearchText[field.key]"
+                  (input)="onAccessSearchInput(field.key, $event)"
+                  (focus)="openAccessFieldDropdown(field.key)"
+                  placeholder="Search document types..."
+                  autocomplete="off"
+                />
+
+
+                <lucide-icon
+                  [img]="ChevronDown"
+                  [size]="16"
+                  class="chevron-icon"
+                  [attr.data-testid]="'user-perm-' + field.key + '-chevron'"
+                  [class.rotated]="openAccessDropdown === field.key"
+                  (mousedown)="$event.preventDefault()"
+                  (click)="toggleAccessDropdown(field.key)">
+                </lucide-icon>
+
+              </div>
+
+
+              <div
+                class="group-dropdown"
+                *ngIf="openAccessDropdown === field.key"
+                role="listbox"
+                aria-multiselectable="true">
+
+                <label
+                  class="group-option"
+                  *ngFor="let documentType of filteredDocumentTypes(field.key)"
+                  [class.selected]="isDocumentTypeSelected(field.key, documentType.name)">
+
+                  <input
+                    type="checkbox"
+                    [attr.data-testid]="'user-perm-' + field.key + '-option-' + documentType.name"
+                    [checked]="isDocumentTypeSelected(field.key, documentType.name)"
+                    (mousedown)="$event.preventDefault()"
+                    (change)="toggleDocumentTypeAccess(field.key, documentType.name)"
+                  />
+
+                  <span>
+                    {{ documentType.name }}
+                  </span>
+
+                  <lucide-icon
+                    *ngIf="isDocumentTypeSelected(field.key, documentType.name)"
+                    [img]="Check"
+                    [size]="14"
+                    class="check-icon">
+                  </lucide-icon>
+
+                </label>
+
+
+                <p
+                  class="combo-empty"
+                  *ngIf="filteredDocumentTypes(field.key).length === 0">
+                  No document types available.
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- Dashboard -->
+          <div class="form-group-for-group">
+
+            <label class="checkbox-label">
+
+              <input
+                type="checkbox"
+                data-testid="user-perm-dashboard-checkbox"
+                [checked]="dashboardSelected"
+                (change)="toggleDashboardPermission()"
+              />
+
+              <span>
+                Dashboard Access
+              </span>
+
+            </label>
+
+          </div>
+
+        </section>
+
+
+        <!-- User Modal Actions -->
+        <div class="modal-actions">
+
+          <button
+            type="button"
+            class="btn-cancel"
+            data-testid="user-popup-cancel-btn"
+            (click)="closePopup()">
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="btn-submit"
+            data-testid="user-popup-submit-btn"
+            [disabled]="isSaveDisabled">
+
+            {{ editingUserId ? 'Save Changes' : 'Create' }}
+
+          </button>
+
+        </div>
+
+
+        <p
+          class="error-msg"
+          data-testid="user-popup-error"
+          *ngIf="errorMsg">
+          {{ errorMsg }}
+        </p>
+
+      </form>
+
+    </div>
+
+  </div>
+
+  <!-- Delete Group Confirmation Popup -->
+<div
+  class="delete-modal-overlay"
+  *ngIf="deleteGroupPopupOpen">
+
+  <div class="delete-modal" data-testid="group-delete-modal">
+
+    <!-- Content -->
+    <div class="delete-modal-content">
+
+      <h2>Delete Group</h2>
+
+        <p>
+          Are you sure you want to delete
+          <strong>{{ groupToDelete?.group_name }}</strong>?
+        </p>
+
+        <p class="delete-warning">
+          This will also remove the group's user memberships
+          and permissions.
+        </p>
+
+    </div>
+
+    <!-- Buttons -->
+    <div class="delete-modal-actions">
+
+      <button
+        type="button"
+        class="delete-cancel-btn"
+        data-testid="group-delete-cancel-btn"
+        (click)="cancelDeleteGroup()">
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="delete-confirm-btn"
+        data-testid="group-delete-confirm-btn"
+        (click)="confirmDeleteGroup()">
+        <lucide-icon
+          [img]="Trash2"
+          [size]="16">
+        </lucide-icon>
+        Delete
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+  <!-- ===================================================== -->
+  <!-- LOCK / UNLOCK USER MODAL -->
+  <!-- ===================================================== -->
+
+  <div
+    class="modal-overlay"
+    *ngIf="userPendingDeletion"
+    (click)="cancelDeleteUser()">
+
+    <div
+      class="modal-content confirmation-modal"
+      data-testid="user-lock-modal"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+
+        <h2>
+          {{ pendingStatusAction === 'lock' ? 'Lock User' : 'Unlock User' }}
+        </h2>
+
+      </div>
+
+
+      <p class="confirmation-message">
+
+        Are you sure you want to
+        {{ pendingStatusAction }}
+        {{ userPendingDeletion.firstName }}?
+
+      </p>
+
+
+      <p
+        class="error-msg"
+        data-testid="user-lock-error"
+        *ngIf="errorMsg">
+        {{ errorMsg }}
+      </p>
+
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="btn-cancel"
+          data-testid="user-lock-cancel-btn"
+          (click)="cancelDeleteUser()">
+          Cancel
+        </button>
+
+
+        <button
+          type="button"
+          class="btn-confirm-delete"
+          data-testid="user-lock-confirm-btn"
+          [style.background-color]="pendingStatusAction === 'lock' ? '#dc2626' : '#16a34a'"
+          (click)="confirmDeleteUser()">
+
+          {{ pendingStatusAction === 'lock' ? 'Lock' : 'Unlock' }}
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- ERROR POPUP -->
+  <!-- ===================================================== -->
+
+  <div
+    class="modal-overlay"
+    *ngIf="errorMsg || passwordValidationErrors.length"
+    (click)="closeErrorPopup()">
+
+    <div
+      class="modal-content error-popup"
+      data-testid="error-popup"
+      (click)="$event.stopPropagation()">
+
+      <div class="error-icon-wrap">
+        <span class="error-icon">!</span>
+      </div>
+
+
+      <h2 class="error-title">
+
+        {{
+          passwordValidationErrors.length
+            ? 'Password Requirements'
+            : 'Error'
+        }}
+
+      </h2>
+
+
+      <p
+        class="error-popup-msg"
+        data-testid="error-popup-message"
+        *ngIf="errorMsg">
+        {{ errorMsg }}
+      </p>
+
+
+      <ul
+        class="error-popup-list"
+        data-testid="error-popup-list"
+        *ngIf="passwordValidationErrors.length">
+
+        <li
+          *ngFor="let error of passwordValidationErrors">
+          {{ error }}
+        </li>
+
+      </ul>
+
+
+      <button
+        type="button"
+        class="btn-error-ok"
+        data-testid="error-popup-ok-btn"
+        (click)="closeErrorPopup()">
+        OK
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- GROUP POPUP -->
+  <!-- ===================================================== -->
+
+  <div
+    class="modal-overlay"
+    *ngIf="isGroupPopupOpen"
+    (mousedown)="onOverlayMouseDown($event)"
+    (mouseup)="onOverlayMouseUp($event, closeGroupPopup.bind(this))">
+
+    <div
+      class="modal-content edit-modal-content"
+      data-testid="group-popup-modal"
+      (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+
+        <h2 data-testid="group-popup-title">
+          {{ editingGroupId ? 'Edit Group' : 'Add Group' }}
+        </h2>
+
+        <button
+          type="button"
+          class="btn-close"
+          data-testid="group-popup-close-btn"
+          (click)="closeGroupPopup()">
+          ×
+        </button>
+
+      </div>
+
+
+      <!-- Group Form -->
+      <form
+        [formGroup]="groupForm"
+        (ngSubmit)="onGroupSubmit()">
+
+        <!-- Group Tabs -->
+        <div class="popup-tabs">
+
+          <button
+            type="button"
+            class="popup-tab"
+            data-testid="group-popup-details-tab"
+            [class.active]="activeGroupTab === 'details'"
+            (click)="setActiveGroupTab('details')">
+
+            Details
+
+          </button>
+
+          <button
+            type="button"
+            class="popup-tab"
+            data-testid="group-popup-permissions-tab"
+            [class.active]="activeGroupTab === 'advanced'"
+            (click)="setActiveGroupTab('advanced')">
+
+            Group Permissions
+
+          </button>
+
+        </div>
+
+
+        <!-- GROUP DETAILS -->
+        <section
+          class="tab-panel"
+          *ngIf="activeGroupTab === 'details'">
+
+          <div class="form-group">
+
+            <label for="groupName">
+              Group Name
+              <span class="required">*</span>
+            </label>
+
+            <input
+              id="groupName"
+              data-testid="group-popup-name-input"
+              type="text"
+              formControlName="groupName"
+              [class.invalid]="
+                gf['groupName'].invalid &&
+                gf['groupName'].touched
+              "
+            />
+
+            <span
+              class="error-msg"
+              data-testid="group-popup-name-error"
+              *ngIf="
+                gf['groupName'].invalid &&
+                gf['groupName'].touched
+              ">
+              Group name is required
+            </span>
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label for="groupDescription">
+              Group Description
+              <span class="required">*</span>
+            </label>
+
+            <input
+              id="groupDescription"
+              data-testid="group-popup-description-input"
+              type="text"
+              formControlName="description"
+              [class.invalid]="
+                gf['description'].invalid &&
+                gf['description'].touched
+              "
+            />
+
+            <span
+              class="error-msg"
+              data-testid="group-popup-description-error"
+              *ngIf="
+                gf['description'].invalid &&
+                gf['description'].touched
+              ">
+              Group description is required
+            </span>
+
+          </div>
+
+        </section>
+
+
+        <!-- GROUP ADVANCED -->
+        <section
+          class="tab-panel"
+          *ngIf="activeGroupTab === 'advanced'">
+          <div
+            *ngIf="groupPermissionLoading"
+            class="permission-loading">
+
+            Loading permissions...
+
+          </div>
+          <div
+            class="form-group-for-group"
+            *ngFor="let field of accessFields">
+
+            <div class="access-label-row">
+
+              <label [for]="'group-' + field.key">
+                {{ field.label }}
+              </label>
+
+              <div
+                class="selected-groups-chips"
+                *ngIf="groupForm.controls[field.key].value?.length">
+
+                <span
+                  class="group-chip"
+                  *ngFor="
+                    let documentType
+                    of groupForm.controls[field.key].value
+                  ">
+
+                  {{ documentType }}
+
+                  <button
+                    type="button"
+                    class="chip-remove-btn"
+                    [attr.data-testid]="'group-perm-' + field.key + '-chip-remove-' + documentType"
+                    (click)="toggleGroupDocumentTypeAccess(
+                      field.key,
+                      documentType
+                    )"
+                    [attr.aria-label]="'Remove ' + documentType">
+
+                    <lucide-icon
+                      [img]="X"
+                      [size]="10">
+                    </lucide-icon>
+
+                  </button>
+
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <div class="group-select">
+
+              <div class="group-select-input-wrap">
+
+                <input
+                  [id]="'group-' + field.key"
+                  [attr.data-testid]="'group-perm-' + field.key + '-input'"
+                  type="text"
+                  class="group-search-input"
+                  style="border: 1px solid transparent"
+                  [value]="accessSearchText[field.key]"
+                  (input)="onAccessSearchInput(field.key, $event)"
+                  (focus)="openAccessFieldDropdown(field.key)"
+                  placeholder="Search document types..."
+                  autocomplete="off"
+                />
+
+                <lucide-icon
+                  [img]="ChevronDown"
+                  [size]="16"
+                  class="chevron-icon"
+                  [attr.data-testid]="'group-perm-' + field.key + '-chevron'"
+                  [class.rotated]="openAccessDropdown === field.key"
+                  (mousedown)="$event.preventDefault()"
+                  (click)="toggleAccessDropdown(field.key)">
+                </lucide-icon>
+
+              </div>
+
+
+              <div
+                class="group-dropdown"
+                *ngIf="openAccessDropdown === field.key"
+                role="listbox"
+                aria-multiselectable="true">
+
+                <label
+                  class="group-option"
+                  *ngFor="
+                    let documentType
+                    of filteredDocumentTypes(field.key)
+                  "
+                  [class.selected]="
+                    isGroupDocumentTypeSelected(
+                      field.key,
+                      documentType.name
+                    )
+                  ">
+
+                  <input
+                    type="checkbox"
+                    [attr.data-testid]="'group-perm-' + field.key + '-option-' + documentType.name"
+                    [checked]="
+                      isGroupDocumentTypeSelected(
+                        field.key,
+                        documentType.name
+                      )
+                    "
+                    (mousedown)="$event.preventDefault()"
+                    (change)="
+                      toggleGroupDocumentTypeAccess(
+                        field.key,
+                        documentType.name
+                      )
+                    "
+                  />
+
+                  <span>
+                    {{ documentType.name }}
+                  </span>
+
+                  <lucide-icon
+                    *ngIf="
+                      isGroupDocumentTypeSelected(
+                        field.key,
+                        documentType.name
+                      )
+                    "
+                    [img]="Check"
+                    [size]="14"
+                    class="check-icon">
+                  </lucide-icon>
+
+                </label>
+
+
+                <p
+                  class="combo-empty"
+                  *ngIf="filteredDocumentTypes(field.key).length === 0">
+
+                  No document types available.
+
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- Group Dashboard -->
+          <div class="form-group-for-group">
+
+            <label class="checkbox-label">
+
+              <input
+                type="checkbox"
+                data-testid="group-perm-dashboard-checkbox"
+                [checked]="groupDashboardSelected"
+                (change)="toggleGroupDashboardPermission()"
+              />
+
+              <span>
+                Dashboard Access
+              </span>
+
+            </label>
+
+          </div>
+
+        </section>
+
+
+        <!-- Group Modal Actions -->
+        <div class="modal-actions">
+
+          <button
+            type="button"
+            class="btn-cancel"
+            data-testid="group-popup-cancel-btn"
+            (click)="closeGroupPopup()">
+
+            Cancel
+
+          </button>
+
+          <button
+            type="submit"
+            class="btn-submit"
+            data-testid="group-popup-submit-btn"
+            [disabled]="groupForm.invalid">
+
+            {{ editingGroupId ? 'Update' : 'Save' }}
+
+          </button>
+
+        </div>
+
+
+        <!-- Group Error -->
+        <p
+          class="error-msg"
+          data-testid="group-popup-error"
+          *ngIf="groupErrorMsg">
+
+          {{ groupErrorMsg }}
+
+        </p>
+
+      </form>
+
+    </div>
+
+  </div>
+
+  <!-- ===================================================== -->
+<!-- GROUP USERS POPUP -->
+<!-- ===================================================== -->
+
+<div
+  class="modal-overlay"
+  *ngIf="groupUsersModalOpen"
+  (click)="closeGroupUsersModal()">
+
+  <div
+    class="modal-content group-users-modal"
+    data-testid="group-users-modal"
+    (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+
+      <div>
+        <h2 data-testid="group-users-title">
+          {{ selectedGroupForUsers?.group_name }}
+        </h2>
+
+        <p class="group-users-subtitle">
+          Users in this group
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-close"
+        data-testid="group-users-close-icon-btn"
+        (click)="closeGroupUsersModal()">
+        ×
+      </button>
+
+    </div>
+
+
+    <!-- Loading -->
+    <div
+      *ngIf="groupUsersLoading"
+      class="permission-loading">
+
+      Loading users...
+
+    </div>
+
+
+    <!-- Users -->
+    <div class="group-users-list" *ngIf="!groupUsersLoading">
+
+      <p class="group-users-error" data-testid="group-users-error" *ngIf="groupUsersError">
+        {{ groupUsersError }}
+      </p>
+
+      <div
+        class="group-user-item"
+        [attr.data-testid]="'group-users-item-' + user.userId"
+        *ngFor="let user of groupUsers">
+
+        <div class="group-user-info">
+          <div class="group-user-name">
+            {{ user.firstName }} {{ user.lastName }}
+          </div>
+          <div class="group-user-id">
+            {{ user.userId }}
+          </div>
+        </div>
+
+        <div class="group-user-email">
+          {{ user.email }}
+        </div>
+      </div>
+
+      <div
+        *ngIf="groupUsers.length === 0 && !groupUsersError"
+        class="empty-row" data-testid="group-users-empty">
+        No users are assigned to this group.
+      </div>
+
+    </div>
+    <div class="modal-actions">
+
+      <button
+        type="button"
+        class="btn-cancel"
+        data-testid="group-users-close-btn"
+        (click)="closeGroupUsersModal()">
+
+        Close
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+  <!-- Success Message -->
+  <div
+    class="toast-success"
+    data-testid="toast-success"
+    *ngIf="successMsg()">
+
+    {{ successMsg() }}
+
+  </div>
+
+<!-- Global Group Permission Tooltip -->
+<div
+  *ngIf="tooltipGroup"
+  class="global-group-permission-tooltip"
+  [style.left.px]="tooltipPosition.left"
+  [style.top.px]="tooltipPosition.top"
+  (mouseenter)="keepGroupTooltipOpen()"
+  (mouseleave)="hideGroupTooltip()">
+  <div
+    class="tooltip-description"
+    *ngIf="tooltipGroup.description">
+
+    <div class="tooltip-section-title">
+      Description
+    </div>
+
+    <div class="tooltip-description-text">
+      {{ tooltipGroup.description }}
+    </div>
+
+  </div>
+
+  <div class="tooltip-permissions">
+
+    <div class="tooltip-section-title">
+      Permission Types
+    </div>
+
+    <div
+  class="tooltip-permission-grid"
+  *ngIf="getGroupPermissions(tooltipGroup.id).length > 0; else noTooltipPermissions">
+
+  <div
+    class="tooltip-document-permission"
+    *ngFor="let groupPermission of getGroupPermissions(tooltipGroup.id)">
+
+    <div class="tooltip-document-type">
+      {{ groupPermission.documentType }}
+    </div>
+
+    <div class="tooltip-permission-list">
+
+      <span
+        class="tooltip-permission-chip"
+        *ngFor="let permission of groupPermission.permissions">
+
+        <span class="permission-check">
+          ✓
+        </span>
+
+        <span class="permission-text">
+          {{ permission }}
+        </span>
+
+      </span>
+
+    </div>
+
+  </div>
+
+</div>
+
+    <ng-template #noTooltipPermissions>
+      <div class="tooltip-no-permissions">
+        No permissions assigned
+      </div>
+    </ng-template>
+
+  </div>
+
+</div>
+
+</div>

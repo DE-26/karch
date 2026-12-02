@@ -1,0 +1,40 @@
+<section class="report-view-page" data-testid="report-view-page">
+
+  @if (reportMeta) {
+    <div class="report-toolbar" data-testid="report-view-toolbar">
+      <button type="button" class="back-link" data-testid="report-view-back-btn" (click)="goBack()">{{ backLabel }}</button>
+      
+      <div class="toolbar-actions" data-testid="report-view-toolbar-actions">
+        <button type="button" class="pinToDashboard-btn" data-testid="report-view-pin-btn" [class.pinned]="isPinned"
+              (click)="pinToDashboardButton()" [disabled]="!isFrameLoaded">
+            <lucide-icon [img]="isPinned ? PinOff : Pin" [size]="12"></lucide-icon>
+             {{ isPinned ? 'Unpin' : 'Pin to dashboard' }}
+        </button>
+        <button type="button" class="csv-btn" data-testid="report-view-csv-btn" (click)="exportAsCsv()" [disabled]="!isFrameLoaded">
+          <lucide-icon [img]="Download" [size]="16"></lucide-icon>
+            CSV
+        </button>
+        <button type="button" class="print-btn" data-testid="report-view-print-btn" (click)="printReport()" [disabled]="!isFrameLoaded">Print</button>
+      </div>
+    </div>
+
+    <div class="report-card" data-testid="report-view-card">
+
+      @if (reportEndpointUrl) {
+        <div class="report-iframe-wrapper" data-testid="report-view-iframe-wrapper">
+          <iframe
+            #reportFrame
+            class="report-iframe"
+            data-testid="report-view-iframe"
+            [src]="reportEndpointUrl"
+            title="Report data"
+            loading="lazy"
+            (load)="onFrameLoad()">
+          </iframe>
+        </div>
+      }
+
+    </div>
+  }
+
+</section>

@@ -1,0 +1,84 @@
+<div class="report-queue-page" data-testid="report-queue-page">
+
+  <div class="queue-header" data-testid="report-queue-header">
+    <h2 data-testid="report-queue-title">Report Queue</h2>
+    <p class="subtitle" data-testid="report-queue-subtitle">Track submitted reports and open the ones that are ready.</p>
+  </div>
+
+  <div class="table-wrapper" data-testid="report-queue-table-wrapper">
+    <table class="queue-table" data-testid="report-queue-table">
+              <caption class="visually-hidden" data-testid="report-queue-table-caption">
+                My reports
+            </caption>
+      <thead data-testid="report-queue-table-head">
+        <tr>
+          <th data-testid="report-queue-col-id">ID</th>
+          <th class="name-th" data-testid="report-queue-col-name">Report Name</th>
+          <th data-testid="report-queue-col-submitted">Date Submitted</th>
+          <th class="status-cell" data-testid="report-queue-col-status">Status</th>
+          <th data-testid="report-queue-col-completed">Date Completed</th>
+          <th class="view-col" data-testid="report-queue-col-view">View</th>
+        </tr>
+      </thead>
+
+      <tbody data-testid="report-queue-table-body">
+        @for (row of queueItems; track row.id) {
+       <tr [attr.data-testid]="'report-queue-row-' + row.id" [class.clickable]="canViewReport(row.status)"
+            [attr.tabindex]="canViewReport(row.status) ? 0 : null"
+            (click)="canViewReport(row.status) && viewReport(row.id)"
+            (keydown.enter)="canViewReport(row.status) && viewReport(row.id)">
+          <td class="q-id" [attr.data-testid]="'report-queue-id-' + row.id">{{ row.id }}</td>
+
+          <td class="q-name" [attr.data-testid]="'report-queue-name-cell-' + row.id">
+            <div class="report-name-cell" [attr.data-testid]="'report-queue-name-wrapper-' + row.id">
+              <span class="icon-wrapper" [attr.data-testid]="'report-queue-icon-' + row.id" [class]="row.color">
+                <lucide-icon [img]="row.reportIcon" ></lucide-icon>
+              </span>
+              <span class="rn">
+                <span class="rn-name" [attr.data-testid]="'report-queue-report-name-' + row.id">{{ row.reportName }}</span>
+                <small class="rn-id" [attr.data-testid]="'report-queue-report-id-' + row.id">ID: {{ row.id }}</small>
+              </span>
+            </div>
+          </td>
+
+          <td class="q-submitted" [attr.data-testid]="'report-queue-submitted-' + row.id" data-label="Date Submitted">{{ row.submitted | date: 'dd/MM/yy HH:mm' }}</td>
+
+          <td class="status-cell">
+            <span class="status-badge" [attr.data-testid]="'report-queue-status-' + row.id" [class]="row.status.toLowerCase()">
+              {{ statusLabel(row.status) }}
+            </span>
+          </td>
+
+          <td class="q-completed" [attr.data-testid]="'report-queue-completed-' + row.id" data-label="Date Completed">
+            @if (row.completed) {
+            {{ row.completed | date: 'dd/MM/yy HH:mm' }} } 
+            @else {
+            <span class="muted" [attr.data-testid]="'report-queue-completed-empty-' + row.id">—</span>
+            }
+          </td>
+
+          <td class="view-col" [attr.data-testid]="'report-queue-view-cell-' + row.id">
+            <button
+              type="button"
+              class="view-btn"
+              [attr.data-testid]="'report-queue-view-btn-' + row.id"
+              [disabled]="!canViewReport(row.status)"
+              [attr.aria-disabled]="!canViewReport(row.status)"
+              (click)="canViewReport(row.status) && viewReport(row.id)"
+              aria-label="View report">
+              <lucide-icon [img]="eyeIcon"></lucide-icon>
+            </button>
+          </td>
+        </tr>
+        } @empty {
+        <tr data-testid="report-queue-empty-row">
+          <td colspan="6" class="empty-row" data-testid="report-queue-empty-message">
+            No reports have been submitted yet.
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+</div>
