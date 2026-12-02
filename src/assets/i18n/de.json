@@ -1,9 +1,4 @@
 {
-  "LANGUAGE": {
-    "LABEL": "Sprache",
-    "EN": "English",
-    "DE": "Deutsch"
-  },
   "TOPBAR": {
     "MESSAGES": "Nachrichten",
     "SETTINGS": "Einstellungen"
