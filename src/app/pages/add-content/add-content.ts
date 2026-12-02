@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import {
   LucideAngularModule,
@@ -139,6 +140,7 @@ export const ACCEPTED_UPLOAD_TYPES =
   imports: [
     CommonModule,
     FormsModule,
+    TranslateModule,
     LucideAngularModule
   ],
   templateUrl: './add-content.html',
@@ -151,6 +153,7 @@ export class AddContent implements OnInit {
   private router = inject(Router);
   private autoFiling = inject(AutoFilingService);
   private filesystemWatcher = inject(FilesystemWatcherService);
+  private translate = inject(TranslateService);
 
   readonly Upload = Upload;
   readonly FileText = FileText;
@@ -616,7 +619,7 @@ async ngOnInit(): Promise<void> {
             aiFile = await this.copyToMemory(fresh.file);
           } catch (err) {
             console.error('[Filesystem Watcher] Could not keep an in-memory copy for AI indexing', err);
-            copyError = 'Could not read the file for AI indexing.';
+            copyError = this.translate.instant('ADD_CONTENT.WATCHERS.COPY_FAILED');
           }
         }
 
@@ -634,7 +637,10 @@ async ngOnInit(): Promise<void> {
               documentType: { id: watcher.documentTypeId!, name: watcher.documentTypeName },
             });
           } else {
-            outcome = { status: 'needs-review', reason: copyError ?? 'Could not read the file.' };
+            outcome = {
+              status: 'needs-review',
+              reason: copyError ?? this.translate.instant('ADD_CONTENT.WATCHERS.COPY_FAILED'),
+            };
           }
         }
 
@@ -745,6 +751,13 @@ async ngOnInit(): Promise<void> {
     }
   }
 
+  /** Translation key for the status label. Unknown statuses are returned as-is (the pipe shows them unchanged). */
+  watcherStatusKey(status: WatcherStatus): string {
+    return ['Healthy', 'Idle', 'Error'].includes(status)
+      ? `ADD_CONTENT.STATUS.${status}`
+      : status;
+  }
+
   browseFiles(input: HTMLInputElement): void {
     input.click();
   }
@@ -837,7 +850,7 @@ async ngOnInit(): Promise<void> {
     });
 
     if (rejected.length) {
-      alert(`Unsupported file type: ${rejected.join(', ')}`);
+      alert(this.translate.instant('ADD_CONTENT.UPLOAD.UNSUPPORTED_TYPE', { names: rejected.join(', ') }));
     }
 
     this.documents.set(current);

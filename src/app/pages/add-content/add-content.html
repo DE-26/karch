@@ -4,11 +4,10 @@
 
     <div class="page-header main-page-header" data-testid="add-content-header">
 
-        <h2 data-testid="add-content-title">Add Content</h2>
+        <h2 data-testid="add-content-title">{{ 'ADD_CONTENT.TITLE' | translate }}</h2>
 
         <p data-testid="add-content-subtitle">
-            Drop documents in, or manage filesystem watchers and the API
-            ingestion service.
+            {{ 'ADD_CONTENT.SUBTITLE' | translate }}
         </p>
 
     </div>
@@ -29,10 +28,10 @@
                     data-testid="add-content-upload-card-header"
                     style="display:flex; flex-direction:column; align-items:flex-start; gap:4px;">
 
-                    <h3 data-testid="add-content-upload-title">Upload Documents</h3>
+                    <h3 data-testid="add-content-upload-title">{{ 'ADD_CONTENT.UPLOAD.TITLE' | translate }}</h3>
 
                     <p data-testid="add-content-upload-subtitle">
-                        Drag multiple Documents here or browse from your device.
+                        {{ 'ADD_CONTENT.UPLOAD.SUBTITLE' | translate }}
                     </p>
 
                 </div>
@@ -75,10 +74,10 @@
 
                         </div>
 
-                        <h4 data-testid="add-content-upload-empty-title">Drop Documents to add content</h4>
+                        <h4 data-testid="add-content-upload-empty-title">{{ 'ADD_CONTENT.UPLOAD.DROP_TITLE' | translate }}</h4>
 
                        <p data-testid="add-content-upload-empty-hint">
-                            PDF, images, video, Word and EML files supported.
+                            {{ 'ADD_CONTENT.UPLOAD.SUPPORTED' | translate }}
                         </p>
 
                         <button
@@ -86,7 +85,7 @@
                             data-testid="add-content-browse-btn"
                             (click)="browseFiles(fileInput)">
 
-                            Browse Documents
+                            {{ 'ADD_CONTENT.UPLOAD.BROWSE' | translate }}
 
                         </button>
 
@@ -111,10 +110,10 @@
 
                                 <div>
 
-                                    <h4 data-testid="add-content-upload-filled-title">Drop Documents to add content</h4>
+                                    <h4 data-testid="add-content-upload-filled-title">{{ 'ADD_CONTENT.UPLOAD.DROP_TITLE' | translate }}</h4>
 
                                     <p data-testid="add-content-upload-filled-hint">
-                                        PDF, images, video, Word and EML files supported.
+                                        {{ 'ADD_CONTENT.UPLOAD.SUPPORTED' | translate }}
                                     </p>
 
                                 </div>
@@ -126,7 +125,7 @@
                                 data-testid="add-content-browse-more-btn"
                                 (click)="browseFiles(fileInput)">
 
-                                Browse Documents
+                                {{ 'ADD_CONTENT.UPLOAD.BROWSE' | translate }}
 
                             </button>
 
@@ -154,12 +153,11 @@
                         <div>
 
                             <strong data-testid="add-content-filing-queue-label">
-                                Open Filing Queue after adding documents
+                                {{ 'ADD_CONTENT.UPLOAD.QUEUE_LABEL' | translate }}
                             </strong>
 
                             <p data-testid="add-content-filing-queue-hint">
-                                Sends uploads into Filing so you can index
-                                metadata next.
+                                {{ 'ADD_CONTENT.UPLOAD.QUEUE_HINT' | translate }}
                             </p>
 
                         </div>
@@ -177,7 +175,7 @@
                     <div class="ready-header" data-testid="add-content-ready-header">
 
                         <h3 data-testid="add-content-ready-title">
-                            Ready to add ({{documents().length}})
+                            {{ 'ADD_CONTENT.UPLOAD.READY_TO_ADD' | translate: { count: documents().length } }}
                         </h3>
 
                         <button
@@ -185,7 +183,7 @@
                             data-testid="add-content-add-documents-btn"
                             (click)="addDocuments()">
                             
-                            Add Documents
+                            {{ 'ADD_CONTENT.UPLOAD.ADD_DOCUMENTS' | translate }}
 
                         </button>
 
@@ -249,11 +247,10 @@
 
                     <div>
 
-                        <h3 data-testid="add-content-api-title">API Ingestion Service</h3>
+                        <h3 data-testid="add-content-api-title">{{ 'ADD_CONTENT.API.TITLE' | translate }}</h3>
 
                         <p data-testid="add-content-api-subtitle">
-                            Endpoint used by Power Automate, Zapier and other
-                            connectors.
+                            {{ 'ADD_CONTENT.API.SUBTITLE' | translate }}
                         </p>
 
                     </div>
@@ -265,7 +262,7 @@
                             [size]="14">
                         </lucide-icon>
 
-                        Live
+                        {{ 'ADD_CONTENT.API.LIVE' | translate }}
 
                     </span>
 
@@ -278,11 +275,11 @@
                         <span class="green-dot" data-testid="add-content-api-status-dot"></span>
 
                         <strong data-testid="add-content-api-status-text">
-                            Green · Healthy
+                            {{ 'ADD_CONTENT.API.HEALTHY' | translate }}
                         </strong>
 
                         <span data-testid="add-content-api-uptime">
-                            99.98% uptime
+                            {{ 'ADD_CONTENT.API.UPTIME' | translate }}
                         </span>
 
                     </div>
@@ -295,7 +292,7 @@
 
                     <small data-testid="add-content-api-last-ingest">
 
-                        Last successful ingest · 2 minutes ago · Queue depth 0
+                        {{ 'ADD_CONTENT.API.LAST_INGEST' | translate }}
 
                     </small>
 
@@ -306,10 +303,9 @@
             <div class="card watcher-card" data-testid="add-content-watcher-card">
                 <div class="watcher-header" data-testid="add-content-watcher-header">
                     <div>
-                        <h3 data-testid="add-content-watcher-title">Filesystem Watchers</h3>
+                        <h3 data-testid="add-content-watcher-title">{{ 'ADD_CONTENT.WATCHERS.TITLE' | translate }}</h3>
                         <p data-testid="add-content-watcher-subtitle">
-                            Watched folders that feed ingestion queues by
-                            document type.
+                            {{ 'ADD_CONTENT.WATCHERS.SUBTITLE' | translate }}
                         </p>
                     </div>
                     <button class="primary-btn" data-testid="add-content-add-queue-btn" (click)="openAddQueueForm()">
@@ -319,7 +315,7 @@
                             [size]="16">
                         </lucide-icon>
 
-                        Add Queue
+                        {{ 'ADD_CONTENT.WATCHERS.ADD_QUEUE' | translate }}
 
                     </button>
 
@@ -331,17 +327,17 @@
                 @if (showAddQueueForm()) {
 
                 <div class="new-queue-form" data-testid="add-content-queue-form">
-                    <h4 data-testid="add-content-queue-form-title">New filesystem queue</h4>
+                    <h4 data-testid="add-content-queue-form-title">{{ 'ADD_CONTENT.FORM.TITLE' | translate }}</h4>
                     <div class="form-row">
-                        <label for="queueLocation" data-testid="add-content-queue-location-label">Location</label>
+                        <label for="queueLocation" data-testid="add-content-queue-location-label">{{ 'ADD_CONTENT.FORM.LOCATION' | translate }}</label>
                         <div class="location-input-group" data-testid="add-content-queue-location-group">
                             <input
                                 id="queueLocation"
                                 data-testid="add-content-queue-location-input"
                                 type="text"
                                 readonly
-                                title="Select the folder using Browse only"
-                                placeholder="Browse to choose a folder path"
+                                [attr.title]="'ADD_CONTENT.FORM.LOCATION_TOOLTIP' | translate"
+                                [attr.placeholder]="'ADD_CONTENT.FORM.LOCATION_PLACEHOLDER' | translate"
                                 [ngModel]="newQueueLocation()"
                                 (ngModelChange)="onQueueLocationChange($event)"
                                 [class.error]="queueLocationTouched() && !newQueueLocation().trim()"
@@ -367,14 +363,14 @@
                                     [size]="15">
                                 </lucide-icon>
 
-                                Browse
+                                {{ 'ADD_CONTENT.FORM.BROWSE' | translate }}
 
                             </button>
 
                         </div>
 
                         @if (queueLocationTouched() && !newQueueLocation().trim()) {
-                            <small class="field-error" data-testid="add-content-queue-location-error">A folder path is required.</small>
+                            <small class="field-error" data-testid="add-content-queue-location-error">{{ 'ADD_CONTENT.FORM.LOCATION_REQUIRED' | translate }}</small>
                         } @else {
                             
                         }
@@ -385,7 +381,7 @@
 
                         <div class="form-col">
 
-                            <label for="queueDocType" data-testid="add-content-queue-doc-type-label">Document type</label>
+                            <label for="queueDocType" data-testid="add-content-queue-doc-type-label">{{ 'ADD_CONTENT.FORM.DOC_TYPE' | translate }}</label>
 
                             <select
                                 id="queueDocType"
@@ -394,7 +390,7 @@
                                 (ngModelChange)="onQueueDocTypeChange($event)"
                                 [class.error]="queueLocationTouched() && newQueueDocType() === null"
                             >
-                                <option [ngValue]="null" disabled data-testid="add-content-queue-doc-type-placeholder">Select document type...</option>
+                                <option [ngValue]="null" disabled data-testid="add-content-queue-doc-type-placeholder">{{ 'ADD_CONTENT.FORM.SELECT_DOC_TYPE' | translate }}</option>
 
                                 @for (type of docTypes; track type.id) {
                                     <option [ngValue]="type" [attr.data-testid]="'add-content-queue-doc-type-option-' + type.id">{{ type.name }}</option>
@@ -406,7 +402,7 @@
 
                         <div class="form-col ai-toggle-col">
 
-                            <label data-testid="add-content-queue-ai-label">Auto-index with AI</label>
+                            <label data-testid="add-content-queue-ai-label">{{ 'ADD_CONTENT.FORM.AI_LABEL' | translate }}</label>
 
                             <button
                                 type="button"
@@ -427,7 +423,7 @@
 
                     @if (newQueueAiEnabled()) {
                         <div class="form-row">
-                            <label for="queue-auto-file-toggle" data-testid="add-content-queue-auto-file-label">Auto-file records (skip the Filing page)</label>
+                            <label for="queue-auto-file-toggle" data-testid="add-content-queue-auto-file-label">{{ 'ADD_CONTENT.FORM.AUTO_FILE_LABEL' | translate }}</label>
                             <button
                                 type="button"
                                 id="queue-auto-file-toggle"
@@ -441,8 +437,7 @@
                             </button>
                             <br>
                             <small data-testid="add-content-queue-auto-file-note">
-                                Note : Uploaded files are AI-indexed and filed automatically. Files with missing
-                                required fields wait in the Filing page for review.
+                                {{ 'ADD_CONTENT.FORM.AUTO_FILE_NOTE' | translate }}
                             </small>
                         </div>
                     }
@@ -455,7 +450,7 @@
                             data-testid="add-content-queue-create-btn"
                             (click)="createQueue()">
 
-                            Create Queue
+                            {{ 'ADD_CONTENT.FORM.CREATE' | translate }}
 
                         </button>
 
@@ -465,7 +460,7 @@
                             data-testid="add-content-queue-cancel-btn"
                             (click)="cancelAddQueue()">
 
-                            Cancel
+                            {{ 'COMMON.CANCEL' | translate }}
 
                         </button>
 
@@ -489,7 +484,7 @@
                             <div
                                 class="watcher-path"
                                 [attr.data-testid]="'add-content-watcher-path-' + watcher.id"
-                                [attr.title]="'Folder: ' + folderNameOf(watcher)">
+                                [attr.title]="'ADD_CONTENT.WATCHERS.FOLDER_TOOLTIP' | translate: { name: folderNameOf(watcher) }">
                                 {{ watcher.path }}
                             </div>
 
@@ -510,7 +505,7 @@
                         <div class="tags" [attr.data-testid]="'add-content-watcher-tags-' + watcher.id">
 
                             <span class="tag {{ watcherStatusClass(watcher.status) }}" [attr.data-testid]="'add-content-watcher-status-' + watcher.id">
-                                {{ watcher.status }}
+                                {{ watcherStatusKey(watcher.status) | translate }}
                             </span>
 
                             <span class="tag" [attr.data-testid]="'add-content-watcher-doc-type-' + watcher.id">
@@ -526,14 +521,14 @@
                                         [size]="11">
                                     </lucide-icon>
 
-                                    AI-enabled
+                                    {{ 'ADD_CONTENT.WATCHERS.AI_ENABLED' | translate }}
 
                                 </span>
 
                             }@else {
 
                                 <span class="tag grey" [attr.data-testid]="'add-content-watcher-manual-tag-' + watcher.id">
-                                    Manual index
+                                    {{ 'ADD_CONTENT.WATCHERS.MANUAL_INDEX' | translate }}
                                 </span>
 
                             }
@@ -543,11 +538,11 @@
                                     type="button"
                                     class="new-files-btn"
                                     [attr.data-testid]="'add-content-watcher-auto-file-btn-' + watcher.id"
-                                    [title]="isAutoFile(watcher)
-                                        ? 'Files are filed automatically. Click to send them to the Filing page instead.'
-                                        : 'Files wait in the Filing page. Click to file them automatically.'"
+                                    [title]="(isAutoFile(watcher)
+                                        ? 'ADD_CONTENT.WATCHERS.AUTO_FILE_ON_TOOLTIP'
+                                        : 'ADD_CONTENT.WATCHERS.AUTO_FILE_OFF_TOOLTIP') | translate"
                                     (click)="toggleWatcherAutoFile(watcher)">
-                                    Auto-file: {{ isAutoFile(watcher) ? 'ON' : 'OFF' }}
+                                    {{ (isAutoFile(watcher) ? 'ADD_CONTENT.WATCHERS.AUTO_FILE_ON' : 'ADD_CONTENT.WATCHERS.AUTO_FILE_OFF') | translate }}
                                 </button>
                             }
 
@@ -556,9 +551,9 @@
                                     type="button"
                                     class="new-files-btn"
                                     [attr.data-testid]="'add-content-watcher-reconnect-btn-' + watcher.id"
-                                    title="Browser needs permission again (read + delete) for this folder"
+                                    [title]="'ADD_CONTENT.WATCHERS.RECONNECT_TOOLTIP' | translate"
                                     (click)="reconnectWatcher(watcher)">
-                                    Reconnect
+                                    {{ 'ADD_CONTENT.WATCHERS.RECONNECT' | translate }}
                                 </button>
                             }
 
@@ -566,20 +561,20 @@
 
                                 @if (activity.current) {
                                     <span class="tag purple" [attr.data-testid]="'add-content-watcher-activity-' + watcher.id" [attr.title]="activity.current">
-                                        {{ activity.stage === 'indexing' ? 'AI indexing…' : 'Uploading…' }}
+                                        {{ (activity.stage === 'indexing' ? 'ADD_CONTENT.WATCHERS.AI_INDEXING' : 'ADD_CONTENT.WATCHERS.UPLOADING') | translate }}
                                         @if (activity.pending > 0) {
-                                            ({{ activity.pending }} queued)
+                                            ({{ 'ADD_CONTENT.WATCHERS.QUEUED' | translate: { count: activity.pending } }})
                                         }
                                     </span>
                                 }
 
                                 @if (activity.filed > 0) {
                                     <span class="tag success" [attr.data-testid]="'add-content-watcher-filed-count-' + watcher.id">
-                                        {{ activity.filed }} filed
+                                        {{ 'ADD_CONTENT.WATCHERS.FILED' | translate: { count: activity.filed } }}
                                     </span>
                                 } @else if (activity.uploaded > 0 && !activity.needsReview.length) {
                                     <span class="tag success" [attr.data-testid]="'add-content-watcher-uploaded-count-' + watcher.id">
-                                        {{ activity.uploaded }} uploaded
+                                        {{ 'ADD_CONTENT.WATCHERS.UPLOADED' | translate: { count: activity.uploaded } }}
                                     </span>
                                 }
 
@@ -588,9 +583,9 @@
                                         type="button"
                                         class="new-files-btn"
                                         [attr.data-testid]="'add-content-watcher-need-review-btn-' + watcher.id"
-                                        title="Open the Filing page"
+                                        [title]="'ADD_CONTENT.WATCHERS.OPEN_FILING' | translate"
                                         (click)="goToFiling()">
-                                        {{ activity.needsReview.length }} need review →
+                                        {{ 'ADD_CONTENT.WATCHERS.NEED_REVIEW' | translate: { count: activity.needsReview.length } }}
                                     </button>
                                 }
 
@@ -600,7 +595,7 @@
                                         class="new-files-btn"
                                         [attr.data-testid]="'add-content-watcher-retry-failed-btn-' + watcher.id"
                                         (click)="retryFailed(watcher)">
-                                        {{ activity.failed.length }} failed – Retry
+                                        {{ 'ADD_CONTENT.WATCHERS.FAILED_RETRY' | translate: { count: activity.failed.length } }}
                                     </button>
                                 }
 
@@ -609,7 +604,7 @@
                         </div>
 
                         @if (activityFor(watcher.id).needsReview.length) {
-                            <ul class="ready-file-list" [attr.data-testid]="'add-content-watcher-review-list-' + watcher.id" aria-label="Files that need review in the Filing page">
+                            <ul class="ready-file-list" [attr.data-testid]="'add-content-watcher-review-list-' + watcher.id" [attr.aria-label]="'ADD_CONTENT.WATCHERS.REVIEW_LIST_LABEL' | translate">
                                 @for (item of activityFor(watcher.id).needsReview; track item.name) {
                                     <li [attr.data-testid]="'add-content-watcher-review-item-' + watcher.id + '--' + item.name">{{ item.name }} — {{ item.reason }}</li>
                                 }
@@ -617,7 +612,7 @@
                         }
 
                         @if (activityFor(watcher.id).failed.length) {
-                            <ul class="ready-file-list" [attr.data-testid]="'add-content-watcher-failed-list-' + watcher.id" aria-label="Files that failed to upload">
+                            <ul class="ready-file-list" [attr.data-testid]="'add-content-watcher-failed-list-' + watcher.id" [attr.aria-label]="'ADD_CONTENT.WATCHERS.FAILED_LIST_LABEL' | translate">
                                 @for (file of activityFor(watcher.id).failed; track file.name) {
                                     <li [attr.data-testid]="'add-content-watcher-failed-item-' + watcher.id + '--' + file.name">{{ file.name }}</li>
                                 }
@@ -629,7 +624,7 @@
                     } @empty {
 
                         <div class="watcher-empty" data-testid="add-content-watcher-empty">
-                            No filesystem watchers configured yet.
+                            {{ 'ADD_CONTENT.WATCHERS.EMPTY' | translate }}
                         </div>
 
                     }
