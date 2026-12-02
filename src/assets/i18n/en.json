@@ -4,7 +4,11 @@
     "CANCEL": "Cancel",
     "DELETE": "Delete",
     "UNPIN": "Unpin",
-    "RESET_LAYOUT": "Reset layout"
+    "RESET_LAYOUT": "Reset layout",
+    "OPEN": "Open",
+    "PREVIOUS": "Previous",
+    "NEXT": "Next",
+    "PAGE_OF": "Page {{current}} of {{total}}"
   },
   "LANGUAGE": {
     "LABEL": "Language",
@@ -76,6 +80,101 @@
     "MESSAGES": {
       "UNPIN_FAILED": "Unable to unpin report.",
       "UNPIN_ALL_FAILED": "Unable to unpin reports."
+    }
+  },
+  "MY_BOOKMARK": {
+    "TITLE": "My Bookmark",
+    "SUBTITLE": "Manage your bookmarks.",
+    "EDIT_BOOKMARK": "Edit Bookmark",
+    "STOP_EDITING": "Stop Editing",
+    "ADD_BOOKMARK": "Add Bookmark",
+    "ADD_SUBBOOKMARK": "Add Subbookmark",
+    "MY_DOCUMENTS": "My Documents",
+    "DOCUMENT_COUNT": "{{count}} documents",
+    "NO_BOOKMARKS": "No bookmarks yet. Use “Add Bookmark”.",
+    "NO_DOCUMENTS": "No documents in this bookmark yet.",
+    "SELECT_TO_START": "Select a bookmark or add a new one to get started.",
+    "ACTIONS": {
+      "EDIT_BOOKMARK": "Edit bookmark",
+      "DELETE_BOOKMARK": "Delete bookmark",
+      "EDIT_SUBBOOKMARK": "Edit subbookmark",
+      "DELETE_SUBBOOKMARK": "Delete subbookmark",
+      "SAVE_BOOKMARK_NAME": "Save bookmark name",
+      "SAVE_SUBBOOKMARK_NAME": "Save subbookmark name",
+      "CANCEL_EDITING": "Cancel editing",
+      "VIEW_DOCUMENT": "View document",
+      "REMOVE_BOOKMARK": "Remove bookmark",
+      "REMOVE_FROM_BOOKMARK": "Remove from this bookmark",
+      "UNSAVE": "Unsave",
+      "CLOSE_DIALOG": "Close dialog",
+      "CLOSE_PREVIEW": "Close preview"
+    },
+    "CREATE_DIALOG": {
+      "BOOKMARK_TITLE": "Create bookmark",
+      "SUBBOOKMARK_TITLE": "Create subbookmark",
+      "BOOKMARK_SUBTITLE": "Add a bookmark to organize saved items.",
+      "SUBBOOKMARK_SUBTITLE": "Choose a bookmark and name its subbookmark.",
+      "BOOKMARK_NAME": "Bookmark name",
+      "BOOKMARK_NAME_PLACEHOLDER": "Enter bookmark name",
+      "BOOKMARK_EXISTS": "Bookmark already exists.",
+      "PARENT_BOOKMARK": "Parent bookmark",
+      "SELECT_BOOKMARK": "Select a bookmark",
+      "SUBBOOKMARK_NAME": "Subbookmark name",
+      "SUBBOOKMARK_NAME_PLACEHOLDER": "Enter subbookmark name",
+      "CREATE_BOOKMARK_FIRST": "Create a bookmark first to add a subbookmark.",
+      "SUBBOOKMARK_EXISTS": "Subbookmark already exists in this bookmark."
+    },
+    "DELETE_DIALOG": {
+      "BOOKMARK_TITLE": "Delete bookmark?",
+      "SUBBOOKMARK_TITLE": "Delete subbookmark?",
+      "BOOKMARK_MESSAGE": "Deleting “{{name}}” removes this bookmark and its subbookmarks and {{count}} saved document references. Original documents will not be deleted.",
+      "SUBBOOKMARK_MESSAGE": "Deleting “{{name}}” removes this subbookmark and {{count}} saved document references. Original documents will not be deleted."
+    },
+    "TABS": {
+      "LABEL": "Document details",
+      "DOCUMENT": "Document",
+      "METADATA": "Metadata",
+      "HISTORY": "History"
+    },
+    "PDF": {
+      "PAGE_OF": "{{current}} of {{total}}",
+      "AUTO": "Auto",
+      "FIT": "Fit",
+      "LOADING_TITLE": "Loading document",
+      "LOADING_SUBTITLE": "Preparing document preview…",
+      "PLACEHOLDER_TITLE": "Click a file to preview",
+      "PLACEHOLDER_SUBTITLE": "Select a document from the list to preview it here."
+    },
+    "METADATA": {
+      "NO_SELECTION": "Select a document to view metadata.",
+      "LOADING": "Loading metadata…",
+      "DOC_ID": "Doc ID",
+      "EMPTY": "No metadata fields found."
+    },
+    "HISTORY": {
+      "NO_SELECTION": "Select a document to view history.",
+      "LOADING": "Loading history…",
+      "EMPTY": "No history for this document yet.",
+      "UNKNOWN_USER": "Unknown",
+      "ACTIONS": {
+        "INGESTED": "Ingested",
+        "UPDATED": "Updated",
+        "READ": "Read",
+        "DOWNLOAD": "Download",
+        "ACTIVITY": "Activity"
+      }
+    },
+    "ERRORS": {
+      "BOOKMARK_NAME_EMPTY": "Bookmark name cannot be empty.",
+      "BOOKMARK_NAME_EXISTS": "A bookmark with this name already exists.",
+      "SUBBOOKMARK_NAME_EMPTY": "Subbookmark name cannot be empty.",
+      "SUBBOOKMARK_NAME_EXISTS": "A subbookmark with this name already exists.",
+      "METADATA_UNAVAILABLE": "Document metadata is unavailable.",
+      "TYPE_METADATA_UNAVAILABLE": "Document type metadata is unavailable.",
+      "METADATA_LOAD_FAILED": "Unable to load document metadata.",
+      "HISTORY_LOAD_FAILED": "Unable to load document history.",
+      "INVALID_DOCUMENT_ID": "No valid document id for this file.",
+      "NOT_A_PDF": "This file is not a PDF and cannot be opened in the PDF viewer."
     }
   }
 }

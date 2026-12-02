@@ -5,6 +5,7 @@ import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
 import { ExternalLink, Eye, FileText, LucideAngularModule, Trash2, Plus, Folder, FolderTree, Pencil, Check, X, Bookmark } from 'lucide-angular';
 import { BookmarkService } from '../../../service/BookmarkService/bookmark-service';
 import { CoreApiService } from '../../../service/CoreApiService/core-api-service';
+import { TranslateModule } from '@ngx-translate/core';
 
 export interface BookmarkFile {
   id: string;
@@ -38,7 +39,7 @@ type BookmarkDeleteTarget =
 @Component({
   selector: 'app-my-bookmark',
   standalone: true,
-  imports: [CommonModule, NgxExtendedPdfViewerModule, LucideAngularModule],
+  imports: [CommonModule, NgxExtendedPdfViewerModule, LucideAngularModule, TranslateModule],
   templateUrl: './my-bookmark.html',
   styleUrl: './my-bookmark.scss'
 })
@@ -213,11 +214,11 @@ export class MyBookmark implements OnInit, OnDestroy {
     event?.stopPropagation();
     const name = this.editName().trim();
     if (!name) {
-      this.editError.set('Bookmark name cannot be empty.');
+      this.editError.set('MY_BOOKMARK.ERRORS.BOOKMARK_NAME_EMPTY');
       return;
     }
     if (this.bookmarkRenameExists(folder) || !this.bookmarkService.renameFolder(folder, name)) {
-      if (name !== folder) this.editError.set('A bookmark with this name already exists.');
+      if (name !== folder) this.editError.set('MY_BOOKMARK.ERRORS.BOOKMARK_NAME_EXISTS');
       else this.cancelEdit();
       return;
     }
@@ -239,12 +240,12 @@ export class MyBookmark implements OnInit, OnDestroy {
     event?.stopPropagation();
     const name = this.editName().trim();
     if (!name) {
-      this.editError.set('Subbookmark name cannot be empty.');
+      this.editError.set('MY_BOOKMARK.ERRORS.SUBBOOKMARK_NAME_EMPTY');
       return;
     }
     if (this.subbookmarkRenameExists(folder, subfolder) ||
         !this.bookmarkService.renameSubfolder(folder, subfolder, name)) {
-      if (name !== subfolder) this.editError.set('A subbookmark with this name already exists.');
+      if (name !== subfolder) this.editError.set('MY_BOOKMARK.ERRORS.SUBBOOKMARK_NAME_EXISTS');
       else this.cancelEdit();
       return;
     }
@@ -410,7 +411,7 @@ export class MyBookmark implements OnInit, OnDestroy {
         const doc = info?.metadata;
         if (!doc) {
           this.metadataFields.set([]);
-          this.metadataError.set('Document metadata is unavailable.');
+          this.metadataError.set('MY_BOOKMARK.ERRORS.METADATA_UNAVAILABLE');
           this.loadingMetadata.set(false);
           this.metadataLoadedFor = file.id;
           return;
@@ -419,7 +420,7 @@ export class MyBookmark implements OnInit, OnDestroy {
         const documentTypeId =doc.Y_METADATA_FORM_ID ??  doc.Y_METADATA_FORM ?? file.docType;
         if (!documentTypeId) {
           this.metadataFields.set([]);
-          this.metadataError.set('Document type metadata is unavailable.');
+          this.metadataError.set('MY_BOOKMARK.ERRORS.TYPE_METADATA_UNAVAILABLE');
           this.loadingMetadata.set(false);
           this.metadataLoadedFor = file.id;
           return;
@@ -440,7 +441,7 @@ export class MyBookmark implements OnInit, OnDestroy {
           error: err => {
             console.error('Failed to load document metadata fields', err);
             this.metadataFields.set([]);
-            this.metadataError.set('Unable to load document metadata.');
+            this.metadataError.set('MY_BOOKMARK.ERRORS.METADATA_LOAD_FAILED');
             this.loadingMetadata.set(false);
             this.metadataLoadedFor = file.id;
           }
@@ -449,7 +450,7 @@ export class MyBookmark implements OnInit, OnDestroy {
       error: err => {
         console.error('Failed to load document metadata', err);
         this.metadataFields.set([]);
-        this.metadataError.set('Unable to load document metadata.');
+        this.metadataError.set('MY_BOOKMARK.ERRORS.METADATA_LOAD_FAILED');
         this.loadingMetadata.set(false);
         this.metadataLoadedFor = file.id;
       }
@@ -483,7 +484,7 @@ export class MyBookmark implements OnInit, OnDestroy {
       next: entries => {
         this.historyEntries.set((entries ?? []).map(entry => ({
           created: entry.created ?? '',
-          user: entry.user ?? 'Unknown',
+          user: entry.user ?? '',
           action: entry.action ?? 'Activity',
           summary: entry.summary ?? '',
           fields: this.getHistoryFields(entry.entry)
@@ -494,7 +495,7 @@ export class MyBookmark implements OnInit, OnDestroy {
       error: err => {
         console.error('Failed to load document history', err);
         this.historyEntries.set([]);
-        this.historyError.set('Unable to load document history.');
+        this.historyError.set('MY_BOOKMARK.ERRORS.HISTORY_LOAD_FAILED');
         this.loadingHistory.set(false);
         this.historyLoadedFor = file.id;
       }
@@ -513,10 +514,11 @@ export class MyBookmark implements OnInit, OnDestroy {
 
   historyActionLabel(action: string): string {
     const labels: Record<string, string> = {
-      injestDoc: 'Ingested',
-      updateMetaData: 'Updated',
-      readDoc: 'Read',
-      downloadDoc: 'Download'
+      injestDoc: 'MY_BOOKMARK.HISTORY.ACTIONS.INGESTED',
+      updateMetaData: 'MY_BOOKMARK.HISTORY.ACTIONS.UPDATED',
+      readDoc: 'MY_BOOKMARK.HISTORY.ACTIONS.READ',
+      downloadDoc: 'MY_BOOKMARK.HISTORY.ACTIONS.DOWNLOAD',
+      Activity: 'MY_BOOKMARK.HISTORY.ACTIONS.ACTIVITY'
     };
     return labels[action] ?? action;
   }
@@ -547,12 +549,12 @@ export class MyBookmark implements OnInit, OnDestroy {
     this.rotation.set(0);
 
     if (!documentId || Number.isNaN(documentId)) {
-      this.pdfError.set('No valid document id for this file.');
+      this.pdfError.set('MY_BOOKMARK.ERRORS.INVALID_DOCUMENT_ID');
       return;
     }
 
     if (!file.fileName?.toLowerCase().endsWith('.pdf')) {
-      this.pdfError.set('This file is not a PDF and cannot be opened in the PDF viewer.');
+      this.pdfError.set('MY_BOOKMARK.ERRORS.NOT_A_PDF');
       return;
     }
 

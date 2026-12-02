@@ -4,7 +4,11 @@
     "CANCEL": "Abbrechen",
     "DELETE": "Löschen",
     "UNPIN": "Anheftung aufheben",
-    "RESET_LAYOUT": "Layout zurücksetzen"
+    "RESET_LAYOUT": "Layout zurücksetzen",
+    "OPEN": "Öffnen",
+    "PREVIOUS": "Zurück",
+    "NEXT": "Weiter",
+    "PAGE_OF": "Seite {{current}} von {{total}}"
   },
   "LANGUAGE": {
     "LABEL": "Sprache",
@@ -76,6 +80,101 @@
     "MESSAGES": {
       "UNPIN_FAILED": "Anheftung des Berichts konnte nicht aufgehoben werden.",
       "UNPIN_ALL_FAILED": "Anheftungen konnten nicht aufgehoben werden."
+    }
+  },
+  "MY_BOOKMARK": {
+    "TITLE": "Meine Lesezeichen",
+    "SUBTITLE": "Verwalten Sie Ihre Lesezeichen.",
+    "EDIT_BOOKMARK": "Lesezeichen bearbeiten",
+    "STOP_EDITING": "Bearbeitung beenden",
+    "ADD_BOOKMARK": "Lesezeichen hinzufügen",
+    "ADD_SUBBOOKMARK": "Unterlesezeichen hinzufügen",
+    "MY_DOCUMENTS": "Meine Dokumente",
+    "DOCUMENT_COUNT": "{{count}} Dokumente",
+    "NO_BOOKMARKS": "Noch keine Lesezeichen. Verwenden Sie „Lesezeichen hinzufügen“.",
+    "NO_DOCUMENTS": "Noch keine Dokumente in diesem Lesezeichen.",
+    "SELECT_TO_START": "Wählen Sie ein Lesezeichen aus oder fügen Sie ein neues hinzu, um zu beginnen.",
+    "ACTIONS": {
+      "EDIT_BOOKMARK": "Lesezeichen bearbeiten",
+      "DELETE_BOOKMARK": "Lesezeichen löschen",
+      "EDIT_SUBBOOKMARK": "Unterlesezeichen bearbeiten",
+      "DELETE_SUBBOOKMARK": "Unterlesezeichen löschen",
+      "SAVE_BOOKMARK_NAME": "Lesezeichennamen speichern",
+      "SAVE_SUBBOOKMARK_NAME": "Unterlesezeichennamen speichern",
+      "CANCEL_EDITING": "Bearbeitung abbrechen",
+      "VIEW_DOCUMENT": "Dokument anzeigen",
+      "REMOVE_BOOKMARK": "Lesezeichen entfernen",
+      "REMOVE_FROM_BOOKMARK": "Aus diesem Lesezeichen entfernen",
+      "UNSAVE": "Entfernen",
+      "CLOSE_DIALOG": "Dialog schließen",
+      "CLOSE_PREVIEW": "Vorschau schließen"
+    },
+    "CREATE_DIALOG": {
+      "BOOKMARK_TITLE": "Lesezeichen erstellen",
+      "SUBBOOKMARK_TITLE": "Unterlesezeichen erstellen",
+      "BOOKMARK_SUBTITLE": "Fügen Sie ein Lesezeichen hinzu, um gespeicherte Elemente zu organisieren.",
+      "SUBBOOKMARK_SUBTITLE": "Wählen Sie ein Lesezeichen und benennen Sie sein Unterlesezeichen.",
+      "BOOKMARK_NAME": "Name des Lesezeichens",
+      "BOOKMARK_NAME_PLACEHOLDER": "Namen des Lesezeichens eingeben",
+      "BOOKMARK_EXISTS": "Lesezeichen existiert bereits.",
+      "PARENT_BOOKMARK": "Übergeordnetes Lesezeichen",
+      "SELECT_BOOKMARK": "Lesezeichen auswählen",
+      "SUBBOOKMARK_NAME": "Name des Unterlesezeichens",
+      "SUBBOOKMARK_NAME_PLACEHOLDER": "Namen des Unterlesezeichens eingeben",
+      "CREATE_BOOKMARK_FIRST": "Erstellen Sie zuerst ein Lesezeichen, um ein Unterlesezeichen hinzuzufügen.",
+      "SUBBOOKMARK_EXISTS": "Unterlesezeichen existiert in diesem Lesezeichen bereits."
+    },
+    "DELETE_DIALOG": {
+      "BOOKMARK_TITLE": "Lesezeichen löschen?",
+      "SUBBOOKMARK_TITLE": "Unterlesezeichen löschen?",
+      "BOOKMARK_MESSAGE": "Durch das Löschen von „{{name}}“ werden dieses Lesezeichen, seine Unterlesezeichen und {{count}} gespeicherte Dokumentverweise entfernt. Die Originaldokumente werden nicht gelöscht.",
+      "SUBBOOKMARK_MESSAGE": "Durch das Löschen von „{{name}}“ werden dieses Unterlesezeichen und {{count}} gespeicherte Dokumentverweise entfernt. Die Originaldokumente werden nicht gelöscht."
+    },
+    "TABS": {
+      "LABEL": "Dokumentdetails",
+      "DOCUMENT": "Dokument",
+      "METADATA": "Metadaten",
+      "HISTORY": "Verlauf"
+    },
+    "PDF": {
+      "PAGE_OF": "{{current}} von {{total}}",
+      "AUTO": "Auto",
+      "FIT": "Anpassen",
+      "LOADING_TITLE": "Dokument wird geladen",
+      "LOADING_SUBTITLE": "Dokumentvorschau wird vorbereitet…",
+      "PLACEHOLDER_TITLE": "Klicken Sie auf eine Datei für die Vorschau",
+      "PLACEHOLDER_SUBTITLE": "Wählen Sie ein Dokument aus der Liste aus, um hier eine Vorschau anzuzeigen."
+    },
+    "METADATA": {
+      "NO_SELECTION": "Wählen Sie ein Dokument aus, um die Metadaten anzuzeigen.",
+      "LOADING": "Metadaten werden geladen…",
+      "DOC_ID": "Dok.-ID",
+      "EMPTY": "Keine Metadatenfelder gefunden."
+    },
+    "HISTORY": {
+      "NO_SELECTION": "Wählen Sie ein Dokument aus, um den Verlauf anzuzeigen.",
+      "LOADING": "Verlauf wird geladen…",
+      "EMPTY": "Noch kein Verlauf für dieses Dokument.",
+      "UNKNOWN_USER": "Unbekannt",
+      "ACTIONS": {
+        "INGESTED": "Aufgenommen",
+        "UPDATED": "Aktualisiert",
+        "READ": "Gelesen",
+        "DOWNLOAD": "Heruntergeladen",
+        "ACTIVITY": "Aktivität"
+      }
+    },
+    "ERRORS": {
+      "BOOKMARK_NAME_EMPTY": "Der Lesezeichenname darf nicht leer sein.",
+      "BOOKMARK_NAME_EXISTS": "Ein Lesezeichen mit diesem Namen existiert bereits.",
+      "SUBBOOKMARK_NAME_EMPTY": "Der Unterlesezeichenname darf nicht leer sein.",
+      "SUBBOOKMARK_NAME_EXISTS": "Ein Unterlesezeichen mit diesem Namen existiert bereits.",
+      "METADATA_UNAVAILABLE": "Dokumentmetadaten sind nicht verfügbar.",
+      "TYPE_METADATA_UNAVAILABLE": "Metadaten des Dokumenttyps sind nicht verfügbar.",
+      "METADATA_LOAD_FAILED": "Dokumentmetadaten konnten nicht geladen werden.",
+      "HISTORY_LOAD_FAILED": "Dokumentverlauf konnte nicht geladen werden.",
+      "INVALID_DOCUMENT_ID": "Keine gültige Dokument-ID für diese Datei.",
+      "NOT_A_PDF": "Diese Datei ist kein PDF und kann nicht im PDF-Viewer geöffnet werden."
     }
   }
 }
