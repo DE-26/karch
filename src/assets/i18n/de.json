@@ -176,5 +176,74 @@
       "INVALID_DOCUMENT_ID": "Keine gültige Dokument-ID für diese Datei.",
       "NOT_A_PDF": "Diese Datei ist kein PDF und kann nicht im PDF-Viewer geöffnet werden."
     }
+  },
+  "ADD_CONTENT": {
+    "TITLE": "Inhalte hinzufügen",
+    "SUBTITLE": "Legen Sie Dokumente per Drag & Drop ab oder verwalten Sie Dateisystem-Überwachungen und den API-Aufnahmedienst.",
+    "UPLOAD": {
+      "TITLE": "Dokumente hochladen",
+      "SUBTITLE": "Ziehen Sie mehrere Dokumente hierher oder wählen Sie sie auf Ihrem Gerät aus.",
+      "DROP_TITLE": "Dokumente ablegen, um Inhalte hinzuzufügen",
+      "SUPPORTED": "PDF-, Bild-, Video-, Word- und EML-Dateien werden unterstützt.",
+      "BROWSE": "Dokumente durchsuchen",
+      "QUEUE_LABEL": "Ablagewarteschlange nach dem Hinzufügen von Dokumenten öffnen",
+      "QUEUE_HINT": "Leitet Uploads an die Ablage weiter, damit Sie als Nächstes Metadaten indizieren können.",
+      "READY_TO_ADD": "Bereit zum Hinzufügen ({{count}})",
+      "ADD_DOCUMENTS": "Dokumente hinzufügen",
+      "UNSUPPORTED_TYPE": "Nicht unterstützter Dateityp: {{names}}"
+    },
+    "API": {
+      "TITLE": "API-Aufnahmedienst",
+      "SUBTITLE": "Endpunkt, der von Power Automate, Zapier und anderen Konnektoren verwendet wird.",
+      "LIVE": "Live",
+      "HEALTHY": "Grün · Fehlerfrei",
+      "UPTIME": "99,98 % Verfügbarkeit",
+      "LAST_INGEST": "Letzte erfolgreiche Aufnahme · vor 2 Minuten · Warteschlangentiefe 0"
+    },
+    "WATCHERS": {
+      "TITLE": "Dateisystem-Überwachungen",
+      "SUBTITLE": "Überwachte Ordner, die Aufnahmewarteschlangen nach Dokumenttyp speisen.",
+      "ADD_QUEUE": "Warteschlange hinzufügen",
+      "EMPTY": "Noch keine Dateisystem-Überwachungen konfiguriert.",
+      "FOLDER_TOOLTIP": "Ordner: {{name}}",
+      "AI_ENABLED": "KI-aktiviert",
+      "MANUAL_INDEX": "Manuelle Indizierung",
+      "AUTO_FILE_ON": "Automatisch ablegen: EIN",
+      "AUTO_FILE_OFF": "Automatisch ablegen: AUS",
+      "AUTO_FILE_ON_TOOLTIP": "Dateien werden automatisch abgelegt. Klicken Sie, um sie stattdessen an die Ablageseite zu senden.",
+      "AUTO_FILE_OFF_TOOLTIP": "Dateien warten auf der Ablageseite. Klicken Sie, um sie automatisch abzulegen.",
+      "RECONNECT": "Erneut verbinden",
+      "RECONNECT_TOOLTIP": "Der Browser benötigt erneut die Berechtigung (Lesen + Löschen) für diesen Ordner",
+      "AI_INDEXING": "KI-Indizierung…",
+      "UPLOADING": "Wird hochgeladen…",
+      "QUEUED": "{{count}} in der Warteschlange",
+      "FILED": "{{count}} abgelegt",
+      "UPLOADED": "{{count}} hochgeladen",
+      "NEED_REVIEW": "{{count}} zu prüfen →",
+      "OPEN_FILING": "Ablageseite öffnen",
+      "FAILED_RETRY": "{{count}} fehlgeschlagen – Wiederholen",
+      "REVIEW_LIST_LABEL": "Dateien, die auf der Ablageseite geprüft werden müssen",
+      "FAILED_LIST_LABEL": "Dateien, die nicht hochgeladen werden konnten",
+      "COPY_FAILED": "Die Datei konnte für die KI-Indizierung nicht gelesen werden."
+    },
+    "STATUS": {
+      "Healthy": "Fehlerfrei",
+      "Idle": "Inaktiv",
+      "Error": "Fehler"
+    },
+    "FORM": {
+      "TITLE": "Neue Dateisystem-Warteschlange",
+      "LOCATION": "Speicherort",
+      "LOCATION_TOOLTIP": "Wählen Sie den Ordner nur über „Durchsuchen“ aus",
+      "LOCATION_PLACEHOLDER": "Durchsuchen, um einen Ordnerpfad auszuwählen",
+      "BROWSE": "Durchsuchen",
+      "LOCATION_REQUIRED": "Ein Ordnerpfad ist erforderlich.",
+      "DOC_TYPE": "Dokumenttyp",
+      "SELECT_DOC_TYPE": "Dokumenttyp auswählen...",
+      "AI_LABEL": "Automatisch mit KI indizieren",
+      "AUTO_FILE_LABEL": "Datensätze automatisch ablegen (Ablageseite überspringen)",
+      "AUTO_FILE_NOTE": "Hinweis: Hochgeladene Dateien werden per KI indiziert und automatisch abgelegt. Dateien mit fehlenden Pflichtfeldern warten zur Prüfung auf der Ablageseite.",
+      "CREATE": "Warteschlange erstellen"
+    }
   }
 }

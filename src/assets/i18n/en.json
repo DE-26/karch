@@ -176,5 +176,74 @@
       "INVALID_DOCUMENT_ID": "No valid document id for this file.",
       "NOT_A_PDF": "This file is not a PDF and cannot be opened in the PDF viewer."
     }
+  },
+  "ADD_CONTENT": {
+    "TITLE": "Add Content",
+    "SUBTITLE": "Drop documents in, or manage filesystem watchers and the API ingestion service.",
+    "UPLOAD": {
+      "TITLE": "Upload Documents",
+      "SUBTITLE": "Drag multiple Documents here or browse from your device.",
+      "DROP_TITLE": "Drop Documents to add content",
+      "SUPPORTED": "PDF, images, video, Word and EML files supported.",
+      "BROWSE": "Browse Documents",
+      "QUEUE_LABEL": "Open Filing Queue after adding documents",
+      "QUEUE_HINT": "Sends uploads into Filing so you can index metadata next.",
+      "READY_TO_ADD": "Ready to add ({{count}})",
+      "ADD_DOCUMENTS": "Add Documents",
+      "UNSUPPORTED_TYPE": "Unsupported file type: {{names}}"
+    },
+    "API": {
+      "TITLE": "API Ingestion Service",
+      "SUBTITLE": "Endpoint used by Power Automate, Zapier and other connectors.",
+      "LIVE": "Live",
+      "HEALTHY": "Green · Healthy",
+      "UPTIME": "99.98% uptime",
+      "LAST_INGEST": "Last successful ingest · 2 minutes ago · Queue depth 0"
+    },
+    "WATCHERS": {
+      "TITLE": "Filesystem Watchers",
+      "SUBTITLE": "Watched folders that feed ingestion queues by document type.",
+      "ADD_QUEUE": "Add Queue",
+      "EMPTY": "No filesystem watchers configured yet.",
+      "FOLDER_TOOLTIP": "Folder: {{name}}",
+      "AI_ENABLED": "AI-enabled",
+      "MANUAL_INDEX": "Manual index",
+      "AUTO_FILE_ON": "Auto-file: ON",
+      "AUTO_FILE_OFF": "Auto-file: OFF",
+      "AUTO_FILE_ON_TOOLTIP": "Files are filed automatically. Click to send them to the Filing page instead.",
+      "AUTO_FILE_OFF_TOOLTIP": "Files wait in the Filing page. Click to file them automatically.",
+      "RECONNECT": "Reconnect",
+      "RECONNECT_TOOLTIP": "Browser needs permission again (read + delete) for this folder",
+      "AI_INDEXING": "AI indexing…",
+      "UPLOADING": "Uploading…",
+      "QUEUED": "{{count}} queued",
+      "FILED": "{{count}} filed",
+      "UPLOADED": "{{count}} uploaded",
+      "NEED_REVIEW": "{{count}} need review →",
+      "OPEN_FILING": "Open the Filing page",
+      "FAILED_RETRY": "{{count}} failed – Retry",
+      "REVIEW_LIST_LABEL": "Files that need review in the Filing page",
+      "FAILED_LIST_LABEL": "Files that failed to upload",
+      "COPY_FAILED": "Could not read the file for AI indexing."
+    },
+    "STATUS": {
+      "Healthy": "Healthy",
+      "Idle": "Idle",
+      "Error": "Error"
+    },
+    "FORM": {
+      "TITLE": "New filesystem queue",
+      "LOCATION": "Location",
+      "LOCATION_TOOLTIP": "Select the folder using Browse only",
+      "LOCATION_PLACEHOLDER": "Browse to choose a folder path",
+      "BROWSE": "Browse",
+      "LOCATION_REQUIRED": "A folder path is required.",
+      "DOC_TYPE": "Document type",
+      "SELECT_DOC_TYPE": "Select document type...",
+      "AI_LABEL": "Auto-index with AI",
+      "AUTO_FILE_LABEL": "Auto-file records (skip the Filing page)",
+      "AUTO_FILE_NOTE": "Note : Uploaded files are AI-indexed and filed automatically. Files with missing required fields wait in the Filing page for review.",
+      "CREATE": "Create Queue"
+    }
   }
 }
