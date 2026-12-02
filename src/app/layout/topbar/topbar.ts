@@ -12,12 +12,14 @@ import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validatio
 import { ToastService } from '../../../service/ToastService/toast-service';
 import { UserService } from '../../../service/UserService/user.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslateModule } from '@ngx-translate/core';
+import { LanguageService, Lang } from '../../core/language.service';
 
  
 @Component({
   selector: 'app-topbar',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule,ReactiveFormsModule],
+  imports: [CommonModule, LucideAngularModule, ReactiveFormsModule, TranslateModule],
   templateUrl: './topbar.html',
   styleUrl: './topbar.scss'
 })
@@ -46,6 +48,7 @@ export class Topbar implements OnInit {
   private readonly userService = inject(UserService);
   private readonly toastService = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
+  readonly lang = inject(LanguageService);
 
   readonly productName = this.coreApiService.brandingProductName;
   readonly logoUrl = this.coreApiService.brandingLogo;
@@ -282,6 +285,10 @@ private getGroqSearchErrorMessage(err: any): string {
     this.router.navigate(['/login']);
   }
  
+  onLanguageChange(value: string): void {
+    this.lang.use(value as Lang);
+  }
+
   goToRecords(): void {
     this.router.navigate(['/records']);
   }

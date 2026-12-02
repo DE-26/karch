@@ -1,8 +1,19 @@
 {
   "COMMON": {
+    "SAVE": "Save",
     "CANCEL": "Cancel",
+    "DELETE": "Delete",
     "UNPIN": "Unpin",
     "RESET_LAYOUT": "Reset layout"
+  },
+  "LANGUAGE": {
+    "LABEL": "Language",
+    "EN": "English",
+    "DE": "Deutsch"
+  },
+  "TOPBAR": {
+    "MESSAGES": "Messages",
+    "SETTINGS": "Settings"
   },
   "DASHBOARD": {
     "TITLE": "Dashboard",

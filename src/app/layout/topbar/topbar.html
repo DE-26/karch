@@ -7,14 +7,23 @@
     <img class="mobile-logo" data-testid="topbar-mobile-logo" [src]="logoUrl()" alt="Logo">
 
   <div class="topbar-actions" data-testid="topbar-actions">
-    <button class="icon-btn" type="button" (click)="goToMessages()" data-testid="topbar-messages-btn" data-tooltip="Messages">
+    <select class="lang-select"
+            data-testid="topbar-language-select"
+            [value]="lang.current"
+            (change)="onLanguageChange($any($event.target).value)"
+            [attr.aria-label]="'LANGUAGE.LABEL' | translate">
+      <option value="en">{{ 'LANGUAGE.EN' | translate }}</option>
+      <option value="de">{{ 'LANGUAGE.DE' | translate }}</option>
+    </select>
+
+    <button class="icon-btn" type="button" (click)="goToMessages()" data-testid="topbar-messages-btn" [attr.data-tooltip]="'TOPBAR.MESSAGES' | translate">
       <lucide-icon [img]="Bell" [size]="18"></lucide-icon>
       @if (notificationCount() > 0) {
         <span class="badge" data-testid="topbar-notification-badge">{{ notificationCount() }}</span>
       }
     </button>
 
-    <button class="icon-btn" type="button" (click)="onSettingsClick()" data-tooltip="Settings" data-testid="topbar-settings-btn">
+    <button class="icon-btn" type="button" (click)="onSettingsClick()" [attr.data-tooltip]="'TOPBAR.SETTINGS' | translate" data-testid="topbar-settings-btn">
       <lucide-icon [img]="Settings" [size]="18"></lucide-icon>
     </button>
 
