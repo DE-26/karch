@@ -1,14 +1,13 @@
 <div class="page-header main-page-header" data-testid="filing-header">
     <div class="filing-header-row" data-testid="filing-header-row">
         <div class="filing-header-copy" data-testid="filing-header-copy">
-            <h2 data-testid="filing-title">Filing</h2>
+            <h2 data-testid="filing-title">{{ 'FILING.TITLE' | translate }}</h2>
 
             <p data-testid="filing-subtitle" *ngIf="filteredDocuments().length > 0">
-                Choose a document type, complete required metadata, then file into the RMS.
-                {{ filteredDocuments().length }} awaiting classification.
+                {{ 'FILING.SUBTITLE' | translate: { count: filteredDocuments().length } }}
             </p>
 
-            <p data-testid="filing-empty-message" *ngIf="filteredDocuments().length === 0">No records awaiting filing.</p>
+            <p data-testid="filing-empty-message" *ngIf="filteredDocuments().length === 0">{{ 'FILING.EMPTY' | translate }}</p>
         </div>
 
         <div class="filing-header-actions" data-testid="filing-header-actions" *ngIf="WORKFLOW">
@@ -20,7 +19,7 @@
                 [disabled]="!selected() || !selected()?.documentTypeId"
                 (click)="openWorkflowCreator()">
                 <lucide-icon [img]="Workflow" [size]="15"></lucide-icon>
-                <span>{{ workflowConfigured() ? 'Edit Workflow' : 'Start Workflow' }}</span>
+                <span>{{ (workflowConfigured() ? 'FILING.EDIT_WORKFLOW' : 'FILING.START_WORKFLOW') | translate }}</span>
             </button>
         </div>
     </div>
@@ -35,19 +34,19 @@
 
     <!-- PHONE TABS -->
     <div class="mobile-tabs-wrap" data-testid="filing-mobile-tabs-wrap">
-        <div class="mobile-tabs" data-testid="filing-mobile-tabs" role="tablist" aria-label="Filing sections">
-            <button type="button" role="tab" [class.active]="mobileTab() === 'queue'" [attr.aria-selected]="mobileTab() === 'queue'" data-testid="filing-mobile-queue-tab" (click)="mobileTab.set('queue')">Queue</button>
-            <button type="button" role="tab" [class.active]="mobileTab() === 'metadata'" [attr.aria-selected]="mobileTab() === 'metadata'" [disabled]="!selected()" data-testid="filing-mobile-metadata-tab" (click)="mobileTab.set('metadata')">Metadata</button>
+        <div class="mobile-tabs" data-testid="filing-mobile-tabs" role="tablist" [attr.aria-label]="'FILING.TABS.LABEL' | translate">
+            <button type="button" role="tab" [class.active]="mobileTab() === 'queue'" [attr.aria-selected]="mobileTab() === 'queue'" data-testid="filing-mobile-queue-tab" (click)="mobileTab.set('queue')">{{ 'FILING.TABS.QUEUE' | translate }}</button>
+            <button type="button" role="tab" [class.active]="mobileTab() === 'metadata'" [attr.aria-selected]="mobileTab() === 'metadata'" [disabled]="!selected()" data-testid="filing-mobile-metadata-tab" (click)="mobileTab.set('metadata')">{{ 'FILING.TABS.METADATA' | translate }}</button>
         </div>
     </div>
 
 
     <!-- LEFT PANEL -->
-    <aside class="queue-panel" data-testid="filing-queue-panel" aria-label="Records to File" [style.flexBasis.px]="queueWidth()">
+    <aside class="queue-panel" data-testid="filing-queue-panel" [attr.aria-label]="'FILING.QUEUE.TITLE' | translate" [style.flexBasis.px]="queueWidth()">
         <div class="queue-header" data-testid="filing-queue-header">
             <div>
-                <h2 data-testid="filing-queue-title">Records to File</h2>
-                <p data-testid="filing-queue-count">{{ filteredDocuments().length }}  in queue</p>
+                <h2 data-testid="filing-queue-title">{{ 'FILING.QUEUE.TITLE' | translate }}</h2>
+                <p data-testid="filing-queue-count">{{ 'FILING.QUEUE.IN_QUEUE' | translate: { count: filteredDocuments().length } }}</p>
             </div>
         </div>
 
@@ -63,17 +62,17 @@
                         <div class="title-row">
                             <h4 [attr.data-testid]="'filing-queue-item-name-' + doc.id">{{ doc.name }}</h4>
                             <span class="card-health__badge" [attr.data-testid]="'filing-queue-item-ready-badge-' + doc.id" *ngIf="getDocHealth(doc).ready">
-                                <span class="badge-check">✓</span> Ready
+                                <span class="badge-check">✓</span> {{ 'FILING.QUEUE.READY' | translate }}
                             </span>
                             <span class="card-health__fraction" [attr.data-testid]="'filing-queue-item-fields-count-' + doc.id" *ngIf="doc.documentTypeId && !getDocHealth(doc).ready">
-                                {{ getDocHealth(doc).completed }}/{{ getDocHealth(doc).total }} fields
+                                {{ 'FILING.QUEUE.FIELDS_PROGRESS' | translate: { completed: getDocHealth(doc).completed, total: getDocHealth(doc).total } }}
                             </span>
                             <button
                                 type="button"
                                 class="delete-btn"
                                 [attr.data-testid]="'filing-queue-item-delete-btn-' + doc.id"
-                                aria-label="Delete pending document"
-                                title="Delete pending document"
+                                [attr.aria-label]="'FILING.QUEUE.DELETE_PENDING' | translate"
+                                [title]="'FILING.QUEUE.DELETE_PENDING' | translate"
                                 (click)="removeDocument(doc, $event)">
                                 <lucide-icon [img]="Trash2" [size]="16"></lucide-icon>
                             </button>
@@ -81,7 +80,7 @@
                         <p class="doc-meta" [attr.data-testid]="'filing-queue-item-meta-' + doc.id">
                             <span class="doc-type" [attr.data-testid]="'filing-queue-item-doc-type-' + doc.id" *ngIf="doc.documentType">{{ doc.documentType }}</span>
                             <span *ngIf="doc.documentType"> · </span>
-                            {{ doc.uploadedAt | date:'MMM d, y • h:mm a' }}
+                            {{ doc.uploadedAt | date:'MMM d, y • h:mm a':undefined:lang.current }}
                         </p>
                     </div>
                 </div>
@@ -99,7 +98,7 @@
         </div>
 
         <div class="queue-footer" data-testid="filing-queue-footer">
-            {{ filteredDocuments().length }} items
+            {{ 'FILING.QUEUE.ITEMS' | translate: { count: filteredDocuments().length } }}
         </div>
     </aside>
 
@@ -117,13 +116,13 @@
     <section class="viewer-panel" data-testid="filing-viewer-panel" style="flex:1 1 auto;">
         <div class="viewer-header" data-testid="filing-viewer-header">
             <div>
-                <h2 data-testid="filing-viewer-title">{{ selected()?.name || 'No Document Selected' }}</h2>
+                <h2 data-testid="filing-viewer-title">{{ selected()?.name || ('FILING.VIEWER.NO_DOCUMENT' | translate) }}</h2>
                 <p data-testid="filing-viewer-hint-choose-type" *ngIf="selected() && !selected()?.documentTypeId">
-                    Choose a document type in the metadata panel to begin indexing.
+                    {{ 'FILING.VIEWER.CHOOSE_TYPE_HINT' | translate }}
                 </p>
                 <p data-testid="filing-viewer-hint-select-text" *ngIf="selected()?.documentTypeId && fileKind() === 'pdf'">
-                    Select text mode: click or drag PDF text into
-                    <strong data-testid="filing-active-field-label">{{ activeFieldLabel() }}</strong>. Tab moves to the next field.
+                    {{ 'FILING.VIEWER.SELECT_TEXT_HINT' | translate }}
+                    <strong data-testid="filing-active-field-label">{{ activeFieldLabel() }}</strong>. {{ 'FILING.VIEWER.SELECT_TEXT_HINT_END' | translate }}
                 </p>
             </div>
 
@@ -139,7 +138,7 @@
                     [class.active-tool]="handToolActive()"
                     data-testid="filing-pdf-scroll-tool-btn" (click)="setHandTool(true)">
                     <lucide-icon [img]="Hand" size="16"></lucide-icon>
-                    <span>Scroll</span>
+                    <span>{{ 'FILING.PDF.SCROLL' | translate }}</span>
                 </button>
 
                 <button
@@ -147,14 +146,14 @@
                     [class.active-tool]="!handToolActive()"
                     data-testid="filing-pdf-select-text-tool-btn" (click)="setHandTool(false)">
                     <lucide-icon [img]="Type" size="16"></lucide-icon>
-                    <span>Select text</span>
+                    <span>{{ 'FILING.PDF.SELECT_TEXT' | translate }}</span>
                 </button>
             </div>
 
             <div class="toolbar-group search-group">
                 <button type="button" data-testid="filing-pdf-find-btn" [class.active-tool]="isSearchOpen()" (click)="toggleSearch()">
                     <lucide-icon [img]="Search" size="16"></lucide-icon>
-                    <span>Find</span>
+                    <span>{{ 'FILING.PDF.FIND' | translate }}</span>
                 </button>
             </div>
 
@@ -163,10 +162,10 @@
                     type="button"
                     [class.active-tool]="magnifierEnabled()"
                     [attr.aria-pressed]="magnifierEnabled()"
-                    [title]="magnifierEnabled() ? 'Turn magnifier off' : 'Turn magnifier on'"
+                    [title]="(magnifierEnabled() ? 'FILING.PDF.TURN_MAGNIFIER_OFF' : 'FILING.PDF.TURN_MAGNIFIER_ON') | translate"
                     data-testid="filing-pdf-magnifier-btn" (click)="toggleMagnifier()">
                     <lucide-icon [img]="ZoomIn" size="16"></lucide-icon>
-                    <span>Magnifier {{ magnifierEnabled() ? 'On' : 'Off' }}</span>
+                    <span>{{ (magnifierEnabled() ? 'FILING.PDF.MAGNIFIER_ON' : 'FILING.PDF.MAGNIFIER_OFF') | translate }}</span>
                 </button>
             </div>
 
@@ -183,7 +182,7 @@
                     (change)="goToPage($event)"
                     min="1">
 
-                <span data-testid="filing-pdf-total-pages">of {{ totalPages() > 0 ? totalPages() : '…' }}</span>
+                <span data-testid="filing-pdf-total-pages">{{ 'FILING.PDF.OF_TOTAL' | translate: { total: totalPages() > 0 ? totalPages() : '…' } }}</span>
 
                 <button type="button" data-testid="filing-pdf-next-page-btn" (click)="nextPage()">
                     <lucide-icon [img]="ChevronRight" size="18"></lucide-icon>
@@ -192,7 +191,7 @@
 
             <div class="toolbar-group zoom-group">
                 <button type="button" data-testid="filing-pdf-zoom-out-btn" (click)="zoomOut()">−</button>
-                <span data-testid="filing-pdf-zoom-level">{{ zoom() === 'auto' ? 'Auto' : zoom() + '%' }}</span>
+                <span data-testid="filing-pdf-zoom-level">{{ zoom() === 'auto' ? ('FILING.PDF.AUTO' | translate) : zoom() + '%' }}</span>
                 <button type="button" data-testid="filing-pdf-zoom-in-btn" (click)="zoomIn()">+</button>
             </div>
 
@@ -200,13 +199,13 @@
                 <button
                     type="button"
                     [class.active-tool]="fitActive()"
-                    aria-label="Fit to width"
+                    [attr.aria-label]="'FILING.PDF.FIT_TO_WIDTH' | translate"
                     data-testid="filing-pdf-fit-btn"
                     (click)="fitWidth()">
                     <lucide-icon class="fit-icon" [img]="Maximize2" size="16"></lucide-icon>
-                    <span class="fit-text">Fit</span>
+                    <span class="fit-text">{{ 'FILING.PDF.FIT' | translate }}</span>
                 </button>
-                <button type="button" data-testid="filing-pdf-rotate-btn" (click)="rotate()" title="Rotate">
+                <button type="button" data-testid="filing-pdf-rotate-btn" (click)="rotate()" [title]="'FILING.PDF.ROTATE' | translate">
                     <lucide-icon [img]="RotateCw" size="16"></lucide-icon>
                 </button>
             </div>
@@ -217,11 +216,11 @@
         <div class="pdf-toolbar" data-testid="filing-image-toolbar" *ngIf="fileKind() === 'image'">
             <div class="toolbar-group zoom-group">
                 <button type="button" data-testid="filing-image-zoom-out-btn" (click)="zoomOut()">−</button>
-                <span data-testid="filing-image-zoom-level">{{ zoom() === 'auto' ? 'Auto' : zoom() + '%' }}</span>
+                <span data-testid="filing-image-zoom-level">{{ zoom() === 'auto' ? ('FILING.PDF.AUTO' | translate) : zoom() + '%' }}</span>
                 <button type="button" data-testid="filing-image-zoom-in-btn" (click)="zoomIn()">+</button>
             </div>
             <div class="toolbar-group">
-                <button type="button" data-testid="filing-image-rotate-btn" (click)="rotate()" title="Rotate">
+                <button type="button" data-testid="filing-image-rotate-btn" (click)="rotate()" [title]="'FILING.PDF.ROTATE' | translate">
                     <lucide-icon [img]="RotateCw" size="16"></lucide-icon>
                 </button>
             </div>
@@ -230,10 +229,10 @@
                     type="button"
                     [class.active-tool]="magnifierEnabled()"
                     [attr.aria-pressed]="magnifierEnabled()"
-                    [title]="magnifierEnabled() ? 'Turn magnifier off' : 'Turn magnifier on'"
+                    [title]="(magnifierEnabled() ? 'FILING.PDF.TURN_MAGNIFIER_OFF' : 'FILING.PDF.TURN_MAGNIFIER_ON') | translate"
                     data-testid="filing-image-magnifier-btn" (click)="toggleMagnifier()">
                     <lucide-icon [img]="ZoomIn" size="16"></lucide-icon>
-                    <span>Magnifier {{ magnifierEnabled() ? 'On' : 'Off' }}</span>
+                    <span>{{ (magnifierEnabled() ? 'FILING.PDF.MAGNIFIER_ON' : 'FILING.PDF.MAGNIFIER_OFF') | translate }}</span>
                 </button>
             </div>
         </div>
@@ -242,14 +241,14 @@
         <div class="search-input-group" data-testid="filing-pdf-search-group" *ngIf="isSearchOpen() && fileKind() === 'pdf'">
             <input
                 type="text"
-                placeholder="Search in PDF..."
+                [placeholder]="'FILING.PDF.SEARCH_PLACEHOLDER' | translate"
                 [ngModel]="searchQuery()"
                 (ngModelChange)="searchQuery.set($event)"
                 (keyup.enter)="performSearch()"
                 class="search-input"
             data-testid="filing-pdf-search-input"
                 autofocus>
-            <button type="button" class="search-action" data-testid="filing-pdf-search-btn" (click)="performSearch()">Find</button>
+            <button type="button" class="search-action" data-testid="filing-pdf-search-btn" (click)="performSearch()">{{ 'FILING.PDF.FIND' | translate }}</button>
             <button type="button" class="search-close" data-testid="filing-pdf-search-close-btn" (click)="closeSearch()">✕</button>
         </div>
 
@@ -315,7 +314,7 @@
                             </ngx-extended-pdf-viewer>
                         <div class="unsupported-preview pdf-loading-overlay" data-testid="filing-pdf-loading" *ngIf="pdfLoading()">
                             <div class="convert-spinner"></div>
-                            <h2>Loading document…</h2>
+                            <h2>{{ 'FILING.PDF.LOADING_DOCUMENT' | translate }}</h2>
                         </div>
                     </ng-container>
                 </ng-container>
@@ -324,7 +323,7 @@
                <!-- IMAGE -->
 <ng-container *ngSwitchCase="'image'">
     <div class="image-preview" data-testid="filing-image-preview" *ngIf="previewSrc() as src; else emptyPreview">
-        <div class="ocr-loading" data-testid="filing-image-ocr-loading" *ngIf="ocrLoading()">🔍 Scanning text in image…</div>
+        <div class="ocr-loading" data-testid="filing-image-ocr-loading" *ngIf="ocrLoading()">🔍 {{ 'FILING.PREVIEW.SCANNING_IMAGE' | translate }}</div>
 
         <img
             data-testid="filing-image-view"
@@ -373,17 +372,17 @@
 
   <div class="unsupported-preview" data-testid="filing-office-loading" *ngIf="!officeHtml() && convertingOffice()">
     <div class="convert-spinner"></div>
-    <h2>Loading preview…</h2>
+    <h2>{{ 'FILING.PREVIEW.LOADING_PREVIEW' | translate }}</h2>
     <p>{{ selected()?.name }}</p>
   </div>
 
   <div class="unsupported-preview" data-testid="filing-office-error" *ngIf="!officeHtml() && !convertingOffice() && conversionError()">
     <lucide-icon [img]="FileText" size="48"></lucide-icon>
-    <h2>Preview not available</h2>
+    <h2>{{ 'FILING.PREVIEW.NOT_AVAILABLE' | translate }}</h2>
     <p data-testid="filing-office-error-message">{{ conversionError() }}</p>
     <a class="download-btn" data-testid="filing-office-download-btn" [href]="previewSrc()" [download]="selected()?.name">
       <lucide-icon [img]="Download" size="16"></lucide-icon>
-      Download file
+      {{ 'FILING.PREVIEW.DOWNLOAD_FILE' | translate }}
     </a>
   </div>
 
@@ -393,10 +392,10 @@
 
   <div class="eml-preview" data-testid="filing-eml-preview" *ngIf="emlData() as mail">
     <div class="eml-headers" data-testid="filing-eml-headers">
-      <div class="eml-row" data-testid="filing-eml-from"><strong>From:</strong> {{ mail.from }}</div>
-      <div class="eml-row" data-testid="filing-eml-to"><strong>To:</strong> {{ mail.to }}</div>
-      <div class="eml-row" data-testid="filing-eml-subject"><strong>Subject:</strong> {{ mail.subject }}</div>
-      <div class="eml-row" data-testid="filing-eml-date" *ngIf="mail.date"><strong>Date:</strong> {{ mail.date }}</div>
+      <div class="eml-row" data-testid="filing-eml-from"><strong>{{ 'FILING.PREVIEW.FROM' | translate }}</strong> {{ mail.from }}</div>
+      <div class="eml-row" data-testid="filing-eml-to"><strong>{{ 'FILING.PREVIEW.TO' | translate }}</strong> {{ mail.to }}</div>
+      <div class="eml-row" data-testid="filing-eml-subject"><strong>{{ 'FILING.PREVIEW.SUBJECT' | translate }}</strong> {{ mail.subject }}</div>
+      <div class="eml-row" data-testid="filing-eml-date" *ngIf="mail.date"><strong>{{ 'FILING.PREVIEW.DATE' | translate }}</strong> {{ mail.date }}</div>
     </div>
 
     <div class="eml-attachments" data-testid="filing-eml-attachments" *ngIf="mail.attachments.length">
@@ -413,16 +412,16 @@
 
   <div class="unsupported-preview" data-testid="filing-eml-loading" *ngIf="!emlData() && loadingEml()">
     <div class="convert-spinner"></div>
-    <h2>Loading email…</h2>
+    <h2>{{ 'FILING.PREVIEW.LOADING_EMAIL' | translate }}</h2>
   </div>
 
   <div class="unsupported-preview" data-testid="filing-eml-error" *ngIf="!emlData() && !loadingEml() && emlError()">
     <lucide-icon [img]="FileText" size="48"></lucide-icon>
-    <h2>Preview not available</h2>
+    <h2>{{ 'FILING.PREVIEW.NOT_AVAILABLE' | translate }}</h2>
     <p data-testid="filing-eml-error-message">{{ emlError() }}</p>
     <a class="download-btn" data-testid="filing-eml-download-btn" [href]="previewSrc()" [download]="selected()?.name">
       <lucide-icon [img]="Download" size="16"></lucide-icon>
-      Download file
+      {{ 'FILING.PREVIEW.DOWNLOAD_FILE' | translate }}
     </a>
   </div>
 
@@ -440,7 +439,7 @@
             <ng-template #emptyPreview>
                <div class="unsupported-preview" data-testid="filing-preview-loading" *ngIf="previewLoading()">
                     <div class="convert-spinner"></div>
-                    <h2>Loading document…</h2>
+                    <h2>{{ 'FILING.PDF.LOADING_DOCUMENT' | translate }}</h2>
                 </div>
             </ng-template>
 
@@ -473,12 +472,12 @@
         (mousedown)="startResize($event, 'right')">
     </div>
     <!-- RIGHT PANEL -->
-    <aside class="metadata-panel" data-testid="filing-metadata-panel" *ngIf="selected() as doc" aria-label="Required meatada" [style.flexBasis.px]="metadataWidth()">
+    <aside class="metadata-panel" data-testid="filing-metadata-panel" *ngIf="selected() as doc" [attr.aria-label]="'FILING.METADATA.LABEL' | translate" [style.flexBasis.px]="metadataWidth()">
         <div class="meta-header" data-testid="filing-metadata-header">
             <div>
-                <h3 data-testid="filing-metadata-title">Required Metadata</h3>
-                <p data-testid="filing-metadata-hint-select-type" *ngIf="!doc.documentTypeId">Select a document type to continue</p>
-                <p data-testid="filing-metadata-progress" *ngIf="doc.documentTypeId">{{ completedFieldsCount() }} of {{ visibleDynamicFields().length }} fields complete</p>
+                <h3 data-testid="filing-metadata-title">{{ 'FILING.METADATA.TITLE' | translate }}</h3>
+                <p data-testid="filing-metadata-hint-select-type" *ngIf="!doc.documentTypeId">{{ 'FILING.METADATA.SELECT_TYPE_HINT' | translate }}</p>
+                <p data-testid="filing-metadata-progress" *ngIf="doc.documentTypeId">{{ 'FILING.METADATA.PROGRESS' | translate: { completed: completedFieldsCount(), total: visibleDynamicFields().length } }}</p>
             </div>
     @if (AI_CLASSIFICATION) {
           <button
@@ -486,10 +485,10 @@
             class="ai-btn"
             data-testid="filing-ai-index-btn"
             [disabled]="!canRunAiIndex()"
-            [title]="documentReady() ? '' : 'Wait until the document finishes loading'"
+            [title]="documentReady() ? '' : ('FILING.METADATA.WAIT_FOR_DOCUMENT' | translate)"
             (click)="runAiIndex()">
             <span>✨</span>
-            {{ aiIndexing() ? 'Indexing…' : 'AI Index' }}
+            {{ (aiIndexing() ? 'FILING.METADATA.INDEXING' : 'FILING.METADATA.AI_INDEX') | translate }}
         </button>
 
     }
@@ -504,7 +503,7 @@
                 <strong data-testid="filing-ai-index-stage">{{ aiIndexStage() }}</strong>
                 <progress class="ai-index-progress-track" data-testid="filing-ai-index-progress-bar" [value]="aiIndexProgress()" max="100"></progress>
             </div>
-            <button type="button" class="ai-index-cancel" data-testid="filing-ai-index-cancel-btn" (click)="cancelAiIndex()">Cancel</button>
+            <button type="button" class="ai-index-cancel" data-testid="filing-ai-index-cancel-btn" (click)="cancelAiIndex()">{{ 'COMMON.CANCEL' | translate }}</button>
         </output>
 
         <div class="filing-error" data-testid="filing-ai-index-error" *ngIf="aiIndexError()">
@@ -513,20 +512,20 @@
 
         <div class="metadata-body" data-testid="filing-metadata-body">
             <div class="form-group">
-                <label data-testid="filing-doc-type-label">Document Type</label>
+                <label data-testid="filing-doc-type-label">{{ 'FILING.METADATA.DOCUMENT_TYPE' | translate }}</label>
                 <select data-testid="filing-doc-type-select" [ngModel]="doc.documentTypeId" (ngModelChange)="onDocTypeChange($event)">
-                    <option [ngValue]="undefined" disabled selected data-testid="filing-doc-type-placeholder">Select document type...</option>
+                    <option [ngValue]="undefined" disabled selected data-testid="filing-doc-type-placeholder">{{ 'FILING.METADATA.SELECT_DOCUMENT_TYPE' | translate }}</option>
                     <option *ngFor="let type of docTypes()" [attr.data-testid]="'filing-doc-type-option-' + type.id" [ngValue]="type.id">{{ type.name }}</option>
                 </select>
 
             </div>
 
             <div class="fields-placeholder" data-testid="filing-fields-placeholder" *ngIf="!doc.documentTypeId">
-                Select a document type above to show the required indexing fields.
+                {{ 'FILING.METADATA.FIELDS_PLACEHOLDER' | translate }}
             </div>
 
             <div class="loading-fields" data-testid="filing-fields-loading" *ngIf="doc.documentTypeId && loadingFields()">
-                Loading fields...
+                {{ 'FILING.METADATA.LOADING_FIELDS' | translate }}
             </div>
 
             <div class="dynamic-fields" data-testid="filing-dynamic-fields" *ngIf="doc.documentTypeId && !loadingFields()">
@@ -545,7 +544,7 @@
             [attr.data-testid]="'filing-field-status-' + field.fieldName"
             [class.required]="field.required"
             [class.active]="activeField() === field.fieldName">
-            {{ activeField() === field.fieldName ? 'Active' : (field.required ? 'Required' : 'Optional') }}
+            {{ (activeField() === field.fieldName ? 'FILING.METADATA.ACTIVE' : (field.required ? 'FILING.METADATA.REQUIRED' : 'FILING.METADATA.OPTIONAL')) | translate }}
         </span>
     </div>
 
@@ -557,7 +556,7 @@
         type="text"
         [maxlength]="field.maxLen || 9999"
         [readonly]="field.disabled"
-        [placeholder]="'Enter ' + field.label.toLowerCase()"
+        [placeholder]="'FILING.METADATA.ENTER_FIELD' | translate: { field: field.label.toLowerCase() }"
         [ngModel]="getFieldValue(field.fieldName)"
         (ngModelChange)="setFieldValue(field.fieldName, $event)"
         (focus)="onFieldFocus(field.fieldName)"
@@ -570,7 +569,7 @@
         *ngIf="field.fieldType === 'number'"
         [attr.data-testid]="'filing-field-number-input-' + field.fieldName"
         type="number"
-        [placeholder]="'Enter ' + field.label.toLowerCase()"
+        [placeholder]="'FILING.METADATA.ENTER_FIELD' | translate: { field: field.label.toLowerCase() }"
         [ngModel]="getFieldValue(field.fieldName)"
         (ngModelChange)="setFieldValue(field.fieldName, $event)"
         (focus)="onFieldFocus(field.fieldName)"
@@ -612,7 +611,7 @@
         [attr.data-field-name]="field.fieldName"
         [attr.data-testid]="'filing-field-select-input-' + field.fieldName"
         type="text"
-        [placeholder]="'Search ' + field.label.toLowerCase() + '...'"
+        [placeholder]="'FILING.METADATA.SEARCH_FIELD' | translate: { field: field.label.toLowerCase() }"
         [ngModel]="getFieldValue(field.fieldName)"
         (input)="filterOptions(field, $event)"
         (focus)="onFieldFocus(field.fieldName)"
@@ -632,7 +631,7 @@
         </div>
 
         <div class="autocomplete-empty" [attr.data-testid]="'filing-field-select-empty-' + field.fieldName" *ngIf="getFilteredOptions(field).length === 0">
-            No results found
+            {{ 'FILING.METADATA.NO_RESULTS' | translate }}
         </div>
     </div>
 </div>
@@ -650,7 +649,7 @@
     <small class="field-limit"
        [attr.data-testid]="'filing-field-limit-' + field.fieldName"
        *ngIf="isAtMaxLength(field) && !getFieldError(field.fieldName)">
-        Maximum {{ field.maxLen }} characters allowed.
+        {{ 'FILING.METADATA.MAX_CHARS' | translate: { max: field.maxLen } }}
     </small> 
 
     <small class="field-error" [attr.data-testid]="'filing-field-error-' + field.fieldName" *ngIf="getFieldError(field.fieldName)">
@@ -663,8 +662,8 @@
 
             <div class="form-group comments-group" data-testid="filing-comments-section">
                 <div class="field-label-row">
-                    <label data-testid="filing-comments-label">Comments</label>
-                    <span class="field-status" data-testid="filing-comments-status">Optional</span>
+                    <label data-testid="filing-comments-label">{{ 'FILING.COMMENTS.TITLE' | translate }}</label>
+                    <span class="field-status" data-testid="filing-comments-status">{{ 'FILING.METADATA.OPTIONAL' | translate }}</span>
                 </div>
 
                 <div class="comment-input-wrap" data-testid="filing-comment-input-wrap">
@@ -672,7 +671,7 @@
                     #commentInput
                     data-testid="filing-comment-input"
                     rows="3"
-                    placeholder="e.g. @Maya Chen — confirm invoice total against PO…"
+                    [placeholder]="'FILING.COMMENTS.PLACEHOLDER' | translate"
                     [ngModel]="newCommentText()"
                     (ngModelChange)="newCommentText.set($event)"
                     (input)="onCommentInput($event)"
@@ -697,22 +696,22 @@
                     data-testid="filing-add-comment-btn"
                     [disabled]="!newCommentText().trim()"
                     (click)="addComment()">
-                    Add comment
+                    {{ 'FILING.COMMENTS.ADD' | translate }}
                 </button>
 
                 <div class="comment-list" data-testid="filing-comment-list" *ngIf="doc.notes?.length; else noComments">
                     <div class="comment-item" [attr.data-testid]="'filing-comment-item-' + doc.notes.indexOf(comment)" *ngFor="let comment of doc.notes">
                         <div class="comment-avatar" [attr.data-testid]="'filing-comment-avatar-' + doc.notes.indexOf(comment)" [style.background]="comment.color || '#7C3AED'">{{ comment.initials || 'U' }}</div>
                         <div class="comment-content">
-                        <span class="comment-author" [attr.data-testid]="'filing-comment-author-' + doc.notes.indexOf(comment)">{{ comment.author || 'You' }}</span>
-                        <div class="comment-date" [attr.data-testid]="'filing-comment-date-' + doc.notes.indexOf(comment)">{{ comment.createdAt | date:'MMM d, h:mm a' }}</div>
+                        <span class="comment-author" [attr.data-testid]="'filing-comment-author-' + doc.notes.indexOf(comment)">{{ comment.author || ('FILING.COMMENTS.YOU' | translate) }}</span>
+                        <div class="comment-date" [attr.data-testid]="'filing-comment-date-' + doc.notes.indexOf(comment)">{{ comment.createdAt | date:'MMM d, h:mm a':undefined:lang.current }}</div>
                         <p class="comment-text" [attr.data-testid]="'filing-comment-text-' + doc.notes.indexOf(comment)">{{ comment.text }}</p>
                         </div>
                     </div>
                 </div>
 
                 <ng-template #noComments>
-                    <div class="no-comments" data-testid="filing-no-comments">No comments yet.</div>
+                    <div class="no-comments" data-testid="filing-no-comments">{{ 'FILING.COMMENTS.NONE' | translate }}</div>
                 </ng-template>
             </div>
         </div>
@@ -722,8 +721,8 @@
                 <div class="workflow-status-message" data-testid="filing-workflow-status-message"  *ngIf="WORKFLOW && workflowConfigured()">
                     <lucide-icon [img]="Workflow" [size]="14"></lucide-icon>
                     <span>
-                        <strong>{{ workflowType() === 'SERIAL_APPROVAL_DYNAMIC' ? 'Serial approval' : 'Parallel approval' }}</strong>
-                        workflow added. It will automatically start after filing this document.
+                        <strong>{{ (workflowType() === 'SERIAL_APPROVAL_DYNAMIC' ? 'FILING.FOOTER.SERIAL_APPROVAL' : 'FILING.FOOTER.PARALLEL_APPROVAL') | translate }}</strong>
+                        {{ 'FILING.FOOTER.WORKFLOW_ADDED' | translate }}
                     </span>
                 </div>
 
@@ -740,14 +739,14 @@
                     <ng-container
                         *ngIf="!filingInProgress(); else progressTpl">
 
-                        File record
+                        {{ 'FILING.FOOTER.FILE_RECORD' | translate }}
 
                     </ng-container>
 
                     <ng-template
                         #progressTpl>
 
-                        Filing… {{ filingProgress() }}%
+                        {{ 'FILING.FOOTER.FILING_PROGRESS' | translate: { progress: filingProgress() } }}
 
                     </ng-template>
 
@@ -788,11 +787,11 @@
             <div>
 
                 <div class="workflow-create-title" data-testid="filing-workflow-title">
-                    Start Approval Workflow
+                    {{ 'FILING.WORKFLOW.TITLE' | translate }}
                 </div>
 
                 <div class="workflow-create-subtitle" data-testid="filing-workflow-subtitle">
-                    Select the approval type and users for this document.
+                    {{ 'FILING.WORKFLOW.SUBTITLE' | translate }}
                 </div>
 
             </div>
@@ -819,7 +818,7 @@
 
             <div class="workflow-create-section workflow-type-section" data-testid="filing-workflow-type-section">
                 <label class="workflow-create-label" data-testid="filing-workflow-type-label">
-                    Workflow Type
+                    {{ 'FILING.WORKFLOW.TYPE' | translate }}
                 </label>
 
             <div class="workflow-mode-grid" data-testid="filing-workflow-type-grid">
@@ -833,13 +832,11 @@
                         data-testid="filing-workflow-serial-btn" (click)="setWorkflowType('SERIAL_APPROVAL_DYNAMIC')">
 
                         <div class="workflow-mode-title" data-testid="filing-workflow-serial-title">
-                            Serial Approval
+                            {{ 'FILING.WORKFLOW.SERIAL_TITLE' | translate }}
                         </div>
 
                         <div class="workflow-mode-description" data-testid="filing-workflow-serial-description">
-                            Approver 1 must approve first,
-                            followed by Approver 2.
-                            A rejection ends the workflow.
+                            {{ 'FILING.WORKFLOW.SERIAL_DESCRIPTION' | translate }}
                         </div>
 
                     </button>
@@ -854,12 +851,11 @@
                         data-testid="filing-workflow-parallel-btn" (click)="setWorkflowType('PARALLEL_APPROVAL_DYNAMIC')">
 
                         <div class="workflow-mode-title" data-testid="filing-workflow-parallel-title">
-                            Parallel Approval
+                            {{ 'FILING.WORKFLOW.PARALLEL_TITLE' | translate }}
                         </div>
 
                         <div class="workflow-mode-description" data-testid="filing-workflow-parallel-description">
-                            All selected approvers will approve
-                            at the same time.
+                            {{ 'FILING.WORKFLOW.PARALLEL_DESCRIPTION' | translate }}
                         </div>
 
                     </button>
@@ -872,15 +868,15 @@
             <!-- APPROVERS -->
 
             <label class="workflow-create-label" data-testid="filing-workflow-approvers-label">
-                Approvers
+                {{ 'FILING.WORKFLOW.APPROVERS' | translate }}
             </label>
                 <div
                     class="workflow-users-loading"
                     data-testid="filing-workflow-users-loading"
                     *ngIf="workflowApproverPermissionsLoading()"
-                    title="Loading users with read access">
+                    [title]="'FILING.WORKFLOW.LOADING_USERS' | translate">
                         <p class="workflow-help" data-testid="filing-workflow-users-loading-text">
-                                    Loading users with read access
+                                    {{ 'FILING.WORKFLOW.LOADING_USERS' | translate }}
                          </p>
                     <span class="workflow-loading-spinner" data-testid="filing-workflow-users-loading-spinner"></span>
 
@@ -895,7 +891,7 @@
                     [class.active]="workflowApproverSource() === 'USER'"
                     data-testid="filing-workflow-source-users-btn" (click)="workflowApproverSource.set('USER')">
 
-                    <span>Individual Users</span>
+                    <span>{{ 'FILING.WORKFLOW.INDIVIDUAL_USERS' | translate }}</span>
                 </button>
 
                 <button
@@ -903,7 +899,7 @@
                     [class.active]="workflowApproverSource() === 'GROUP'"
                     data-testid="filing-workflow-source-groups-btn" (click)="workflowApproverSource.set('GROUP')">
 
-                    <span>Workflow Groups</span>
+                    <span>{{ 'FILING.WORKFLOW.WORKFLOW_GROUPS' | translate }}</span>
                 </button>
 
                 </div>
@@ -923,7 +919,7 @@
                     [ngModel]="selectedWorkflowGroupId()"
                     (ngModelChange)="selectedWorkflowGroupId.set($event)">
 
-                    <option value="" data-testid="filing-workflow-group-placeholder">Select a group...</option>
+                    <option value="" data-testid="filing-workflow-group-placeholder">{{ 'FILING.WORKFLOW.SELECT_GROUP' | translate }}</option>
 
                     <option
                         *ngFor="let group of filteredWorkflowGroups()"
@@ -941,7 +937,7 @@
                     data-testid="filing-workflow-group-empty"
                     *ngIf="filteredWorkflowGroups().length === 0">
 
-                    No matching workflow groups found.
+                    {{ 'FILING.WORKFLOW.NO_GROUPS' | translate }}
 
                     </div>
 
@@ -958,9 +954,7 @@
                     "
                     (click)="addWorkflowGroupApprovers()">
 
-                    {{ workflowGroupMembersLoading()
-                        ? 'Adding members...'
-                        : 'Add Group Approvers' }}
+                    {{ (workflowGroupMembersLoading() ? 'FILING.WORKFLOW.ADDING_MEMBERS' : 'FILING.WORKFLOW.ADD_GROUP_APPROVERS') | translate }}
 
                 </button>
 
@@ -984,7 +978,7 @@
                 data-testid="filing-workflow-approver-input"
                 type="text"
                 class="workflow-approver-input"
-                placeholder="Type @ to select an approver..."
+                [placeholder]="'FILING.WORKFLOW.APPROVER_PLACEHOLDER' | translate"
                 [value]="workflowApproverText()"
                 (input)="onWorkflowApproverInput($event)"
                 (keydown)="onWorkflowApproverKeydown($event)"
@@ -1110,7 +1104,7 @@
                 data-testid="filing-workflow-cancel-btn"
                 (click)="closeWorkflowCreator()">
 
-                Cancel
+                {{ 'COMMON.CANCEL' | translate }}
 
             </button>
 
@@ -1121,7 +1115,7 @@
                 [disabled]="workflowApprovers().length < 1"
                 (click)="createWorkflowFromFiling()">
 
-                Start Workflow
+                {{ 'FILING.WORKFLOW.START' | translate }}
 
             </button>
 

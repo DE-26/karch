@@ -245,5 +245,178 @@
       "AUTO_FILE_NOTE": "Note : Uploaded files are AI-indexed and filed automatically. Files with missing required fields wait in the Filing page for review.",
       "CREATE": "Create Queue"
     }
+  },
+  "FILING": {
+    "TITLE": "Filing",
+    "SUBTITLE": "Choose a document type, complete required metadata, then file into the RMS. {{count}} awaiting classification.",
+    "EMPTY": "No records awaiting filing.",
+    "EDIT_WORKFLOW": "Edit Workflow",
+    "START_WORKFLOW": "Start Workflow",
+    "TABS": {
+      "LABEL": "Filing sections",
+      "QUEUE": "Queue",
+      "METADATA": "Metadata"
+    },
+    "QUEUE": {
+      "TITLE": "Records to File",
+      "IN_QUEUE": "{{count}} in queue",
+      "READY": "Ready",
+      "FIELDS_PROGRESS": "{{completed}}/{{total}} fields",
+      "DELETE_PENDING": "Delete pending document",
+      "ITEMS": "{{count}} items"
+    },
+    "VIEWER": {
+      "NO_DOCUMENT": "No Document Selected",
+      "CHOOSE_TYPE_HINT": "Choose a document type in the metadata panel to begin indexing.",
+      "SELECT_TEXT_HINT": "Select text mode: click or drag PDF text into",
+      "SELECT_TEXT_HINT_END": "Tab moves to the next field."
+    },
+    "PDF": {
+      "SCROLL": "Scroll",
+      "SELECT_TEXT": "Select text",
+      "FIND": "Find",
+      "MAGNIFIER_ON": "Magnifier On",
+      "MAGNIFIER_OFF": "Magnifier Off",
+      "TURN_MAGNIFIER_ON": "Turn magnifier on",
+      "TURN_MAGNIFIER_OFF": "Turn magnifier off",
+      "OF_TOTAL": "of {{total}}",
+      "AUTO": "Auto",
+      "FIT": "Fit",
+      "FIT_TO_WIDTH": "Fit to width",
+      "ROTATE": "Rotate",
+      "SEARCH_PLACEHOLDER": "Search in PDF...",
+      "LOADING_DOCUMENT": "Loading document…"
+    },
+    "PREVIEW": {
+      "SCANNING_IMAGE": "Scanning text in image…",
+      "LOADING_PREVIEW": "Loading preview…",
+      "NOT_AVAILABLE": "Preview not available",
+      "DOWNLOAD_FILE": "Download file",
+      "LOADING_EMAIL": "Loading email…",
+      "FROM": "From:",
+      "TO": "To:",
+      "SUBJECT": "Subject:",
+      "DATE": "Date:",
+      "UNKNOWN_SENDER": "Unknown sender",
+      "NO_SUBJECT": "(no subject)",
+      "ATTACHMENT": "attachment"
+    },
+    "METADATA": {
+      "LABEL": "Required metadata",
+      "TITLE": "Required Metadata",
+      "SELECT_TYPE_HINT": "Select a document type to continue",
+      "PROGRESS": "{{completed}} of {{total}} fields complete",
+      "AI_INDEX": "AI Index",
+      "INDEXING": "Indexing…",
+      "WAIT_FOR_DOCUMENT": "Wait until the document finishes loading",
+      "DOCUMENT_TYPE": "Document Type",
+      "SELECT_DOCUMENT_TYPE": "Select document type...",
+      "FIELDS_PLACEHOLDER": "Select a document type above to show the required indexing fields.",
+      "LOADING_FIELDS": "Loading fields...",
+      "ACTIVE": "Active",
+      "REQUIRED": "Required",
+      "OPTIONAL": "Optional",
+      "ENTER_FIELD": "Enter {{field}}",
+      "SEARCH_FIELD": "Search {{field}}...",
+      "NO_RESULTS": "No results found",
+      "MAX_CHARS": "Maximum {{max}} characters allowed."
+    },
+    "COMMENTS": {
+      "TITLE": "Comments",
+      "PLACEHOLDER": "e.g. @Maya Chen — confirm invoice total against PO…",
+      "ADD": "Add comment",
+      "NONE": "No comments yet.",
+      "YOU": "You"
+    },
+    "FOOTER": {
+      "SERIAL_APPROVAL": "Serial approval",
+      "PARALLEL_APPROVAL": "Parallel approval",
+      "WORKFLOW_ADDED": "workflow added. It will automatically start after filing this document.",
+      "FILE_RECORD": "File record",
+      "FILING_PROGRESS": "Filing… {{progress}}%"
+    },
+    "AI": {
+      "STAGES": {
+        "PREPARING": "Preparing document",
+        "CLASSIFYING": "Classifying document",
+        "LOADING_FIELDS": "Loading required fields",
+        "EXTRACTING": "Extracting metadata",
+        "COMPLETE": "Complete",
+        "LOADING_DOCUMENT": "Loading document",
+        "LOADING_SCHEMA": "Loading metadata schema",
+        "GROQ_ANALYZING": "Extracting text and analyzing with Groq",
+        "LOADING_DETECTED_FIELDS": "Loading detected document type fields",
+        "APPLYING": "Applying extracted metadata"
+      },
+      "ERRORS": {
+        "NO_CACHE_UUID": "Classification did not return a cache UUID.",
+        "NO_MATCH": "AI could not match this document to a known document type.",
+        "NO_FIELDS_FOR_TYPE": "No metadata fields found for the detected document type.",
+        "FAILED": "AI indexing failed.",
+        "SCHEMA_INVALID": "The metadata schema is invalid.",
+        "NO_TYPES_OR_FIELDS": "No available document types or metadata fields were found.",
+        "GROQ_EMPTY": "Groq returned an empty metadata response.",
+        "GROQ_INVALID_JSON": "Groq returned invalid JSON metadata.",
+        "GROQ_INVALID_STRUCTURE": "Groq returned an invalid metadata structure.",
+        "GROQ_NO_MATCH": "Groq could not match the detected document type to an available document type.",
+        "NO_FIELDS_FOR_NAMED_TYPE": "No metadata fields found for \"{{name}}\".",
+        "GROQ_FAILED": "Groq AI indexing failed.",
+        "UNEXPECTED_RESPONSE": "AI returned an unexpected response.",
+        "FIELDS_LOAD_FAILED": "AI matched a document type but its fields could not be loaded."
+      }
+    },
+    "ERRORS": {
+      "FILE_NOT_IN_MEMORY": "File not found in memory — please re-upload from Add Content.",
+      "PREVIEW_NOT_SUPPORTED": "Preview not supported for this file type. Please download to view.",
+      "PREVIEW_RENDER_FAILED": "Could not render a preview for this file.",
+      "EMAIL_PARSE_FAILED": "Could not parse this email file.",
+      "FILED_NO_ID": "Document was filed, but the document ID was not returned. Workflow was not started.",
+      "FILING_FAILED": "Failed to file this document. Please try again.",
+      "FILED_NO_APPROVER": "The document was filed, but at least one approver is required to start the approval workflow.",
+      "FILED_WORKFLOW_FAILED": "Document {{id}} was filed successfully, but the approval workflow could not be started."
+    },
+    "FIELD_ERRORS": {
+      "SELECT_VALID_LOOKUP": "Select a valid {{label}} from the list.",
+      "INVALID_DATE": "{{label}} must be a valid date.",
+      "REQUIRED": "{{label}} is required.",
+      "MIN_LENGTH": "{{label}} must be at least {{min}} characters.",
+      "MAX_LENGTH": "{{label}} must be at most {{max}} characters.",
+      "INVALID_FORMAT": "{{label}} format is invalid.",
+      "NOT_A_NUMBER": "{{label}} must be a number.",
+      "FOUR_DIGIT": "{{label}} must be a 4-digit number.",
+      "NUMBER_RANGE": "{{label}} must be between 0 and {{max}}.",
+      "SELECT_FROM_LIST": "Please select a value from the list.",
+      "YEAR_RANGE": "{{label}} year must be between 1900 and 2100."
+    },
+    "WORKFLOW": {
+      "TITLE": "Start Approval Workflow",
+      "SUBTITLE": "Select the approval type and users for this document.",
+      "TYPE": "Workflow Type",
+      "SERIAL_TITLE": "Serial Approval",
+      "SERIAL_DESCRIPTION": "Approver 1 must approve first, followed by Approver 2. A rejection ends the workflow.",
+      "PARALLEL_TITLE": "Parallel Approval",
+      "PARALLEL_DESCRIPTION": "All selected approvers will approve at the same time.",
+      "APPROVERS": "Approvers",
+      "LOADING_USERS": "Loading users with read access",
+      "INDIVIDUAL_USERS": "Individual Users",
+      "WORKFLOW_GROUPS": "Workflow Groups",
+      "SELECT_GROUP": "Select a group...",
+      "NO_GROUPS": "No matching workflow groups found.",
+      "ADDING_MEMBERS": "Adding members...",
+      "ADD_GROUP_APPROVERS": "Add Group Approvers",
+      "APPROVER_PLACEHOLDER": "Type @ to select an approver...",
+      "START": "Start Workflow",
+      "MESSAGES": {
+        "SERIAL_NEEDS_APPROVER": "Dynamic serial approval requires at least 1 approver.",
+        "PARALLEL_NEEDS_APPROVER": "Dynamic parallel approval requires at least 1 approver.",
+        "GROUPS_LOAD_FAILED": "Unable to load workflow groups. Please try again.",
+        "SELECT_GROUP_FIRST": "Please select a workflow group.",
+        "PERMISSIONS_NOT_LOADED": "User permissions are not loaded yet.",
+        "NO_NEW_MEMBERS": "This group has no new members with READ access to this document type.",
+        "ADDED_WITH_SKIPPED": "{{added}} approver(s) added. {{skipped}} member(s) skipped because they do not have the required access or could not be found.",
+        "ADDED": "{{added}} approver(s) added successfully.",
+        "GROUP_MEMBERS_LOAD_FAILED": "Unable to load the selected group members."
+      }
+    }
   }
 }

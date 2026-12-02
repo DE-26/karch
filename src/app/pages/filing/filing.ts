@@ -42,6 +42,8 @@ import { CoreApiService } from '../../../service/CoreApiService/core-api-service
 import { UserService, GetAllPermissionsResponse } from '../../../service/UserService/user.service';
 import { formatDocTypeLabel } from '../../shared/utils';
 import { BrowseComponent } from '../../layout/browse/browse.component';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../../core/language.service';
 import { DynamicFieldsService } from '../../../service/DynamicFieldsService/dynamic-fields.service';
 import { MentionService, TeamMember } from '../../../service/MentionService/mention-service';
 import { NotificationService } from '../../../service/NotificationService/notification-service';
@@ -74,7 +76,8 @@ const WATCHER_SUBMISSIONS_STORAGE_KEY = 'addContent.watcherSubmissions';
     FormsModule,
     LucideAngularModule,
     NgxExtendedPdfViewerModule,
-    BrowseComponent
+    BrowseComponent,
+    TranslateModule
   ],
   templateUrl: './filing.html',
   styleUrl: './filing.scss'
@@ -129,6 +132,14 @@ export class Filing implements OnInit, OnDestroy {
   private readonly mentionService = inject(MentionService);
   private readonly userService = inject(UserService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translate = inject(TranslateService);
+  /** Used by the date pipe in the HTML so dates follow the selected language. */
+  readonly lang = inject(LanguageService);
+
+  /** Short helper: returns the text for a translation key in the current language. */
+  private t(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params);
+  }
   readonly officeHtml = signal<SafeHtml | null>(null);
   readonly convertingOffice = signal(false);
   readonly conversionError = signal<string | null>(null);
@@ -634,7 +645,7 @@ select(doc: StoredDocument): void {
     const blob = this.documentService.getFileBlobForFiling(id);
 
     if (!blob) {
-      this.conversionError.set('File not found in memory — please re-upload from Add Content.');
+      this.conversionError.set(this.t('FILING.ERRORS.FILE_NOT_IN_MEMORY'));
       this.convertingOffice.set(false);
       return;
     }
@@ -660,12 +671,12 @@ select(doc: StoredDocument): void {
 
       } else {
         // ppt / pptx — no reliable client-side renderer
-        this.conversionError.set('Preview not supported for this file type. Please download to view.');
+        this.conversionError.set(this.t('FILING.ERRORS.PREVIEW_NOT_SUPPORTED'));
       }
     } catch (err) {
       console.error('Client-side preview render failed', err);
       if (this.officeConvertedForId === id) {
-        this.conversionError.set('Could not render a preview for this file.');
+        this.conversionError.set(this.t('FILING.ERRORS.PREVIEW_RENDER_FAILED'));
       }
     } finally {
       if (this.officeConvertedForId === id) {
@@ -700,7 +711,7 @@ select(doc: StoredDocument): void {
 
     const blob = this.documentService.getFileBlobForFiling(id);
     if (!blob) {
-      this.emlError.set('File not found in memory — please re-upload from Add Content.');
+      this.emlError.set(this.t('FILING.ERRORS.FILE_NOT_IN_MEMORY'));
       this.loadingEml.set(false);
       return;
     }
@@ -714,21 +725,21 @@ select(doc: StoredDocument): void {
       if (this.emlLoadedForId !== id) return; // switched docs mid-parse
 
       this.emlData.set({
-        from: email.from?.address ? `${email.from.name || ''} <${email.from.address}>` : 'Unknown sender',
+        from: email.from?.address ? `${email.from.name || ''} <${email.from.address}>` : this.t('FILING.PREVIEW.UNKNOWN_SENDER'),
         to: (email.to || []).map(t => t.address).join(', '),
-        subject: email.subject || '(no subject)',
+        subject: email.subject || this.t('FILING.PREVIEW.NO_SUBJECT'),
         date: email.date || '',
         html: email.html ? this.sanitizer.bypassSecurityTrustHtml(email.html) : null,
         text: email.text || '',
         attachments: (email.attachments || []).map(a => ({
-          filename: a.filename || 'attachment',
+          filename: a.filename || this.t('FILING.PREVIEW.ATTACHMENT'),
           size: this.getAttachmentSize(a.content)
         }))
       });
     } catch (err) {
       console.error('EML parse failed', err);
       if (this.emlLoadedForId === id) {
-        this.emlError.set('Could not parse this email file.');
+        this.emlError.set(this.t('FILING.ERRORS.EMAIL_PARSE_FAILED'));
       }
     } finally {
       if (this.emlLoadedForId === id) {
@@ -1769,7 +1780,7 @@ private async loadWorkflowApproverPermissions(): Promise<void> {
           );
 
           this.filingError.set(
-            'Document was filed, but the document ID was not returned. Workflow was not started.'
+            this.t('FILING.ERRORS.FILED_NO_ID')
           );
 
           this.filingInProgress.set(false);
@@ -1819,7 +1830,7 @@ private async loadWorkflowApproverPermissions(): Promise<void> {
         );
 
         this.filingError.set(
-          'Failed to file this document. Please try again.'
+          this.t('FILING.ERRORS.FILING_FAILED')
         );
 
         this.filingInProgress.set(false);
@@ -1838,7 +1849,7 @@ const approvers = this.workflowApprovers();
 if (approvers.length < 1) {
 
   this.filingError.set(
-    'The document was filed, but at least one approver is required to start the approval workflow.'
+    this.t('FILING.ERRORS.FILED_NO_APPROVER')
   );
 
   this.filingInProgress.set(false);
@@ -1919,7 +1930,7 @@ const variables: Record<string, any> = {
         );
 
         this.filingError.set(
-          `Document ${documentId} was filed successfully, but the approval workflow could not be started.`
+          this.t('FILING.ERRORS.FILED_WORKFLOW_FAILED', { id: documentId })
         );
 
         this.filingInProgress.set(false);
@@ -1974,16 +1985,16 @@ const variables: Record<string, any> = {
 
     // lookup text that isn't a real list value (the saved value is empty in this case)
     if (field.fieldType === 'popup' && this.invalidLookupFields.has(field.fieldName)) {
-      return `Select a valid ${field.label} from the list.`;
+      return this.t('FILING.FIELD_ERRORS.SELECT_VALID_LOOKUP', { label: field.label });
     }
 
      // the browser's date input returns '' for impossible or half-typed dates
     if (field.fieldType === 'date' && isEmpty && this.badDateFields.has(field.fieldName)) {
-      return `${field.label} must be a valid date.`;
+      return this.t('FILING.FIELD_ERRORS.INVALID_DATE', { label: field.label });
     }  
 
     if (field.required && isEmpty) {
-      return `${field.label} is required .`;
+      return this.t('FILING.FIELD_ERRORS.REQUIRED', { label: field.label });
     }
 
     if (isEmpty) {
@@ -2001,15 +2012,15 @@ const variables: Record<string, any> = {
 					  const strVal = String(value);
 
 					  if (field.minLen && strVal.length < field.minLen) {
-						return `${field.label} must be at least ${field.minLen} characters.`;
+						return this.t('FILING.FIELD_ERRORS.MIN_LENGTH', { label: field.label, min: field.minLen });
 					  }
 					  if (field.maxLen && strVal.length > field.maxLen) {
-						return `${field.label} must be at most ${field.maxLen} characters.`;
+						return this.t('FILING.FIELD_ERRORS.MAX_LENGTH', { label: field.label, max: field.maxLen });
 					  }
 					  if (field.regex) {
 						try {
 						  if (!new RegExp(field.regex).test(strVal)) {
-							return `${field.label} format is invalid.`;
+							return this.t('FILING.FIELD_ERRORS.INVALID_FORMAT', { label: field.label });
 						  }
 						} catch { /* bad regex in Settings: don't block the user */ }
 					  }
@@ -2018,16 +2029,16 @@ const variables: Record<string, any> = {
     if (field.fieldType === 'number') {
       const numVal = Number(value);
       if (Number.isNaN(numVal)) {
-        return `${field.label} must be a number.`;
+        return this.t('FILING.FIELD_ERRORS.NOT_A_NUMBER', { label: field.label });
       }
       if (field.maxLen === 4) {
         if (numVal < 1000 || numVal > 9999) {
-          return `${field.label} must be a 4-digit number.`;
+          return this.t('FILING.FIELD_ERRORS.FOUR_DIGIT', { label: field.label });
         }
       } else if (field.maxLen) {
         const max = Math.pow(10, field.maxLen) - 1;
         if (numVal < 0 || numVal > max) {
-          return `${field.label} must be between 0 and ${max}.`;
+          return this.t('FILING.FIELD_ERRORS.NUMBER_RANGE', { label: field.label, max });
         }
       }
     }
@@ -2035,7 +2046,7 @@ const variables: Record<string, any> = {
     if (field.fieldType === 'select') {
       const options = field.options ?? [];
       if (!options.includes(value)) {
-        return `Please select a value from the list.`;
+        return this.t('FILING.FIELD_ERRORS.SELECT_FROM_LIST');
       }
     }
 
@@ -2043,7 +2054,7 @@ const variables: Record<string, any> = {
       const str = String(value);
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
       if (!m) {
-        return `${field.label} must be a valid date.`;
+        return this.t('FILING.FIELD_ERRORS.INVALID_DATE', { label: field.label });
       }
 
       const year = Number(m[1]);
@@ -2053,11 +2064,11 @@ const variables: Record<string, any> = {
       // catches impossible dates like 2026-02-31
       const d = new Date(year, month - 1, day);
       if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) {
-        return `${field.label} must be a valid date.`;
+        return this.t('FILING.FIELD_ERRORS.INVALID_DATE', { label: field.label });
       }
 
       if (year < 1900 || year > 2100) {
-        return `${field.label} year must be between 1900 and 2100.`;
+        return this.t('FILING.FIELD_ERRORS.YEAR_RANGE', { label: field.label });
       }
     }
 
@@ -2519,7 +2530,7 @@ toggleMagnifier(): void {
   this.aiIndexing.set(true);
   this.aiIndexError.set(null);
   this.aiIndexProgress.set(5);
-  this.aiIndexStage.set('Preparing document');
+  this.aiIndexStage.set(this.t('FILING.AI.STAGES.PREPARING'));
 
   // Use the new Groq indexing path only when enabled.
   // Otherwise, continue with the existing classifyFile/extractFile flow.
@@ -2531,7 +2542,7 @@ toggleMagnifier(): void {
   this.aiIndexSubscription = this.documentService.ensureBlobLoaded(doc.id).pipe(
     tap(() => {
       this.aiIndexProgress.set(20);
-      this.aiIndexStage.set('Classifying document');
+      this.aiIndexStage.set(this.t('FILING.AI.STAGES.CLASSIFYING'));
     }),
     switchMap((blob: Blob) => {
       const file = new File([blob], doc.name, { type: blob.type || 'application/octet-stream' });
@@ -2547,28 +2558,28 @@ toggleMagnifier(): void {
         switchMap(classifyResponse => {
           if (this.selected()?.id !== doc.id) return EMPTY;
           this.aiIndexProgress.set(50);
-          this.aiIndexStage.set('Loading required fields');
+          this.aiIndexStage.set(this.t('FILING.AI.STAGES.LOADING_FIELDS'));
 
            const cacheUuid = this.resolveCacheUuid(classifyResponse);
 						  if (!cacheUuid) {
-							return throwError(() => new Error('Classification did not return a cache UUID.'));
+							return throwError(() => new Error(this.t('FILING.AI.ERRORS.NO_CACHE_UUID')));
 						  }
 
           // just RESOLVE the type — don't touch UI state yet
           const type = this.resolveClassifiedDocumentType(classifyResponse);
           if (!type) {
-            return throwError(() => new Error('AI could not match this document to a known document type.'));
+            return throwError(() => new Error(this.t('FILING.AI.ERRORS.NO_MATCH')));
           }
 
           return this.ensureFieldsForType$(type.id as unknown as number).pipe(
             switchMap(fields => {
               if (!fields?.length) {
-                return throwError(() => new Error('No metadata fields found for the detected document type.'));
+                return throwError(() => new Error(this.t('FILING.AI.ERRORS.NO_FIELDS_FOR_TYPE')));
               }
               if (this.selected()?.id !== doc.id) return EMPTY;
 
               this.aiIndexProgress.set(75);
-              this.aiIndexStage.set('Extracting metadata');
+              this.aiIndexStage.set(this.t('FILING.AI.STAGES.EXTRACTING'));
               return this.coreApiService.extractFile(cacheUuid,
                 classifyResponse?.documentTypeId, classifyResponse?.documentTypeName, fields
               ).pipe(
@@ -2594,7 +2605,7 @@ toggleMagnifier(): void {
       const currentDoc = this.selected();
       if (currentDoc?.id !== doc.id) return;
       this.aiIndexProgress.set(100);
-      this.aiIndexStage.set('Complete');
+      this.aiIndexStage.set(this.t('FILING.AI.STAGES.COMPLETE'));
 
       const cleanValues: Record<string, any> = { ...currentDoc.fieldValues };
       const extractedFields = extractResponse?.fields ?? {};
@@ -2630,7 +2641,7 @@ toggleMagnifier(): void {
     },
     error: (err) => {
       console.error('[AI Index] failed', err);
-      this.aiIndexError.set(err?.message || 'AI indexing failed.');
+      this.aiIndexError.set(err?.message || this.t('FILING.AI.ERRORS.FAILED'));
     }
   });
 }
@@ -2639,7 +2650,7 @@ toggleMagnifier(): void {
 
 private runGroqAiIndex(doc: StoredDocument): void {
   this.aiIndexProgress.set(10);
-  this.aiIndexStage.set('Loading document');
+  this.aiIndexStage.set(this.t('FILING.AI.STAGES.LOADING_DOCUMENT'));
   this.aiIndexError.set('');
 
   this.aiIndexSubscription = this.documentService
@@ -2656,7 +2667,7 @@ private runGroqAiIndex(doc: StoredDocument): void {
         });
 
         this.aiIndexProgress.set(30);
-        this.aiIndexStage.set('Loading metadata schema');
+        this.aiIndexStage.set(this.t('FILING.AI.STAGES.LOADING_SCHEMA'));
 
         // 2. Build a compact schema for all available document types.
         // The schema builder must exclude dropdown options to reduce
@@ -2673,14 +2684,14 @@ private runGroqAiIndex(doc: StoredDocument): void {
               schema = JSON.parse(metadataSchema);
             } catch {
               return throwError(
-                () => new Error('The metadata schema is invalid.')
+                () => new Error(this.t('FILING.AI.ERRORS.SCHEMA_INVALID'))
               );
             }
 
             if (!Array.isArray(schema) || schema.length === 0) {
               return throwError(
                 () => new Error(
-                  'No available document types or metadata fields were found.'
+                  this.t('FILING.AI.ERRORS.NO_TYPES_OR_FIELDS')
                 )
               );
             }
@@ -2700,7 +2711,7 @@ private runGroqAiIndex(doc: StoredDocument): void {
 
             this.aiIndexProgress.set(50);
             this.aiIndexStage.set(
-              'Extracting text and analyzing with Groq'
+              this.t('FILING.AI.STAGES.GROQ_ANALYZING')
             );
 
             // 3. Send the original file and compact schema to the backend.
@@ -2719,7 +2730,7 @@ private runGroqAiIndex(doc: StoredDocument): void {
 
         if (typeof aiText !== 'string' || !aiText.trim()) {
           throw new Error(
-            'Groq returned an empty metadata response.'
+            this.t('FILING.AI.ERRORS.GROQ_EMPTY')
           );
         }
 
@@ -2739,7 +2750,7 @@ private runGroqAiIndex(doc: StoredDocument): void {
           parsed = JSON.parse(cleanedText);
         } catch {
           throw new Error(
-            'Groq returned invalid JSON metadata.'
+            this.t('FILING.AI.ERRORS.GROQ_INVALID_JSON')
           );
         }
 
@@ -2751,7 +2762,7 @@ private runGroqAiIndex(doc: StoredDocument): void {
           Array.isArray(parsed.fields)
         ) {
           throw new Error(
-            'Groq returned an invalid metadata structure.'
+            this.t('FILING.AI.ERRORS.GROQ_INVALID_STRUCTURE')
           );
         }
 
@@ -2766,7 +2777,7 @@ private runGroqAiIndex(doc: StoredDocument): void {
 
         this.aiIndexProgress.set(75);
         this.aiIndexStage.set(
-          'Loading detected document type fields'
+          this.t('FILING.AI.STAGES.LOADING_DETECTED_FIELDS')
         );
 
         const type = this.resolveClassifiedDocumentType(parsed);
@@ -2774,7 +2785,7 @@ private runGroqAiIndex(doc: StoredDocument): void {
         if (!type) {
           return throwError(
             () => new Error(
-              'Groq could not match the detected document type to an available document type.'
+              this.t('FILING.AI.ERRORS.GROQ_NO_MATCH')
             )
           );
         }
@@ -2784,7 +2795,7 @@ private runGroqAiIndex(doc: StoredDocument): void {
           map((fields) => {
             if (!fields?.length) {
               throw new Error(
-                `No metadata fields found for "${type.name}".`
+                this.t('FILING.AI.ERRORS.NO_FIELDS_FOR_NAMED_TYPE', { name: type.name })
               );
             }
 
@@ -2818,7 +2829,7 @@ private runGroqAiIndex(doc: StoredDocument): void {
         }
 
         this.aiIndexProgress.set(90);
-        this.aiIndexStage.set('Applying extracted metadata');
+        this.aiIndexStage.set(this.t('FILING.AI.STAGES.APPLYING'));
 
         // Accept only fields belonging to the detected document type.
         const allowedFieldNames = new Set(
@@ -2884,7 +2895,7 @@ private runGroqAiIndex(doc: StoredDocument): void {
         );
 
         this.aiIndexProgress.set(100);
-        this.aiIndexStage.set('Complete');
+        this.aiIndexStage.set(this.t('FILING.AI.STAGES.COMPLETE'));
 
         console.log('[Groq AI Index] Completed successfully', {
           document: doc.name,
@@ -2900,7 +2911,7 @@ private runGroqAiIndex(doc: StoredDocument): void {
         this.aiIndexError.set(
           err?.error?.error ||
           err?.message ||
-          'Groq AI indexing failed.'
+          this.t('FILING.AI.ERRORS.GROQ_FAILED')
         );
       }
     });
@@ -3185,7 +3196,7 @@ private resolveClassifiedDocumentType(response: any): { id: number; name: string
       parsed = JSON.parse(aiText);
     } catch (e) {
       console.error('Could not parse AI response', e, aiText);
-      this.aiIndexError.set('AI returned an unexpected response.');
+      this.aiIndexError.set(this.t('FILING.AI.ERRORS.UNEXPECTED_RESPONSE'));
       this.aiIndexing.set(false);
       return;
     }
@@ -3203,7 +3214,7 @@ private resolveClassifiedDocumentType(response: any): { id: number; name: string
 
     if (!type) {
       console.warn('[AI Index] could not match type. Got:', parsed.documentTypeId, parsed.documentTypeName);
-      this.aiIndexError.set('AI could not match this document to a known document type.');
+      this.aiIndexError.set(this.t('FILING.AI.ERRORS.NO_MATCH'));
       this.aiIndexing.set(false);
       return;
     }
@@ -3244,7 +3255,7 @@ private resolveClassifiedDocumentType(response: any): { id: number; name: string
       },
       error: (err) => {
         console.error('Failed to load fields for AI-detected type', err);
-        this.aiIndexError.set('AI matched a document type but its fields could not be loaded.');
+        this.aiIndexError.set(this.t('FILING.AI.ERRORS.FIELDS_LOAD_FAILED'));
         this.loadingFields.set(false);
         this.aiIndexing.set(false);
       }
@@ -3660,8 +3671,8 @@ createWorkflowFromFiling(): void {
   if (this.workflowApprovers().length < 1) {
     this.workflowCreateError.set(
       this.workflowType() === 'SERIAL_APPROVAL_DYNAMIC'
-        ? 'Dynamic serial approval requires at least 1 approver.'
-        : 'Dynamic parallel approval requires at least 1 approver.'
+        ? this.t('FILING.WORKFLOW.MESSAGES.SERIAL_NEEDS_APPROVER')
+        : this.t('FILING.WORKFLOW.MESSAGES.PARALLEL_NEEDS_APPROVER')
     );
     return;
   }
@@ -4009,7 +4020,7 @@ private async loadWorkflowGroups(): Promise<void> {
 
     this.workflowGroups.set([]);
     this.workflowGroupMessage.set(
-      'Unable to load workflow groups. Please try again.'
+      this.t('FILING.WORKFLOW.MESSAGES.GROUPS_LOAD_FAILED')
     );
 
   } finally {
@@ -4020,7 +4031,7 @@ async addWorkflowGroupApprovers(): Promise<void> {
   const groupId = this.selectedWorkflowGroupId();
 
   if (!groupId) {
-    this.workflowGroupMessage.set('Please select a workflow group.');
+    this.workflowGroupMessage.set(this.t('FILING.WORKFLOW.MESSAGES.SELECT_GROUP_FIRST'));
     return;
   }
 
@@ -4032,7 +4043,7 @@ async addWorkflowGroupApprovers(): Promise<void> {
 
   if (!readableUsers) {
     this.workflowGroupMessage.set(
-      'User permissions are not loaded yet.'
+      this.t('FILING.WORKFLOW.MESSAGES.PERMISSIONS_NOT_LOADED')
     );
     return;
   }
@@ -4065,7 +4076,7 @@ async addWorkflowGroupApprovers(): Promise<void> {
 
     if (eligibleMembers.length === 0) {
       this.workflowGroupMessage.set(
-        'This group has no new members with READ access to this document type.'
+        this.t('FILING.WORKFLOW.MESSAGES.NO_NEW_MEMBERS')
       );
       return;
     }
@@ -4085,11 +4096,11 @@ async addWorkflowGroupApprovers(): Promise<void> {
 
     if (skippedCount > 0) {
       this.workflowGroupMessage.set(
-        `${eligibleMembers.length} approver(s) added. ${skippedCount} member(s) skipped because they do not have the required access or could not be found.`
+        this.t('FILING.WORKFLOW.MESSAGES.ADDED_WITH_SKIPPED', { added: eligibleMembers.length, skipped: skippedCount })
       );
     } else {
       this.workflowGroupMessage.set(
-        `${eligibleMembers.length} approver(s) added successfully.`
+        this.t('FILING.WORKFLOW.MESSAGES.ADDED', { added: eligibleMembers.length })
       );
     }
 
@@ -4105,7 +4116,7 @@ async addWorkflowGroupApprovers(): Promise<void> {
     );
 
     this.workflowGroupMessage.set(
-      'Unable to load the selected group members.'
+      this.t('FILING.WORKFLOW.MESSAGES.GROUP_MEMBERS_LOAD_FAILED')
     );
 
   } finally {

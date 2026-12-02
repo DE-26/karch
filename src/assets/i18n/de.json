@@ -245,5 +245,178 @@
       "AUTO_FILE_NOTE": "Hinweis: Hochgeladene Dateien werden per KI indiziert und automatisch abgelegt. Dateien mit fehlenden Pflichtfeldern warten zur Prüfung auf der Ablageseite.",
       "CREATE": "Warteschlange erstellen"
     }
+  },
+  "FILING": {
+    "TITLE": "Ablage",
+    "SUBTITLE": "Wählen Sie einen Dokumenttyp, ergänzen Sie die Pflichtmetadaten und legen Sie das Dokument dann im RMS ab. {{count}} warten auf Klassifizierung.",
+    "EMPTY": "Keine Datensätze warten auf die Ablage.",
+    "EDIT_WORKFLOW": "Workflow bearbeiten",
+    "START_WORKFLOW": "Workflow starten",
+    "TABS": {
+      "LABEL": "Ablagebereiche",
+      "QUEUE": "Warteschlange",
+      "METADATA": "Metadaten"
+    },
+    "QUEUE": {
+      "TITLE": "Abzulegende Datensätze",
+      "IN_QUEUE": "{{count}} in der Warteschlange",
+      "READY": "Bereit",
+      "FIELDS_PROGRESS": "{{completed}}/{{total}} Felder",
+      "DELETE_PENDING": "Ausstehendes Dokument löschen",
+      "ITEMS": "{{count}} Einträge"
+    },
+    "VIEWER": {
+      "NO_DOCUMENT": "Kein Dokument ausgewählt",
+      "CHOOSE_TYPE_HINT": "Wählen Sie im Metadatenbereich einen Dokumenttyp, um mit der Indizierung zu beginnen.",
+      "SELECT_TEXT_HINT": "Textauswahlmodus: Klicken oder ziehen Sie PDF-Text in",
+      "SELECT_TEXT_HINT_END": "Mit der Tabulatortaste gelangen Sie zum nächsten Feld."
+    },
+    "PDF": {
+      "SCROLL": "Scrollen",
+      "SELECT_TEXT": "Text auswählen",
+      "FIND": "Suchen",
+      "MAGNIFIER_ON": "Lupe an",
+      "MAGNIFIER_OFF": "Lupe aus",
+      "TURN_MAGNIFIER_ON": "Lupe einschalten",
+      "TURN_MAGNIFIER_OFF": "Lupe ausschalten",
+      "OF_TOTAL": "von {{total}}",
+      "AUTO": "Auto",
+      "FIT": "Anpassen",
+      "FIT_TO_WIDTH": "An Breite anpassen",
+      "ROTATE": "Drehen",
+      "SEARCH_PLACEHOLDER": "Im PDF suchen...",
+      "LOADING_DOCUMENT": "Dokument wird geladen…"
+    },
+    "PREVIEW": {
+      "SCANNING_IMAGE": "Text im Bild wird erkannt…",
+      "LOADING_PREVIEW": "Vorschau wird geladen…",
+      "NOT_AVAILABLE": "Vorschau nicht verfügbar",
+      "DOWNLOAD_FILE": "Datei herunterladen",
+      "LOADING_EMAIL": "E-Mail wird geladen…",
+      "FROM": "Von:",
+      "TO": "An:",
+      "SUBJECT": "Betreff:",
+      "DATE": "Datum:",
+      "UNKNOWN_SENDER": "Unbekannter Absender",
+      "NO_SUBJECT": "(kein Betreff)",
+      "ATTACHMENT": "Anhang"
+    },
+    "METADATA": {
+      "LABEL": "Pflichtmetadaten",
+      "TITLE": "Pflichtmetadaten",
+      "SELECT_TYPE_HINT": "Wählen Sie einen Dokumenttyp, um fortzufahren",
+      "PROGRESS": "{{completed}} von {{total}} Feldern ausgefüllt",
+      "AI_INDEX": "KI-Indizierung",
+      "INDEXING": "Wird indiziert…",
+      "WAIT_FOR_DOCUMENT": "Warten Sie, bis das Dokument vollständig geladen ist",
+      "DOCUMENT_TYPE": "Dokumenttyp",
+      "SELECT_DOCUMENT_TYPE": "Dokumenttyp auswählen...",
+      "FIELDS_PLACEHOLDER": "Wählen Sie oben einen Dokumenttyp, um die erforderlichen Indexfelder anzuzeigen.",
+      "LOADING_FIELDS": "Felder werden geladen...",
+      "ACTIVE": "Aktiv",
+      "REQUIRED": "Pflichtfeld",
+      "OPTIONAL": "Optional",
+      "ENTER_FIELD": "{{field}} eingeben",
+      "SEARCH_FIELD": "{{field}} suchen...",
+      "NO_RESULTS": "Keine Ergebnisse gefunden",
+      "MAX_CHARS": "Maximal {{max}} Zeichen erlaubt."
+    },
+    "COMMENTS": {
+      "TITLE": "Kommentare",
+      "PLACEHOLDER": "z. B. @Maya Chen — Rechnungsbetrag mit der Bestellung abgleichen…",
+      "ADD": "Kommentar hinzufügen",
+      "NONE": "Noch keine Kommentare.",
+      "YOU": "Sie"
+    },
+    "FOOTER": {
+      "SERIAL_APPROVAL": "Serielle Genehmigung",
+      "PARALLEL_APPROVAL": "Parallele Genehmigung",
+      "WORKFLOW_ADDED": "– Workflow hinzugefügt. Er startet automatisch, nachdem dieses Dokument abgelegt wurde.",
+      "FILE_RECORD": "Datensatz ablegen",
+      "FILING_PROGRESS": "Wird abgelegt… {{progress}} %"
+    },
+    "AI": {
+      "STAGES": {
+        "PREPARING": "Dokument wird vorbereitet",
+        "CLASSIFYING": "Dokument wird klassifiziert",
+        "LOADING_FIELDS": "Pflichtfelder werden geladen",
+        "EXTRACTING": "Metadaten werden extrahiert",
+        "COMPLETE": "Abgeschlossen",
+        "LOADING_DOCUMENT": "Dokument wird geladen",
+        "LOADING_SCHEMA": "Metadatenschema wird geladen",
+        "GROQ_ANALYZING": "Text wird extrahiert und mit Groq analysiert",
+        "LOADING_DETECTED_FIELDS": "Felder des erkannten Dokumenttyps werden geladen",
+        "APPLYING": "Extrahierte Metadaten werden übernommen"
+      },
+      "ERRORS": {
+        "NO_CACHE_UUID": "Die Klassifizierung hat keine Cache-UUID zurückgegeben.",
+        "NO_MATCH": "Die KI konnte dieses Dokument keinem bekannten Dokumenttyp zuordnen.",
+        "NO_FIELDS_FOR_TYPE": "Für den erkannten Dokumenttyp wurden keine Metadatenfelder gefunden.",
+        "FAILED": "KI-Indizierung fehlgeschlagen.",
+        "SCHEMA_INVALID": "Das Metadatenschema ist ungültig.",
+        "NO_TYPES_OR_FIELDS": "Es wurden keine verfügbaren Dokumenttypen oder Metadatenfelder gefunden.",
+        "GROQ_EMPTY": "Groq hat eine leere Metadatenantwort zurückgegeben.",
+        "GROQ_INVALID_JSON": "Groq hat ungültige JSON-Metadaten zurückgegeben.",
+        "GROQ_INVALID_STRUCTURE": "Groq hat eine ungültige Metadatenstruktur zurückgegeben.",
+        "GROQ_NO_MATCH": "Groq konnte den erkannten Dokumenttyp keinem verfügbaren Dokumenttyp zuordnen.",
+        "NO_FIELDS_FOR_NAMED_TYPE": "Für „{{name}}“ wurden keine Metadatenfelder gefunden.",
+        "GROQ_FAILED": "Groq-KI-Indizierung fehlgeschlagen.",
+        "UNEXPECTED_RESPONSE": "Die KI hat eine unerwartete Antwort zurückgegeben.",
+        "FIELDS_LOAD_FAILED": "Die KI hat einen Dokumenttyp erkannt, aber dessen Felder konnten nicht geladen werden."
+      }
+    },
+    "ERRORS": {
+      "FILE_NOT_IN_MEMORY": "Datei nicht im Speicher gefunden – bitte erneut über „Inhalt hinzufügen“ hochladen.",
+      "PREVIEW_NOT_SUPPORTED": "Für diesen Dateityp ist keine Vorschau möglich. Bitte laden Sie die Datei zum Anzeigen herunter.",
+      "PREVIEW_RENDER_FAILED": "Für diese Datei konnte keine Vorschau erstellt werden.",
+      "EMAIL_PARSE_FAILED": "Diese E-Mail-Datei konnte nicht gelesen werden.",
+      "FILED_NO_ID": "Das Dokument wurde abgelegt, aber es wurde keine Dokument-ID zurückgegeben. Der Workflow wurde nicht gestartet.",
+      "FILING_FAILED": "Das Dokument konnte nicht abgelegt werden. Bitte versuchen Sie es erneut.",
+      "FILED_NO_APPROVER": "Das Dokument wurde abgelegt, aber zum Starten des Genehmigungs-Workflows ist mindestens ein Genehmiger erforderlich.",
+      "FILED_WORKFLOW_FAILED": "Dokument {{id}} wurde erfolgreich abgelegt, aber der Genehmigungs-Workflow konnte nicht gestartet werden."
+    },
+    "FIELD_ERRORS": {
+      "SELECT_VALID_LOOKUP": "Wählen Sie einen gültigen Wert für {{label}} aus der Liste.",
+      "INVALID_DATE": "{{label}} muss ein gültiges Datum sein.",
+      "REQUIRED": "{{label}} ist ein Pflichtfeld.",
+      "MIN_LENGTH": "{{label}} muss mindestens {{min}} Zeichen lang sein.",
+      "MAX_LENGTH": "{{label}} darf höchstens {{max}} Zeichen lang sein.",
+      "INVALID_FORMAT": "Das Format von {{label}} ist ungültig.",
+      "NOT_A_NUMBER": "{{label}} muss eine Zahl sein.",
+      "FOUR_DIGIT": "{{label}} muss eine vierstellige Zahl sein.",
+      "NUMBER_RANGE": "{{label}} muss zwischen 0 und {{max}} liegen.",
+      "SELECT_FROM_LIST": "Bitte wählen Sie einen Wert aus der Liste.",
+      "YEAR_RANGE": "Das Jahr von {{label}} muss zwischen 1900 und 2100 liegen."
+    },
+    "WORKFLOW": {
+      "TITLE": "Genehmigungs-Workflow starten",
+      "SUBTITLE": "Wählen Sie die Genehmigungsart und die Benutzer für dieses Dokument.",
+      "TYPE": "Workflow-Typ",
+      "SERIAL_TITLE": "Serielle Genehmigung",
+      "SERIAL_DESCRIPTION": "Genehmiger 1 muss zuerst genehmigen, danach Genehmiger 2. Eine Ablehnung beendet den Workflow.",
+      "PARALLEL_TITLE": "Parallele Genehmigung",
+      "PARALLEL_DESCRIPTION": "Alle ausgewählten Genehmiger genehmigen gleichzeitig.",
+      "APPROVERS": "Genehmiger",
+      "LOADING_USERS": "Benutzer mit Lesezugriff werden geladen",
+      "INDIVIDUAL_USERS": "Einzelne Benutzer",
+      "WORKFLOW_GROUPS": "Workflow-Gruppen",
+      "SELECT_GROUP": "Gruppe auswählen...",
+      "NO_GROUPS": "Keine passenden Workflow-Gruppen gefunden.",
+      "ADDING_MEMBERS": "Mitglieder werden hinzugefügt...",
+      "ADD_GROUP_APPROVERS": "Gruppengenehmiger hinzufügen",
+      "APPROVER_PLACEHOLDER": "@ eingeben, um einen Genehmiger auszuwählen...",
+      "START": "Workflow starten",
+      "MESSAGES": {
+        "SERIAL_NEEDS_APPROVER": "Die dynamische serielle Genehmigung erfordert mindestens 1 Genehmiger.",
+        "PARALLEL_NEEDS_APPROVER": "Die dynamische parallele Genehmigung erfordert mindestens 1 Genehmiger.",
+        "GROUPS_LOAD_FAILED": "Workflow-Gruppen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+        "SELECT_GROUP_FIRST": "Bitte wählen Sie eine Workflow-Gruppe aus.",
+        "PERMISSIONS_NOT_LOADED": "Die Benutzerberechtigungen sind noch nicht geladen.",
+        "NO_NEW_MEMBERS": "Diese Gruppe hat keine neuen Mitglieder mit Lesezugriff auf diesen Dokumenttyp.",
+        "ADDED_WITH_SKIPPED": "{{added}} Genehmiger hinzugefügt. {{skipped}} Mitglied(er) übersprungen, da sie nicht über den erforderlichen Zugriff verfügen oder nicht gefunden wurden.",
+        "ADDED": "{{added}} Genehmiger erfolgreich hinzugefügt.",
+        "GROUP_MEMBERS_LOAD_FAILED": "Die Mitglieder der ausgewählten Gruppe konnten nicht geladen werden."
+      }
+    }
   }
 }
