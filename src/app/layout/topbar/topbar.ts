@@ -50,6 +50,10 @@ export class Topbar implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   readonly lang = inject(LanguageService);
 
+  onLanguageChange(value: string): void {
+    this.lang.use(value as Lang);
+}
+
   readonly productName = this.coreApiService.brandingProductName;
   readonly logoUrl = this.coreApiService.brandingLogo;
  
@@ -285,10 +289,6 @@ private getGroqSearchErrorMessage(err: any): string {
     this.router.navigate(['/login']);
   }
  
-  onLanguageChange(value: string): void {
-    this.lang.use(value as Lang);
-  }
-
   goToRecords(): void {
     this.router.navigate(['/records']);
   }

@@ -1,8 +1,8 @@
-import { Component, effect, signal, inject } from '@angular/core';
+import { Component, effect, signal, inject } from '@angular/core';  
 import { RouterOutlet } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { CoreApiService } from '../service/CoreApiService/core-api-service';
-import { LanguageService } from './core/language.service';
+import { LanguageService } from './core/language.service';          
 
 @Component({
   selector: 'app-root',
@@ -12,10 +12,10 @@ import { LanguageService } from './core/language.service';
 })
 export class App {
   protected readonly title = signal('everstore');
-  private readonly lang = inject(LanguageService);
+  private readonly lang = inject(LanguageService);                
 
   constructor(coreApiService: CoreApiService, titleService: Title) {
-    this.lang.init();
+    this.lang.init();                                                
     effect(() => {
       titleService.setTitle((coreApiService.brandingProductName() ?? '').trim() || 'loading...');
     });
