@@ -1,6 +1,81 @@
 {
+  "COMMON": {
+    "SAVE": "Speichern",
+    "CANCEL": "Abbrechen",
+    "DELETE": "Löschen",
+    "UNPIN": "Anheftung aufheben",
+    "RESET_LAYOUT": "Layout zurücksetzen"
+  },
+  "LANGUAGE": {
+    "LABEL": "Sprache",
+    "EN": "English",
+    "DE": "German"
+  },
   "TOPBAR": {
     "MESSAGES": "Nachrichten",
     "SETTINGS": "Einstellungen"
+  },
+  "DASHBOARD": {
+    "TITLE": "Dashboard",
+    "SUBTITLE": "Zum Neuanordnen ziehen. Das Layout wird für Ihr Konto gespeichert.",
+    "UNPIN_ALL": "Alle Anheftungen aufheben",
+    "BROWSE_REPORTS": "Berichte durchsuchen",
+    "CARD_OPTIONS": "Kartenoptionen",
+    "DRAG_TO_REORDER": "Zum Neuanordnen ziehen",
+    "MOVE_UP": "Nach oben",
+    "MOVE_DOWN": "Nach unten",
+    "OPEN_RECORDS": "Datensätze öffnen",
+    "CLASSIFIED": "klassifiziert",
+    "PINNED": "Angeheftet",
+    "REFRESHED": "Aktualisiert",
+    "OPEN_FULL_REPORT": "Vollständigen Bericht öffnen",
+    "UNPIN_ALL_DIALOG": {
+      "TITLE": "Alle Anheftungen aufheben?",
+      "MESSAGE_ONE": "<strong>{{count}} angehefteten Bericht</strong> von Ihrem Dashboard entfernen. Systemkarten bleiben erhalten; Sie können Berichte jederzeit wieder anheften.",
+      "MESSAGE_OTHER": "<strong>{{count}} angeheftete Berichte</strong> von Ihrem Dashboard entfernen. Systemkarten bleiben erhalten; Sie können Berichte jederzeit wieder anheften."
+    },
+    "TABLE": {
+      "DOCUMENT": "DOKUMENT",
+      "STATUS": "STATUS",
+      "UPDATED": "AKTUALISIERT"
+    },
+    "CARDS": {
+      "ACCURACY": { "TITLE": "Gleichzeitige Benutzer" },
+      "DOCUMENTS": { "TITLE": "Dokumente gesamt" },
+      "STORAGE": { "TITLE": "Belegter Speicher" },
+      "ACTIONS": { "TITLE": "Aktionen" },
+      "INGESTION": {
+        "TITLE": "Trends bei der Dokumentenaufnahme (monatlich)",
+        "SUBTITLE": "Pro Monat aufgenommene Dokumente in allen verbundenen Pools"
+      },
+      "CLASSIFICATION": {
+        "TITLE": "Aufschlüsselung der Dokumentklassifizierung",
+        "SUBTITLE": "KI-Labels im aktiven Bestand"
+      },
+      "ACTIVITY": { "TITLE": "Letzte Aktivitäten" }
+    },
+    "STATS": {
+      "DOCUMENT_TYPES": "{{count}} Dokumenttypen",
+      "STORAGE_CAPACITY": "{{percent}} % von {{capacity}} GB Kapazität",
+      "SEARCHES_MONTH": "Suchanfragen diesen Monat"
+    },
+    "STATUS": {
+      "AI_INDEXED": "KI-indiziert"
+    },
+    "RELATIVE": {
+      "JUST_NOW": "Gerade eben",
+      "HOURS_AGO": "vor {{count}} Std.",
+      "YESTERDAY": "Gestern",
+      "DAYS_AGO": "vor {{count}} Tg."
+    },
+    "CHART": {
+      "DATE": "Datum",
+      "USERS": "Benutzer",
+      "USERS_TOOLTIP": "Benutzer: {{count}}"
+    },
+    "MESSAGES": {
+      "UNPIN_FAILED": "Anheftung des Berichts konnte nicht aufgehoben werden.",
+      "UNPIN_ALL_FAILED": "Anheftungen konnten nicht aufgehoben werden."
+    }
   }
 }

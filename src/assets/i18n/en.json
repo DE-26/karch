@@ -9,7 +9,7 @@
   "LANGUAGE": {
     "LABEL": "Language",
     "EN": "English",
-    "DE": "Deutsch"
+    "DE": "German"
   },
   "TOPBAR": {
     "MESSAGES": "Messages",
@@ -38,6 +38,44 @@
       "DOCUMENT": "DOCUMENT",
       "STATUS": "STATUS",
       "UPDATED": "UPDATED"
+    },
+    "CARDS": {
+      "ACCURACY": { "TITLE": "Concurrent Users" },
+      "DOCUMENTS": { "TITLE": "Total Documents" },
+      "STORAGE": { "TITLE": "Storage Used" },
+      "ACTIONS": { "TITLE": "Actions" },
+      "INGESTION": {
+        "TITLE": "Document Ingestion Trends (Monthly)",
+        "SUBTITLE": "Documents ingested per month across connected pools"
+      },
+      "CLASSIFICATION": {
+        "TITLE": "Document Classification Breakdown",
+        "SUBTITLE": "AI labels across the active corpus"
+      },
+      "ACTIVITY": { "TITLE": "Recent Activity" }
+    },
+    "STATS": {
+      "DOCUMENT_TYPES": "{{count}} document types",
+      "STORAGE_CAPACITY": "{{percent}}% of {{capacity}} GB capacity",
+      "SEARCHES_MONTH": "Searches this month"
+    },
+    "STATUS": {
+      "AI_INDEXED": "AI Indexed"
+    },
+    "RELATIVE": {
+      "JUST_NOW": "Just now",
+      "HOURS_AGO": "{{count}}h ago",
+      "YESTERDAY": "Yesterday",
+      "DAYS_AGO": "{{count}}d ago"
+    },
+    "CHART": {
+      "DATE": "Date",
+      "USERS": "Users",
+      "USERS_TOOLTIP": "Users: {{count}}"
+    },
+    "MESSAGES": {
+      "UNPIN_FAILED": "Unable to unpin report.",
+      "UNPIN_ALL_FAILED": "Unable to unpin reports."
     }
   }
 }

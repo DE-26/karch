@@ -2,71 +2,71 @@
 
   <div class="dashboard-header" data-testid="dashboard-header">
     <div>
-      <p data-testid="dashboard-title">Dashboard</p>
-      <p class="subtitle" data-testid="dashboard-subtitle">Drag to reorder. Layout is saved for your account.</p>
+      <p data-testid="dashboard-title">{{ 'DASHBOARD.TITLE' | translate }}</p>
+      <p class="subtitle" data-testid="dashboard-subtitle">{{ 'DASHBOARD.SUBTITLE' | translate }}</p>
     </div>
     <div class="header-actions" data-testid="dashboard-header-actions">
       @if (pinnedReports().length) {
-        <button type="button" class="link-btn pin-text" data-testid="dashboard-unpin-all-btn" (click)="openUnpinAll()"><lucide-icon class="btn-icon" [img]="Pin" [size]="14"></lucide-icon>Unpin all</button>
+        <button type="button" class="link-btn pin-text" data-testid="dashboard-unpin-all-btn" (click)="openUnpinAll()"><lucide-icon class="btn-icon" [img]="Pin" [size]="14"></lucide-icon>{{ 'DASHBOARD.UNPIN_ALL' | translate }}</button>
          @if (confirmUnpinAllOpen()) {
           <div class="confirm-overlay" data-testid="dashboard-unpin-all-overlay" (click)="cancelUnpinAll()">
             <div class="confirm-dialog" data-testid="dashboard-unpin-all-dialog" role="dialog" aria-modal="true"
                 aria-labelledby="unpinAllTitle" (click)="$event.stopPropagation()">
-              <h2 id="unpinAllTitle" data-testid="dashboard-unpin-all-dialog-title">Unpin all reports?</h2>
-              <p data-testid="dashboard-unpin-all-dialog-message">
-                Remove
-                <strong>{{ pinnedReports().length }} pinned {{ pinnedReports().length === 1 ? 'report' : 'reports' }}</strong>
-                from your dashboard. System cards stay; you can pin reports again anytime.
-              </p>
+              <h2 id="unpinAllTitle" data-testid="dashboard-unpin-all-dialog-title">{{ 'DASHBOARD.UNPIN_ALL_DIALOG.TITLE' | translate }}</h2>
+              <p data-testid="dashboard-unpin-all-dialog-message"
+                 [innerHTML]="(pinnedReports().length === 1
+                    ? 'DASHBOARD.UNPIN_ALL_DIALOG.MESSAGE_ONE'
+                    : 'DASHBOARD.UNPIN_ALL_DIALOG.MESSAGE_OTHER')
+                    | translate: { count: pinnedReports().length }"></p>
               <div class="confirm-actions">
-                <button type="button" class="confirm-cancel-btn" data-testid="dashboard-unpin-all-cancel-btn" (click)="cancelUnpinAll()">Cancel</button>
-                <button type="button" class="confirm-danger-btn" data-testid="dashboard-unpin-all-confirm-btn" (click)="confirmUnpinAll()">Unpin all</button>
+                <button type="button" class="confirm-cancel-btn" data-testid="dashboard-unpin-all-cancel-btn" (click)="cancelUnpinAll()">{{ 'COMMON.CANCEL' | translate }}</button>
+                <button type="button" class="confirm-danger-btn" data-testid="dashboard-unpin-all-confirm-btn" (click)="confirmUnpinAll()">{{ 'DASHBOARD.UNPIN_ALL' | translate }}</button>
               </div>
             </div>
           </div>
         }
       }
-      <button type="button" class="link-btn" data-testid="dashboard-reset-layout-btn" (click)="resetLayout()"><lucide-icon class="btn-icon" [img]="RotateCcw" [size]="14"></lucide-icon>Reset layout</button>
-      <a class="link-btn primary-color" data-testid="dashboard-browse-reports-link" (click)="goToReports()" ><lucide-icon class="btn-icon" [img]="ChartColumn" [size]="14"></lucide-icon>Browse reports</a>
+      <button type="button" class="link-btn" data-testid="dashboard-reset-layout-btn" (click)="resetLayout()"><lucide-icon class="btn-icon" [img]="RotateCcw" [size]="14"></lucide-icon>{{ 'COMMON.RESET_LAYOUT' | translate }}</button>
+      <a class="link-btn primary-color" data-testid="dashboard-browse-reports-link" (click)="goToReports()" ><lucide-icon class="btn-icon" [img]="ChartColumn" [size]="14"></lucide-icon>{{ 'DASHBOARD.BROWSE_REPORTS' | translate }}</a>
     </div>
   </div>
 
   <div class="dashboard-grid" data-testid="dashboard-grid" cdkDropList cdkDropListOrientation="mixed" (cdkDropListDropped)="drop($event)">
     @for (card of cards(); track card.id) {
       <div class="dashboard-card " [attr.data-testid]="'dashboard-card-' + card.id" [attr.data-card-type]="card.type" style="background: var(--color-card-bg) !important;" [class]="'card-' + card.type + ' card-id-' + card.id" 
-     [class.card-ingestion-trends]="card.title === 'Document Ingestion Trends (Monthly)'"
+     [class.card-ingestion-trends]="card.id === 'ingestion'"
      cdkDrag cdkDragPreviewContainer="parent">
-        <div class="card-drag-handle" [attr.data-testid]="'dashboard-card-drag-handle-' + card.id" cdkDragHandle data-tooltip="Drag to reorder">
+        <div class="card-drag-handle" [attr.data-testid]="'dashboard-card-drag-handle-' + card.id" cdkDragHandle [attr.data-tooltip]="'DASHBOARD.DRAG_TO_REORDER' | translate">
           <lucide-icon [img]="GripVertical" [size]="14"></lucide-icon>
         </div>
 
         @if (card.type !== 'table' && card.type !== 'chart-bar' && card.type !== 'chart-donut' && card.type !== 'stat') {
-          <button type="button" class="card-menu-btn" [attr.data-testid]="'dashboard-card-menu-btn-' + card.id" aria-label="Card options" (click)="toggleCardMenu(card.id)">
+          <button type="button" class="card-menu-btn" [attr.data-testid]="'dashboard-card-menu-btn-' + card.id" [attr.aria-label]="'DASHBOARD.CARD_OPTIONS' | translate" (click)="toggleCardMenu(card.id)">
             <lucide-icon [img]="MoreVertical" [size]="18"></lucide-icon>
           </button>
           @if (menuCardId() === card.id) {
             <div class="card-menu-backdrop" [attr.data-testid]="'dashboard-card-menu-backdrop-' + card.id" (click)="closeCardMenu()"></div>
             <div class="card-menu" [attr.data-testid]="'dashboard-card-menu-' + card.id" role="menu">
-              <button type="button" role="menuitem" [attr.data-testid]="'dashboard-card-menu-move-up-' + card.id" (click)="moveCard(card.id, -1)">Move up</button>
-              <button type="button" role="menuitem" [attr.data-testid]="'dashboard-card-menu-move-down-' + card.id" (click)="moveCard(card.id, 1)">Move down</button>
+              <button type="button" role="menuitem" [attr.data-testid]="'dashboard-card-menu-move-up-' + card.id" (click)="moveCard(card.id, -1)">{{ 'DASHBOARD.MOVE_UP' | translate }}</button>
+              <button type="button" role="menuitem" [attr.data-testid]="'dashboard-card-menu-move-down-' + card.id" (click)="moveCard(card.id, 1)">{{ 'DASHBOARD.MOVE_DOWN' | translate }}</button>
               @if (card.type === 'pinned-report' && card.report) {
-                <button type="button" role="menuitem" [attr.data-testid]="'dashboard-card-menu-unpin-' + card.id" (click)="closeCardMenu(); unpinReport(card.report.id)">Unpin</button>
+                <button type="button" role="menuitem" [attr.data-testid]="'dashboard-card-menu-unpin-' + card.id" (click)="closeCardMenu(); unpinReport(card.report.id)">{{ 'COMMON.UNPIN' | translate }}</button>
               }
-              <button type="button" role="menuitem" [attr.data-testid]="'dashboard-card-menu-reset-layout-' + card.id" (click)="closeCardMenu(); resetLayout()">Reset layout</button>
+              <button type="button" role="menuitem" [attr.data-testid]="'dashboard-card-menu-reset-layout-' + card.id" (click)="closeCardMenu(); resetLayout()">{{ 'COMMON.RESET_LAYOUT' | translate }}</button>
             </div>
           }
         }
 
        @if (card.type === 'table') {
         <div class="table-card-header" [attr.data-testid]="'dashboard-card-header-' + card.id">
-          <h2 [attr.data-testid]="'dashboard-card-title-' + card.id">{{ card.title }}</h2>
-          <a (click)="goToRecords()"  class="open-records-link link-btn" data-testid="dashboard-open-records-link" >Open records<lucide-icon class="open-records-arrow" [img]="ArrowRight" [size]="16"></lucide-icon></a>
+          <h2 [attr.data-testid]="'dashboard-card-title-' + card.id">{{ card.titleKey ? (card.titleKey | translate) : card.title }}</h2>
+          <a (click)="goToRecords()"  class="open-records-link link-btn" data-testid="dashboard-open-records-link" >{{ 'DASHBOARD.OPEN_RECORDS' | translate }}<lucide-icon class="open-records-arrow" [img]="ArrowRight" [size]="16"></lucide-icon></a>
         </div>
       } @else if (card.type !== 'pinned-report') {
         <lucide-icon class="mobile-card-icon" [img]="getCardIcon(card.id)" [size]="18"></lucide-icon>
-        <h3 [attr.data-testid]="'dashboard-card-title-' + card.id">{{ card.title }}</h3>
-        @if (card.subtitle) {
-          <p class="card-subtitle" [attr.data-testid]="'dashboard-card-subtitle-' + card.id">{{ card.subtitle }}</p>
+        <h3 [attr.data-testid]="'dashboard-card-title-' + card.id">{{ card.titleKey ? (card.titleKey | translate) : card.title }}</h3>
+        @if (card.subtitleKey || card.subtitle) {
+          <p class="card-subtitle" [attr.data-testid]="'dashboard-card-subtitle-' + card.id">{{ card.subtitleKey ? (card.subtitleKey | translate) : card.subtitle }}</p>
         }
       }
 
@@ -78,7 +78,7 @@
     </div>
   }
   <div class="stat-value" [attr.data-testid]="'dashboard-stat-value-' + card.id">{{ getStat(card.id).value }}</div>
-  <div class="stat-delta" [attr.data-testid]="'dashboard-stat-delta-' + card.id">{{ getStat(card.id).delta }}</div>
+  <div class="stat-delta" [attr.data-testid]="'dashboard-stat-delta-' + card.id">{{ getStat(card.id).deltaKey | translate: getStat(card.id).deltaParams }}</div>
 }
           @case ('chart-bar') {
             <div class="chart-wrapper" data-testid="dashboard-ingestion-chart">
@@ -96,7 +96,7 @@
                 <canvas #donutCanvas data-testid="dashboard-classification-chart-canvas"></canvas>
                 <div class="donut-center">
                   <span class="pct" data-testid="dashboard-classification-chart-percent">100%</span>
-                  <span class="label" data-testid="dashboard-classification-chart-label">classified</span>
+                  <span class="label" data-testid="dashboard-classification-chart-label">{{ 'DASHBOARD.CLASSIFIED' | translate }}</span>
                 </div>
               </div>
               <div class="donut-legend" data-testid="dashboard-classification-legend">
@@ -115,9 +115,9 @@
           @case ('table') {
             <div class="activity-table" data-testid="dashboard-activity-table">
               <div class="table-header" data-testid="dashboard-activity-table-header">
-                <span class="col-doc" data-testid="dashboard-activity-col-document">DOCUMENT</span>
-                <span class="col-status" data-testid="dashboard-activity-col-status">STATUS</span>
-                <span class="col-updated" data-testid="dashboard-activity-col-updated">UPDATED</span>
+                <span class="col-doc" data-testid="dashboard-activity-col-document">{{ 'DASHBOARD.TABLE.DOCUMENT' | translate }}</span>
+                <span class="col-status" data-testid="dashboard-activity-col-status">{{ 'DASHBOARD.TABLE.STATUS' | translate }}</span>
+                <span class="col-updated" data-testid="dashboard-activity-col-updated">{{ 'DASHBOARD.TABLE.UPDATED' | translate }}</span>
               </div>
               @for (row of activity(); track row.id) {
                 <div class="table-row clickable-row"
@@ -127,10 +127,10 @@
                   <span class="col-doc" [attr.data-testid]="'dashboard-activity-document-' + row.id">{{ row.document }}</span>
                   <span class="col-status">
                       <span class="status-pill pill-success" [attr.data-testid]="'dashboard-activity-status-' + row.id">
-                        {{ row.status }}
+                        {{ row.statusKey | translate }}
                       </span>
                     </span>
-                  <span class="col-updated" [attr.data-testid]="'dashboard-activity-updated-' + row.id">{{ row.updated }}</span>
+                  <span class="col-updated" [attr.data-testid]="'dashboard-activity-updated-' + row.id">{{ formatRelativeDate(row.created) }}</span>
                 </div>
               }
             </div>
@@ -144,15 +144,15 @@
                   <lucide-icon [img]="Pin" [size]="14" class="pin-icon"></lucide-icon>
                   <lucide-icon [img]="FileText" [size]="18" class="mobile-card-icon-inline"></lucide-icon>
                   <h3 [attr.data-testid]="'dashboard-pinned-title-' + card.id">{{ report.title }}</h3>
-                  <span class="pinned-badge" [attr.data-testid]="'dashboard-pinned-badge-' + card.id">Pinned</span>
+                  <span class="pinned-badge" [attr.data-testid]="'dashboard-pinned-badge-' + card.id">{{ 'DASHBOARD.PINNED' | translate }}</span>
                 </div>
                 <div class="pinned-report-actions">
                   @if (completedDate(report.queueId); as completed) {
-                    <span class="pinned-report-completed" [attr.data-testid]="'dashboard-pinned-refreshed-' + card.id">Refreshed {{ completed | date: 'dd MMM yyyy, HH:mm' }}</span>
+                    <span class="pinned-report-completed" [attr.data-testid]="'dashboard-pinned-refreshed-' + card.id">{{ 'DASHBOARD.REFRESHED' | translate }} {{ completed | date: 'dd MMM yyyy, HH:mm' }}</span>
                   }
                   <button type="button" class="link-btn unpin-link" [attr.data-testid]="'dashboard-pinned-unpin-btn-' + card.id" (click)="unpinReport(report.id)">
                     <lucide-icon [img]="PinOff" [size]="13"></lucide-icon>
-                    Unpin
+                    {{ 'COMMON.UNPIN' | translate }}
                   </button>
                 </div>
               </div>
@@ -184,7 +184,7 @@
 
               <div class="pinned-report-footer" [attr.data-testid]="'dashboard-pinned-footer-' + card.id">
                 <a class="link-btn open-report-link" [attr.data-testid]="'dashboard-pinned-open-report-link-' + card.id" (click)="openReport(report.route)">
-                  Open full report
+                  {{ 'DASHBOARD.OPEN_FULL_REPORT' | translate }}
                   <lucide-icon [img]="ArrowRight" [size]="14"></lucide-icon>
                 </a>
               </div>
