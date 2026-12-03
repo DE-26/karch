@@ -4,8 +4,8 @@
 
   <!-- ====================== breadcrumb (one line) ====================== -->
   @if (selected()) {
-    <nav class="crumbs" data-testid="collections-breadcrumb" aria-label="Path">
-      <a (click)="showAllCollections()" data-testid="collections-crumb-all">Collections</a><span class="sep">&gt;</span>
+    <nav class="crumbs" data-testid="collections-breadcrumb" [attr.aria-label]="'COLLECTIONS.BREADCRUMB_LABEL' | translate">
+      <a (click)="showAllCollections()" data-testid="collections-crumb-all">{{ 'COLLECTIONS.TITLE' | translate }}</a><span class="sep">&gt;</span>
       @for (s of stack(); track $index; let i = $index; let last = $last) {
         @if (last) { <span class="current" data-testid="collections-crumb-current">{{ s.label }}</span> }
         @else { <a (click)="goToCrumb(i)" [attr.data-testid]="'collections-crumb-' + i">{{ s.label }}</a><span class="sep">&gt;</span> }
@@ -17,21 +17,21 @@
   <div class="col-header main-page-header" data-testid="collections-header">
     <div>
       @if (selected(); as c) {
-        <h2 data-testid="collections-title">{{ isDocuments() ? (c.name + ' documents') : levelTitle() }}</h2>
-        <p data-testid="collections-subtitle">Browse dynamic groups or open matching records</p>
+        <h2 data-testid="collections-title">{{ isDocuments() ? ('COLLECTIONS.DOCUMENTS_TITLE' | translate: { name: c.name }) : levelTitle() }}</h2>
+        <p data-testid="collections-subtitle">{{ 'COLLECTIONS.BROWSE_SUBTITLE' | translate }}</p>
       } @else {
-        <h2 data-testid="collections-title">Collections</h2>
-        <p data-testid="collections-subtitle">Select a collection to browse its documents.</p>
+        <h2 data-testid="collections-title">{{ 'COLLECTIONS.TITLE' | translate }}</h2>
+        <p data-testid="collections-subtitle">{{ 'COLLECTIONS.SUBTITLE' | translate }}</p>
       }
     </div>
     @if (selected()) {
       <div class="header-actions" data-testid="collections-header-actions">
         @if (stack().length > 1) {
           <button class="btn collection-nav-btn" data-testid="collections-back-btn" type="button" (click)="back()">
-            <lucide-icon [img]="ArrowLeft" [size]="15"></lucide-icon> Back
+            <lucide-icon [img]="ArrowLeft" [size]="15"></lucide-icon> {{ 'COLLECTIONS.BACK' | translate }}
           </button>
         }
-        <button class="btn collection-nav-btn" data-testid="collections-all-btn" type="button" (click)="showAllCollections()">All Collections</button>
+        <button class="btn collection-nav-btn" data-testid="collections-all-btn" type="button" (click)="showAllCollections()">{{ 'COLLECTIONS.ALL_COLLECTIONS' | translate }}</button>
       </div>
     }
   </div>
@@ -43,7 +43,7 @@
       <p data-testid="collections-error-message">{{ msg }}</p>
       @if (selected()) {
         <button class="btn btn-primary" data-testid="collections-retry-btn" type="button" (click)="load()">
-          <lucide-icon [img]="RefreshCw" [size]="15"></lucide-icon> Retry
+          <lucide-icon [img]="RefreshCw" [size]="15"></lucide-icon> {{ 'COLLECTIONS.RETRY' | translate }}
         </button>
       }
     </div>
@@ -52,18 +52,18 @@
   <!-- ====================== collection list ====================== -->
   @else if (!selected()) {
     @if (listLoading()) {
-      <div class="state-card" data-testid="collections-loading">Loading collections…</div>
+      <div class="state-card" data-testid="collections-loading">{{ 'COLLECTIONS.LOADING_COLLECTIONS' | translate }}</div>
     } @else {
       <div class="tile-list" data-testid="collections-list">
         @for (c of collections(); track c.id) {
           <div class="tile" [attr.data-testid]="'collections-tile-' + c.id" (click)="openCollection(c)">
             <div class="tile-icon" [attr.data-testid]="'collections-tile-icon-' + c.id"><lucide-icon [img]="Folder" [size]="24"></lucide-icon></div>
             <h3 class="tile-name" [attr.data-testid]="'collections-tile-name-' + c.id">{{ c.name }}</h3>
-            <p class="tile-sub" [attr.data-testid]="'collections-tile-description-' + c.id">{{ c.description || 'Browse documents in this collection' }}</p>
-            <span class="tile-link" [attr.data-testid]="'collections-tile-open-' + c.id">Open &rarr;</span>
+            <p class="tile-sub" [attr.data-testid]="'collections-tile-description-' + c.id">{{ c.description || ('COLLECTIONS.TILE_DEFAULT_DESCRIPTION' | translate) }}</p>
+            <span class="tile-link" [attr.data-testid]="'collections-tile-open-' + c.id">{{ 'COMMON.OPEN' | translate }} &rarr;</span>
           </div>
         } @empty {
-          <div class="state-card" data-testid="collections-list-empty">No collections available.</div>
+          <div class="state-card" data-testid="collections-list-empty">{{ 'COLLECTIONS.NO_COLLECTIONS' | translate }}</div>
         }
       </div>
     }
@@ -72,17 +72,17 @@
   <!-- ====================== browsing ====================== -->
   @else {
     @if (loading()) {
-      <div class="state-card" data-testid="collections-browse-loading">Loading…</div>
+      <div class="state-card" data-testid="collections-browse-loading">{{ 'COLLECTIONS.LOADING' | translate }}</div>
     }
 
     @else if (isDocuments()) {
       <div class="records-table-card" data-testid="collections-documents-card">
         <table class="records-table" data-testid="collections-documents-table" [style.--cols]="gridCols()">
-          <caption class="visually-hidden">Documents in this collection</caption>
+          <caption class="visually-hidden">{{ 'COLLECTIONS.TABLE.CAPTION' | translate }}</caption>
           <thead [style.--scrollbar-width]="scrollbarWidth() + 'px'">
             <tr>
-              @for (col of docColumns(); track col.key) { <th [attr.data-testid]="'collections-doc-header-' + col.key">{{ col.label }}</th> }
-              <th class="center" data-testid="collections-doc-header-download">Download</th>
+              @for (col of docColumns(); track col.key) { <th [attr.data-testid]="'collections-doc-header-' + col.key">{{ col.labelKey ? (col.labelKey | translate) : col.label }}</th> }
+              <th class="center" data-testid="collections-doc-header-download">{{ 'COLLECTIONS.TABLE.DOWNLOAD' | translate }}</th>
             </tr>
           </thead>
           <tbody data-testid="collections-documents-body" #documentsBody>
@@ -98,30 +98,30 @@
                       <span class="title" [attr.data-testid]="'collections-doc-title-' + cell(d, 'Y_DOCUMENT_ID')" [attr.title]="cell(d, col.key)">{{ cell(d, col.key) }}</span>
                     </td>
                   } @else {
-                    <td class="plain-cell" [attr.data-testid]="'collections-doc-cell-' + col.key" [attr.data-label]="col.label">{{ cell(d, col.key) }}</td>
+                    <td class="plain-cell" [attr.data-testid]="'collections-doc-cell-' + col.key" [attr.data-label]="col.labelKey ? (col.labelKey | translate) : col.label">{{ cell(d, col.key) }}</td>
                   }
                 }
                 <td class="download-cell" [attr.data-testid]="'collections-doc-download-cell-' + cell(d, 'Y_DOCUMENT_ID')">
-                  <button class="download-btn" [attr.data-testid]="'collections-doc-download-btn-' + cell(d, 'Y_DOCUMENT_ID')" type="button" title="Download" (click)="$event.stopPropagation(); downloadDocument(d)">
+                  <button class="download-btn" [attr.data-testid]="'collections-doc-download-btn-' + cell(d, 'Y_DOCUMENT_ID')" type="button" [title]="'COLLECTIONS.TABLE.DOWNLOAD' | translate" (click)="$event.stopPropagation(); downloadDocument(d)">
                     <lucide-icon [img]="Download" [size]="16"></lucide-icon>
                   </button>
                 </td>
               </tr>
             } @empty {
-              <tr><td class="empty-row" data-testid="collections-documents-empty">No documents found.</td></tr>
+              <tr><td class="empty-row" data-testid="collections-documents-empty">{{ 'COLLECTIONS.TABLE.EMPTY' | translate }}</td></tr>
             }
           </tbody>
         </table>
 
         <div class="table-footer" data-testid="collections-pagination-footer">
-          <span class="showing-text" data-testid="collections-showing-text">Showing <strong>{{ startIndex() }}</strong>-<strong>{{ endIndex() }}</strong> of {{ total() }}</span>
+          <span class="showing-text" data-testid="collections-showing-text">{{ 'COLLECTIONS.PAGINATION.SHOWING' | translate }} <strong>{{ startIndex() }}</strong>-<strong>{{ endIndex() }}</strong> {{ 'COLLECTIONS.PAGINATION.OF_TOTAL' | translate: { total: total() } }}</span>
           <div class="pagination" data-testid="collections-pagination">
             <button class="page-btn" data-testid="collections-prev-btn" type="button" [disabled]="currentPage() === 1" (click)="prevPage()">
-              <lucide-icon [img]="ChevronLeft" [size]="14"></lucide-icon> Prev
+              <lucide-icon [img]="ChevronLeft" [size]="14"></lucide-icon> {{ 'COLLECTIONS.PAGINATION.PREV' | translate }}
             </button>
             <span class="page-indicator" data-testid="collections-page-indicator">{{ currentPage() }} / {{ totalPages() }}</span>
             <button class="page-btn" data-testid="collections-next-btn" type="button" [disabled]="currentPage() >= totalPages()" (click)="nextPage()">
-              Next <lucide-icon [img]="ChevronRight" [size]="14"></lucide-icon>
+              {{ 'COMMON.NEXT' | translate }} <lucide-icon [img]="ChevronRight" [size]="14"></lucide-icon>
             </button>
           </div>
         </div>
@@ -134,11 +134,11 @@
           <div class="tile" [attr.data-testid]="'collections-folder-' + f.name" (click)="openFolder(f)">
             <div class="tile-icon" [attr.data-testid]="'collections-folder-icon-' + f.name"><lucide-icon [img]="Folder" [size]="24"></lucide-icon></div>
             <h3 class="tile-name" [attr.data-testid]="'collections-folder-name-' + f.name">{{ f.name }}</h3>
-            <p class="tile-sub" [attr.data-testid]="'collections-folder-count-' + f.name">{{ countLabel(f.count) }}</p>
-            <span class="tile-link" [attr.data-testid]="'collections-folder-open-' + f.name">Open next level &rarr;</span>
+            <p class="tile-sub" [attr.data-testid]="'collections-folder-count-' + f.name">{{ countLabelKey(f.count) | translate: { count: f.count } }}</p>
+            <span class="tile-link" [attr.data-testid]="'collections-folder-open-' + f.name">{{ 'COLLECTIONS.OPEN_NEXT_LEVEL' | translate }} &rarr;</span>
           </div>
         } @empty {
-          <div class="state-card" data-testid="collections-folder-empty">Nothing to show at this level.</div>
+          <div class="state-card" data-testid="collections-folder-empty">{{ 'COLLECTIONS.NOTHING_AT_LEVEL' | translate }}</div>
         }
       </div>
     }

@@ -8,16 +8,20 @@ import {
   CollectionService, CollectionSummary, NavDocument, NavFolder, NavigateResponse
 } from '../../../service/CollectionService/collection.service';
 import { BookmarkButton } from '../../shared/bookmark-button/bookmark-button';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 /** One visited level. Index 0 is the collection root (nodeId null, no values). */
 interface NavStep { nodeId: number | null; values: string[]; label: string; }
+
+/** A table column. labelKey is set only for our own columns (translated); others show the field name as is. */
+interface DocColumn { key: string; label: string; labelKey?: string; }
 
 const STATE_KEY = 'collectionsState';
 
 @Component({
   selector: 'app-collections',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, BookmarkButton],
+  imports: [CommonModule, LucideAngularModule, BookmarkButton, TranslateModule],
   templateUrl: './collections.html',
   styleUrl: './collections.scss'
 })
@@ -29,6 +33,12 @@ export class Collections implements OnInit, OnDestroy {
   private readonly core = inject(CoreApiService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
+
+  /** Shortcut for translate.instant — used for toasts and error messages built in code. */
+  private t(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params);
+  }
 
   readonly rows = 20;
 
@@ -78,10 +88,15 @@ export class Collections implements OnInit, OnDestroy {
   /** Filename first, then the metadata present on the documents (system id / form fields hidden), max 5 */
   docColumns = computed(() => {
     const first = this.documents()[0];
-    if (!first) return [] as { key: string; label: string }[];
+    if (!first) return [] as DocColumn[];
     const hidden = new Set(['Y_DOCUMENT_ID', 'Y_FILENAME', 'Y_METADATA_FORM']);
     const keys = Object.keys(first).filter(k => !hidden.has(k.trim().toUpperCase()) && first[k] !== null && first[k] !== '');
-    return [{ key: 'Y_FILENAME', label: 'Filename' }, ...keys.slice(0, 5).map(k => ({ key: k, label: this.humanize(k) }))];
+    // Filename is our own column, so it gets a translation key; the others are metadata field names from the server
+    const columns: DocColumn[] = [
+      { key: 'Y_FILENAME', label: 'Filename', labelKey: 'COLLECTIONS.TABLE.FILENAME' },
+      ...keys.slice(0, 5).map(k => ({ key: k, label: this.humanize(k) }))
+    ];
+    return columns;
   });
 
   /** filename gets more room, other metadata columns share the rest, download is fixed */
@@ -174,7 +189,7 @@ export class Collections implements OnInit, OnDestroy {
 
   downloadDocument(doc: NavDocument): void {
     const id = Number(doc['Y_DOCUMENT_ID']);
-    if (!id || Number.isNaN(id)) { this.toast.error('This document cannot be downloaded right now.'); return; }
+    if (!id || Number.isNaN(id)) { this.toast.error(this.t('COLLECTIONS.MESSAGES.CANNOT_DOWNLOAD')); return; }
     this.core.getDocumentStream(id, 'downloadDoc').subscribe({
       next: (blob: Blob) => {
         const url = URL.createObjectURL(blob);
@@ -182,9 +197,9 @@ export class Collections implements OnInit, OnDestroy {
         a.href = url; a.download = doc['Y_FILENAME'] || `document-${id}`;
         document.body.appendChild(a); a.click(); a.remove();
         URL.revokeObjectURL(url);
-        this.toast.success('Download started successfully.');
+        this.toast.success(this.t('COLLECTIONS.MESSAGES.DOWNLOAD_STARTED'));
       },
-      error: () => this.toast.error('Unable to download this document.')
+      error: () => this.toast.error(this.t('COLLECTIONS.MESSAGES.DOWNLOAD_FAILED'))
     });
   }
 
@@ -204,15 +219,18 @@ export class Collections implements OnInit, OnDestroy {
       .trim();
   }
 
-  countLabel(n: number): string { return `${n} document${n === 1 ? '' : 's'}`; }
+  /** Returns the translation KEY; the HTML translates it with the count, so it follows the selected language. */
+  countLabelKey(n: number): string {
+    return n === 1 ? 'COLLECTIONS.DOCUMENT_COUNT_ONE' : 'COLLECTIONS.DOCUMENT_COUNT_OTHER';
+  }
 
   private errorText(e: any): string {
     switch (e?.status) {
-      case 400: return 'The request was not valid. Please go back and try again.';
-      case 403: return 'You do not have access to this content.';
-      case 401: return 'Your session has expired. Please log in again.';
-      case 0:   return 'Cannot reach the server. Check your connection and retry.';
-      default:  return 'Something went wrong while loading. Please retry.';
+      case 400: return this.t('COLLECTIONS.ERRORS.BAD_REQUEST');
+      case 403: return this.t('COLLECTIONS.ERRORS.FORBIDDEN');
+      case 401: return this.t('COLLECTIONS.ERRORS.SESSION_EXPIRED');
+      case 0:   return this.t('COLLECTIONS.ERRORS.NO_CONNECTION');
+      default:  return this.t('COLLECTIONS.ERRORS.GENERIC');
     }
   }
 

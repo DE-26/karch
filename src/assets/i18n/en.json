@@ -559,5 +559,46 @@
       "MIGRATED": "Your saved searches have been migrated.",
       "MIGRATE_FAILED": "Could not migrate your saved searches. Your local data is preserved."
     }
+  },
+  "COLLECTIONS": {
+    "TITLE": "Collections",
+    "SUBTITLE": "Select a collection to browse its documents.",
+    "BROWSE_SUBTITLE": "Browse dynamic groups or open matching records",
+    "DOCUMENTS_TITLE": "{{name}} documents",
+    "BREADCRUMB_LABEL": "Path",
+    "BACK": "Back",
+    "ALL_COLLECTIONS": "All Collections",
+    "RETRY": "Retry",
+    "LOADING_COLLECTIONS": "Loading collections…",
+    "LOADING": "Loading…",
+    "NO_COLLECTIONS": "No collections available.",
+    "TILE_DEFAULT_DESCRIPTION": "Browse documents in this collection",
+    "OPEN_NEXT_LEVEL": "Open next level",
+    "NOTHING_AT_LEVEL": "Nothing to show at this level.",
+    "DOCUMENT_COUNT_ONE": "{{count}} document",
+    "DOCUMENT_COUNT_OTHER": "{{count}} documents",
+    "TABLE": {
+      "CAPTION": "Documents in this collection",
+      "FILENAME": "Filename",
+      "DOWNLOAD": "Download",
+      "EMPTY": "No documents found."
+    },
+    "PAGINATION": {
+      "SHOWING": "Showing",
+      "OF_TOTAL": "of {{total}}",
+      "PREV": "Prev"
+    },
+    "MESSAGES": {
+      "CANNOT_DOWNLOAD": "This document cannot be downloaded right now.",
+      "DOWNLOAD_STARTED": "Download started successfully.",
+      "DOWNLOAD_FAILED": "Unable to download this document."
+    },
+    "ERRORS": {
+      "BAD_REQUEST": "The request was not valid. Please go back and try again.",
+      "FORBIDDEN": "You do not have access to this content.",
+      "SESSION_EXPIRED": "Your session has expired. Please log in again.",
+      "NO_CONNECTION": "Cannot reach the server. Check your connection and retry.",
+      "GENERIC": "Something went wrong while loading. Please retry."
+    }
   }
 }

@@ -559,5 +559,46 @@
       "MIGRATED": "Ihre gespeicherten Suchen wurden migriert.",
       "MIGRATE_FAILED": "Ihre gespeicherten Suchen konnten nicht migriert werden. Ihre lokalen Daten bleiben erhalten."
     }
+  },
+  "COLLECTIONS": {
+    "TITLE": "Sammlungen",
+    "SUBTITLE": "Wählen Sie eine Sammlung aus, um ihre Dokumente zu durchsuchen.",
+    "BROWSE_SUBTITLE": "Dynamische Gruppen durchsuchen oder passende Datensätze öffnen",
+    "DOCUMENTS_TITLE": "Dokumente in {{name}}",
+    "BREADCRUMB_LABEL": "Pfad",
+    "BACK": "Zurück",
+    "ALL_COLLECTIONS": "Alle Sammlungen",
+    "RETRY": "Erneut versuchen",
+    "LOADING_COLLECTIONS": "Sammlungen werden geladen…",
+    "LOADING": "Wird geladen…",
+    "NO_COLLECTIONS": "Keine Sammlungen verfügbar.",
+    "TILE_DEFAULT_DESCRIPTION": "Dokumente in dieser Sammlung durchsuchen",
+    "OPEN_NEXT_LEVEL": "Nächste Ebene öffnen",
+    "NOTHING_AT_LEVEL": "Auf dieser Ebene gibt es nichts anzuzeigen.",
+    "DOCUMENT_COUNT_ONE": "{{count}} Dokument",
+    "DOCUMENT_COUNT_OTHER": "{{count}} Dokumente",
+    "TABLE": {
+      "CAPTION": "Dokumente in dieser Sammlung",
+      "FILENAME": "Dateiname",
+      "DOWNLOAD": "Herunterladen",
+      "EMPTY": "Keine Dokumente gefunden."
+    },
+    "PAGINATION": {
+      "SHOWING": "Zeige",
+      "OF_TOTAL": "von {{total}}",
+      "PREV": "Zurück"
+    },
+    "MESSAGES": {
+      "CANNOT_DOWNLOAD": "Dieses Dokument kann gerade nicht heruntergeladen werden.",
+      "DOWNLOAD_STARTED": "Download erfolgreich gestartet.",
+      "DOWNLOAD_FAILED": "Dieses Dokument konnte nicht heruntergeladen werden."
+    },
+    "ERRORS": {
+      "BAD_REQUEST": "Die Anfrage war ungültig. Bitte gehen Sie zurück und versuchen Sie es erneut.",
+      "FORBIDDEN": "Sie haben keinen Zugriff auf diesen Inhalt.",
+      "SESSION_EXPIRED": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+      "NO_CONNECTION": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+      "GENERIC": "Beim Laden ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
+    }
   }
 }
