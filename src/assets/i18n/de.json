@@ -418,5 +418,146 @@
         "GROUP_MEMBERS_LOAD_FAILED": "Die Mitglieder der ausgewählten Gruppe konnten nicht geladen werden."
       }
     }
+  },
+  "RECORDS": {
+    "TITLE": "Datensätze",
+    "SUBTITLE": "Durchsuchen Sie abgelegte und in Bearbeitung befindliche Datensätze. Die intelligente Suche ist breit angelegt; die erweiterte Suche ergänzt Felder des Dokumenttyps.",
+    "SAVED": {
+      "BUTTON": "Gespeicherte Suche",
+      "TITLE": "Gespeicherte Suchen",
+      "SUBTITLE": "Klicken Sie auf eine gespeicherte Suche, um deren Filter anzuwenden.",
+      "LOADING": "Gespeicherte Suchen werden geladen...",
+      "LOAD_FAILED": "Gespeicherte Suchen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+      "EMPTY": "Noch keine gespeicherten Suchen. Füllen Sie die erweiterte Suche aus und klicken Sie auf „Suche speichern“.",
+      "NAME": "Name",
+      "SAVED_COL": "Gespeichert",
+      "DELETE": "Gespeicherte Suche löschen"
+    },
+    "ADVANCED": {
+      "BUTTON": "Erweiterte Suche",
+      "TITLE": "Erweiterte Suche",
+      "SUBTITLE": "Allgemeine Filter gelten immer. Wählen Sie einen Dokumenttyp, um dessen spezifische Metadatenfelder zu durchsuchen.",
+      "CLEAR_ALL": "Alle löschen",
+      "CLOSE": "Erweiterte Suche schließen",
+      "APPLY": "Filter anwenden",
+      "RESET": "Erweiterte Suche zurücksetzen",
+      "SAVE_SEARCH": "Suche speichern",
+      "SAVE_TOOLTIP": "Aktuelle Filter speichern",
+      "SAVE_TOOLTIP_EMPTY": "Fügen Sie mindestens einen Filter hinzu, um eine Suche zu speichern"
+    },
+    "FILTERS": {
+      "DOC_NAME": "Dokumentname",
+      "DOC_NAME_PLACEHOLDER": "Dokumentnamen suchen",
+      "FILED_BY": "Abgelegt von",
+      "FILED_BY_PLACEHOLDER": "Ersteller / Bearbeiter suchen",
+      "DATE_FROM": "Datum von",
+      "DATE_TO": "Datum bis",
+      "DATE_HINT": "Lassen Sie eine Seite leer, um einen offenen Zeitraum zu verwenden.",
+      "SEARCH_BY": "Suchen nach",
+      "BY_DOC_TYPE": "Nach Dokumenttyp",
+      "BY_FIELDS": "Nach Feldern",
+      "DOC_TYPE": "Dokumenttyp",
+      "ANY_DOC_TYPE": "Beliebiger Dokumenttyp",
+      "CONTENTS": "Dokumentinhalt",
+      "CONTENTS_PLACEHOLDER": "OCR- / Dokumenttext durchsuchen...",
+      "DOC_TYPE_HINT": "Wählen Sie oben einen Dokumenttyp, um typspezifische Suchfelder anzuzeigen (z. B. Kurs, Campus, Mitarbeiter-ID).",
+      "FIELDS_HINT": "Öffnen Sie die Dropdown-Liste „Felder“ und aktivieren Sie die Felder, nach denen Sie suchen möchten. Für jedes aktivierte Feld erscheint unten ein Eingabefeld.",
+      "DOC_TYPE_FIELDS": "Felder des Dokumenttyps",
+      "SELECTED_FIELDS": "Ausgewählte Felder",
+      "SEARCH_FIELD_PLACEHOLDER": "{{label}} suchen",
+      "NO_MATCHES": "Keine Treffer",
+      "REMOVE_FIELD": "{{label}} entfernen"
+    },
+    "FIELDS": {
+      "LABEL": "Felder",
+      "SELECT": "Felder auswählen",
+      "SELECTED_ONE": "{{count}} Feld ausgewählt",
+      "SELECTED_OTHER": "{{count}} Felder ausgewählt",
+      "LOADING": "Felder werden geladen...",
+      "NONE": "Keine durchsuchbaren Felder verfügbar.",
+      "SEARCH_PLACEHOLDER": "Felder suchen...",
+      "NO_MATCH": "Keine Felder entsprechen Ihrer Suche."
+    },
+    "RESULTS": {
+      "SHOWING_RECORDS": "Zeige <strong>{{start}}</strong>-<strong>{{end}}</strong> von {{total}} Datensätzen",
+      "SHOWING": "Zeige <strong>{{start}}</strong>-<strong>{{end}}</strong> von {{total}}",
+      "SORT_LABEL": "Datensätze sortieren",
+      "LATEST": "Neueste zuerst",
+      "OLDEST": "Älteste zuerst",
+      "PREV": "Zurück"
+    },
+    "NO_ACCESS": {
+      "TITLE": "Kein Datensatzzugriff",
+      "MESSAGE": "Sie haben keine Berechtigung, Datensätze anzuzeigen. Bitte wenden Sie sich an Ihren Administrator, um Zugriff zu beantragen."
+    },
+    "TABLE": {
+      "CAPTION": "Zur Ablage verfügbare Datensätze",
+      "TITLE": "Titel",
+      "TYPE": "Typ",
+      "STATUS": "Status",
+      "FILED_BY": "Abgelegt von",
+      "FILING_DATE": "Ablagedatum",
+      "FILING_HEALTH": "Ablagequalität",
+      "WORKFLOW": "Workflow",
+      "DOWNLOAD": "Download",
+      "LOADING": "Datensätze werden geladen...",
+      "NO_RESULTS": "Keine Ergebnisse für Ihre Suche gefunden. Versuchen Sie einen anderen Dokumenttyp oder Suchbegriff.",
+      "EMPTY": "Keine Datensätze gefunden.",
+      "DOWNLOAD_RECORD": "Datensatz herunterladen"
+    },
+    "STATUS": {
+      "AI_INDEXED": "KI-indiziert",
+      "MANUAL_INDEX": "Manuell indiziert"
+    },
+    "SAVE_MODAL": {
+      "TITLE": "Suche speichern",
+      "SUBTITLE": "Geben Sie dieser Suche einen Namen, damit Sie sie später wiederfinden.",
+      "NAME_LABEL": "Name der gespeicherten Suche",
+      "NAME_PLACEHOLDER": "z. B. Prüfungsergebnisse-Sem1"
+    },
+    "WORKFLOW": {
+      "VIEW_ONE": "Workflow anzeigen",
+      "VIEW_MANY": "{{count}} Workflows anzeigen",
+      "BACK": "Zurück zu den Workflows",
+      "EYEBROW": "WORKFLOW",
+      "DOCUMENT_NUMBER": "Dokument Nr. {{id}}",
+      "LIST_EYEBROW": "WORKFLOWS",
+      "LIST_TITLE": "Dokument-Workflows",
+      "LOADING": "Workflow wird geladen...",
+      "SELECT": "Workflow auswählen",
+      "FOUND": "{{count}} Workflows gefunden",
+      "ID": "Workflow-ID: {{id}}",
+      "STATUS": "Status",
+      "CURRENT_STEP": "Aktueller Schritt",
+      "CREATED": "Erstellt",
+      "UNKNOWN": "UNBEKANNT",
+      "SECTION": "Workflow",
+      "BUSINESS_KEY": "Geschäftsschlüssel",
+      "VERSION": "Version"
+    },
+    "MESSAGES": {
+      "ADD_FILTER_FIRST": "Fügen Sie mindestens einen Filter hinzu, bevor Sie eine Suche speichern.",
+      "SAVED_STILL_LOADING": "Gespeicherte Suchen werden noch geladen. Bitte versuchen Sie es erneut.",
+      "NAME_REQUIRED": "Bitte geben Sie einen Namen für diese Suche ein.",
+      "NAME_EXISTS": "Eine gespeicherte Suche mit diesem Namen existiert bereits.",
+      "SEARCH_SAVED": "Suche „{{name}}“ gespeichert.",
+      "SAVE_FAILED": "Die Suche konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "SAVED_NOT_READY": "Gespeicherte Suchen sind noch nicht bereit.",
+      "SEARCH_DELETED": "Suche „{{name}}“ gelöscht.",
+      "DELETE_FAILED": "Die gespeicherte Suche konnte nicht gelöscht werden.",
+      "WORKFLOW_NOT_FOUND": "Für dieses Dokument wurden keine Workflow-Informationen gefunden.",
+      "WORKFLOW_LOAD_FAILED": "Workflow-Informationen konnten nicht geladen werden.",
+      "WORKFLOW_DEFINITION_FAILED": "Die Workflow-Definition konnte nicht geladen werden.",
+      "CANNOT_DOWNLOAD": "Dieser Datensatz kann derzeit nicht heruntergeladen werden.",
+      "DOWNLOAD_STARTED": "Download erfolgreich gestartet.",
+      "DOWNLOAD_FAILED": "Dieses Dokument konnte nicht heruntergeladen werden.",
+      "FEATURE_NOT_AVAILABLE": "Funktion nicht verfügbar",
+      "SAVED_READ_FAILED": "Ihre gespeicherten Suchen konnten nicht gelesen werden.",
+      "SAVED_LOAD_FAILED": "Ihre gespeicherten Suchen konnten nicht geladen werden.",
+      "SAVED_CHECK_FAILED": "Ihre gespeicherten Suchen konnten nicht geprüft werden.",
+      "MIGRATE_READ_FAILED": "Ihre vorhandenen gespeicherten Suchen konnten nicht gelesen werden.",
+      "MIGRATED": "Ihre gespeicherten Suchen wurden migriert.",
+      "MIGRATE_FAILED": "Ihre gespeicherten Suchen konnten nicht migriert werden. Ihre lokalen Daten bleiben erhalten."
+    }
   }
 }

@@ -1,42 +1,42 @@
 <div class="records-page" data-testid="records-page" [class.advanced-open]="advancedOpen()" [class.saved-searches-open]="savedSearchesOpen()">
   <div class="records-header main-page-header" data-testid="records-header">
     <div>
-      <h2 data-testid="records-title">Records</h2>
-      <p data-testid="records-subtitle">Browse filed and in-progress records. Smart Search is broad; Advanced Search adds document-type fields.</p>
+      <h2 data-testid="records-title">{{ 'RECORDS.TITLE' | translate }}</h2>
+      <p data-testid="records-subtitle">{{ 'RECORDS.SUBTITLE' | translate }}</p>
     </div>
     <div class="header-actions" data-testid="records-header-actions">
       <div class="saved-search-dropdown" data-testid="records-saved-search-dropdown">
         <button type="button" class="btn-advanced" data-testid="records-saved-search-btn" [attr.aria-expanded]="savedSearchesOpen()" (click)="toggleSavedSearches()">
           <lucide-icon [img]="Save" [size]="19"></lucide-icon>
-          <span>Saved search</span>
+          <span>{{ 'RECORDS.SAVED.BUTTON' | translate }}</span>
           <lucide-icon [img]="ChevronDown" [size]="14" [class.rotated]="savedSearchesOpen()"></lucide-icon>
         </button>
         @if (savedSearchesOpen()) {
           <div class="advanced-panel saved-searches-panel" data-testid="records-saved-search-panel">
             <div class="advanced-panel-header" data-testid="records-saved-search-panel-header">
               <div>
-                <h3 data-testid="records-saved-search-title">Saved searches</h3>
-                <p data-testid="records-saved-search-subtitle">Click a saved search to apply its filters.</p>
+                <h3 data-testid="records-saved-search-title">{{ 'RECORDS.SAVED.TITLE' | translate }}</h3>
+                <p data-testid="records-saved-search-subtitle">{{ 'RECORDS.SAVED.SUBTITLE' | translate }}</p>
               </div>
             </div>
 
           @if (savedSearchesLoading()) {
             <p class="saved-search-empty" data-testid="records-saved-search-loading">
-              Loading saved searches...
+              {{ 'RECORDS.SAVED.LOADING' | translate }}
             </p>
           } @else if (!savedSearchesLoaded()) {
             <p class="saved-search-empty" data-testid="records-saved-search-error">
-              Saved searches could not be loaded. Please try again.
+              {{ 'RECORDS.SAVED.LOAD_FAILED' | translate }}
             </p>
           } @else if (savedSearches().length === 0) {
             <p class="saved-search-empty" data-testid="records-saved-search-empty">
-              No saved searches yet. Fill in Advanced search and click "Save Search".
+              {{ 'RECORDS.SAVED.EMPTY' | translate }}
             </p>
           } @else {
               <div class="saved-search-list" data-testid="records-saved-search-list">
                 <div class="saved-search-list-header" aria-hidden="true">
-                  <span>Name</span>
-                  <span>Saved</span>
+                  <span>{{ 'RECORDS.SAVED.NAME' | translate }}</span>
+                  <span>{{ 'RECORDS.SAVED.SAVED_COL' | translate }}</span>
                   <span></span>
                 </div>
                 @for (s of savedSearches(); track s.id) {
@@ -49,7 +49,7 @@
                       type="button"
                       class="saved-search-delete"
                       [attr.data-testid]="'records-saved-search-delete-btn-' + s.id"
-                      title="Delete saved search"
+                      [attr.title]="'RECORDS.SAVED.DELETE' | translate"
                       (click)="deleteSavedSearch(s)">
                       <lucide-icon [img]="Trash2" [size]="16"></lucide-icon>
                     </button>
@@ -62,7 +62,7 @@
       </div>
       <button type="button" class="btn-advanced" data-testid="records-advanced-search-btn" (click)="toggleAdvanced()">
         <lucide-icon [img]="SlidersHorizontal" [size]="16"></lucide-icon>
-        <span>Advanced search</span>
+        <span>{{ 'RECORDS.ADVANCED.BUTTON' | translate }}</span>
         <lucide-icon [img]="ChevronDown" [size]="14" [class.rotated]="advancedOpen()"></lucide-icon>
       </button>
     </div>
@@ -73,49 +73,49 @@
     <div class="advanced-panel" data-testid="records-advanced-panel">
       <div class="advanced-panel-header" data-testid="records-advanced-panel-header">
         <div>
-          <h3 data-testid="records-advanced-title">Advanced search</h3>
-          <p data-testid="records-advanced-subtitle">Generic filters always apply. Choose a document type to search its specific metadata fields.</p>
+          <h3 data-testid="records-advanced-title">{{ 'RECORDS.ADVANCED.TITLE' | translate }}</h3>
+          <p data-testid="records-advanced-subtitle">{{ 'RECORDS.ADVANCED.SUBTITLE' | translate }}</p>
         </div>
         <div class="advanced-header-actions">
-          <button type="button" class="clear-all-btn" data-testid="records-advanced-clear-all-btn" (click)="clearAll()">Clear all</button>
-          <button type="button" class="advanced-close-btn" data-testid="records-advanced-close-btn" aria-label="Close advanced search" (click)="toggleAdvanced()"><lucide-icon [img]="XIcon" [size]="16"></lucide-icon></button>
+          <button type="button" class="clear-all-btn" data-testid="records-advanced-clear-all-btn" (click)="clearAll()">{{ 'RECORDS.ADVANCED.CLEAR_ALL' | translate }}</button>
+          <button type="button" class="advanced-close-btn" data-testid="records-advanced-close-btn" [attr.aria-label]="'RECORDS.ADVANCED.CLOSE' | translate" (click)="toggleAdvanced()"><lucide-icon [img]="XIcon" [size]="16"></lucide-icon></button>
         </div>
       </div>
 
       <div data-testid="records-advanced-grid" class="advanced-grid">
         <div class="field">
-          <label data-testid="records-filter-doc-name-label">Doc name</label>
-          <input type="text" data-testid="records-filter-doc-name-input" [(ngModel)]="docNameFilter" placeholder="Search document name" />
+          <label data-testid="records-filter-doc-name-label">{{ 'RECORDS.FILTERS.DOC_NAME' | translate }}</label>
+          <input type="text" data-testid="records-filter-doc-name-input" [(ngModel)]="docNameFilter" [attr.placeholder]="'RECORDS.FILTERS.DOC_NAME_PLACEHOLDER' | translate" />
         </div>
         <div class="field">
-          <label data-testid="records-filter-filed-by-label">Filed by</label>
-          <input type="text" data-testid="records-filter-filed-by-input" [(ngModel)]="filedByFilter" placeholder="Search filer / assignee" />
+          <label data-testid="records-filter-filed-by-label">{{ 'RECORDS.FILTERS.FILED_BY' | translate }}</label>
+          <input type="text" data-testid="records-filter-filed-by-input" [(ngModel)]="filedByFilter" [attr.placeholder]="'RECORDS.FILTERS.FILED_BY_PLACEHOLDER' | translate" />
         </div>
         <div class="field">
-          <label data-testid="records-filter-date-from-label">Date from</label>
+          <label data-testid="records-filter-date-from-label">{{ 'RECORDS.FILTERS.DATE_FROM' | translate }}</label>
           <input type="date" data-testid="records-filter-date-from-input" [(ngModel)]="dateFrom" />
         </div>
         <div class="field">
-          <label data-testid="records-filter-date-to-label">Date to</label>
+          <label data-testid="records-filter-date-to-label">{{ 'RECORDS.FILTERS.DATE_TO' | translate }}</label>
           <input type="date" data-testid="records-filter-date-to-input" [(ngModel)]="dateTo" />
         </div>
       </div>
-      <p class="hint" data-testid="records-filter-date-hint">Leave either side blank for an open range.</p>
+      <p class="hint" data-testid="records-filter-date-hint">{{ 'RECORDS.FILTERS.DATE_HINT' | translate }}</p>
 
       <div data-testid="records-advanced-grid-search-by" class="advanced-grid three-col">
         <div class="field">
-          <label data-testid="records-search-by-label">Search by</label>
+          <label data-testid="records-search-by-label">{{ 'RECORDS.FILTERS.SEARCH_BY' | translate }}</label>
           <select data-testid="records-search-by-select" [ngModel]="searchMode()" (ngModelChange)="onSearchModeChange($event)">
-            <option value="docType" data-testid="records-search-by-option-doc-type">By Document Type</option>
-            <option value="fields" data-testid="records-search-by-option-fields">By Fields</option>
+            <option value="docType" data-testid="records-search-by-option-doc-type">{{ 'RECORDS.FILTERS.BY_DOC_TYPE' | translate }}</option>
+            <option value="fields" data-testid="records-search-by-option-fields">{{ 'RECORDS.FILTERS.BY_FIELDS' | translate }}</option>
           </select>
         </div>
 
         @if (searchMode() === 'docType') {
         <div class="field">
-          <label data-testid="records-doc-type-label">Document type</label>
+          <label data-testid="records-doc-type-label">{{ 'RECORDS.FILTERS.DOC_TYPE' | translate }}</label>
           <select data-testid="records-doc-type-select" [ngModel]="selectedDocType()" (ngModelChange)="onDocTypeChange($event)">
-            <option value="" data-testid="records-doc-type-any-option">Any document type</option>
+            <option value="" data-testid="records-doc-type-any-option">{{ 'RECORDS.FILTERS.ANY_DOC_TYPE' | translate }}</option>
             @for (dt of documentTypes(); track dt.id) {
               <option [value]="dt.id" [attr.data-testid]="'records-doc-type-option-' + dt.id">{{ dt.name }}</option>
             }
@@ -123,15 +123,15 @@
         </div>
         } @else {
         <div class="field fields-dropdown" data-testid="records-fields-dropdown">
-          <label data-testid="records-fields-label">Fields</label>
+          <label data-testid="records-fields-label">{{ 'RECORDS.FIELDS.LABEL' | translate }}</label>
           <button type="button" class="fields-dropdown-trigger"
             data-testid="records-fields-dropdown-btn"
             [class.open]="fieldsDropdownOpen()"
             [attr.aria-expanded]="fieldsDropdownOpen()"
             (click)="toggleFieldsDropdown()">
             <span>{{ selectedFieldNames().length
-              ? selectedFieldNames().length + (selectedFieldNames().length === 1 ? ' field selected' : ' fields selected')
-              : 'Select fields' }}</span>
+              ? ((selectedFieldNames().length === 1 ? 'RECORDS.FIELDS.SELECTED_ONE' : 'RECORDS.FIELDS.SELECTED_OTHER') | translate: { count: selectedFieldNames().length })
+              : ('RECORDS.FIELDS.SELECT' | translate) }}</span>
             <lucide-icon [img]="ChevronDown" [size]="14" [class.rotated]="fieldsDropdownOpen()"></lucide-icon>
           </button>
 
@@ -139,14 +139,14 @@
             <div class="fields-dropdown-backdrop" data-testid="records-fields-dropdown-backdrop" (click)="closeFieldsDropdown()"></div>
             <div class="fields-dropdown-panel" data-testid="records-fields-dropdown-panel" (keydown.escape)="closeFieldsDropdown()">
               @if (loadingAllMetaData()) {
-                <p class="fields-empty" data-testid="records-fields-loading">Loading fields...</p>
+                <p class="fields-empty" data-testid="records-fields-loading">{{ 'RECORDS.FIELDS.LOADING' | translate }}</p>
               } @else if (allFieldList().length === 0) {
-                <p class="fields-empty" data-testid="records-fields-none">No searchable fields available.</p>
+                <p class="fields-empty" data-testid="records-fields-none">{{ 'RECORDS.FIELDS.NONE' | translate }}</p>
               } @else {
                 <input type="text" class="fields-dropdown-search" data-testid="records-fields-search-input" autocomplete="off"
                   [ngModel]="fieldListQuery()"
                   (ngModelChange)="fieldListQuery.set($event)"
-                  placeholder="Search fields..." />
+                  [attr.placeholder]="'RECORDS.FIELDS.SEARCH_PLACEHOLDER' | translate" />
 
                 <div class="fields-dropdown-list" data-testid="records-fields-list">
                   @for (item of filteredFieldList(); track item.fieldName) {
@@ -159,7 +159,7 @@
                       <span class="fields-row-types" [attr.data-testid]="'records-fields-row-types-' + item.fieldName">{{ item.docTypeNames.join(', ') }}</span>
                     </label>
                   } @empty {
-                    <p class="fields-empty" data-testid="records-fields-no-match">No fields match your search.</p>
+                    <p class="fields-empty" data-testid="records-fields-no-match">{{ 'RECORDS.FIELDS.NO_MATCH' | translate }}</p>
                   }
                 </div>
               }
@@ -168,24 +168,24 @@
         </div>
         }
         <div class="field">
-          <label data-testid="records-filter-contents-label">Document contents</label>
-          <input type="text" data-testid="records-filter-contents-input" [(ngModel)]="documentContents" placeholder="Search OCR / document body text..." />
+          <label data-testid="records-filter-contents-label">{{ 'RECORDS.FILTERS.CONTENTS' | translate }}</label>
+          <input type="text" data-testid="records-filter-contents-input" [(ngModel)]="documentContents" [attr.placeholder]="'RECORDS.FILTERS.CONTENTS_PLACEHOLDER' | translate" />
         </div>
       </div>
       @if (searchMode() === 'docType') {
-        <p class="hint" data-testid="records-doc-type-hint">Select a document type above to reveal type-specific search fields (e.g. Course, Campus, Employee ID).</p>
+        <p class="hint" data-testid="records-doc-type-hint">{{ 'RECORDS.FILTERS.DOC_TYPE_HINT' | translate }}</p>
       } @else {
-        <p class="hint" data-testid="records-fields-hint">Open the Fields dropdown and tick the fields you want to search by. An input appears below for each ticked field.</p>
+        <p class="hint" data-testid="records-fields-hint">{{ 'RECORDS.FILTERS.FIELDS_HINT' | translate }}</p>
       }
 
     @if (searchMode() === 'docType') {
     @if (loadingFields()) {
   <div class="doctype-fieldset" data-testid="records-doctype-fields-loading-box">
-    <p class="loading-fields" data-testid="records-doctype-fields-loading">Loading fields...</p>
+    <p class="loading-fields" data-testid="records-doctype-fields-loading">{{ 'RECORDS.FIELDS.LOADING' | translate }}</p>
   </div>
 } @else if (activeFields().length > 0) {
   <div class="doctype-fieldset" data-testid="records-doctype-fields">
-    <h4 data-testid="records-doctype-fields-title">Document type fields</h4>
+    <h4 data-testid="records-doctype-fields-title">{{ 'RECORDS.FILTERS.DOC_TYPE_FIELDS' | translate }}</h4>
     <div data-testid="records-doctype-fields-grid" class="advanced-grid three-col">
       @for (f of activeFields(); track f.fieldName) {
         <div class="field" [attr.data-testid]="'records-doctype-field-' + f.fieldName">
@@ -198,7 +198,7 @@
       [ngModel]="dynamicFieldValues[f.fieldName]"
       [attr.data-testid]="'records-doctype-field-combo-input-' + f.fieldName" (input)="onFieldInput(f.fieldName, $event)"
       (focus)="onFieldFocus(f.fieldName)"
-      [placeholder]="'Search ' + f.label"
+      [placeholder]="'RECORDS.FILTERS.SEARCH_FIELD_PLACEHOLDER' | translate: { label: f.label }"
       autocomplete="off"
     />
 
@@ -211,7 +211,7 @@
             </div>
           }
         } @else {
-          <div class="combo-empty" [attr.data-testid]="'records-doctype-field-no-match-' + f.fieldName">No matches</div>
+          <div class="combo-empty" [attr.data-testid]="'records-doctype-field-no-match-' + f.fieldName">{{ 'RECORDS.FILTERS.NO_MATCHES' | translate }}</div>
         }
       </div>
     }
@@ -219,7 +219,7 @@
 } @else if (f.fieldType === 'date') {
             <input type="date" [attr.data-testid]="'records-doctype-field-date-input-' + f.fieldName" [(ngModel)]="dynamicFieldValues[f.fieldName]" />
           } @else {
-            <input type="text" [attr.data-testid]="'records-doctype-field-text-input-' + f.fieldName" [(ngModel)]="dynamicFieldValues[f.fieldName]" [placeholder]="'Search ' + f.label" />
+            <input type="text" [attr.data-testid]="'records-doctype-field-text-input-' + f.fieldName" [(ngModel)]="dynamicFieldValues[f.fieldName]" [placeholder]="'RECORDS.FILTERS.SEARCH_FIELD_PLACEHOLDER' | translate: { label: f.label }" />
           }
         </div>
       }
@@ -229,7 +229,7 @@
     } @else {
       @if (selectedFieldItems().length > 0) {
         <div class="doctype-fieldset" data-testid="records-selected-fields">
-          <h4 data-testid="records-selected-fields-title">Selected fields</h4>
+          <h4 data-testid="records-selected-fields-title">{{ 'RECORDS.FILTERS.SELECTED_FIELDS' | translate }}</h4>
           <div data-testid="records-selected-fields-grid" class="advanced-grid three-col">
             @for (item of selectedFieldItems(); track item.fieldName) {
               <div class="field" [attr.data-testid]="'records-selected-field-' + item.fieldName">
@@ -237,7 +237,7 @@
                   <span [attr.data-testid]="'records-selected-field-label-' + item.fieldName">{{ item.label }}</span>
                   <button type="button" class="field-remove"
                     [attr.data-testid]="'records-selected-field-remove-btn-' + item.fieldName"
-                    [attr.aria-label]="'Remove ' + item.label"
+                    [attr.aria-label]="'RECORDS.FILTERS.REMOVE_FIELD' | translate: { label: item.label }"
                     (click)="removeSelectedField(item.fieldName)">×</button>
                 </label>
                 @if (item.fieldType === 'select') {
@@ -246,7 +246,7 @@
                       [ngModel]="dynamicFieldValues[item.fieldName]"
                       [attr.data-testid]="'records-selected-field-combo-input-' + item.fieldName" (input)="onFieldInput(item.fieldName, $event)"
                       (focus)="onFieldFocus(item.fieldName)"
-                      [placeholder]="'Search ' + item.label" />
+                      [placeholder]="'RECORDS.FILTERS.SEARCH_FIELD_PLACEHOLDER' | translate: { label: item.label }" />
 
                     @if (openFieldDropdown === item.fieldName) {
                       <div class="combo-dropdown" [attr.data-testid]="'records-selected-field-options-' + item.fieldName">
@@ -255,7 +255,7 @@
                             <div class="combo-option" [attr.data-testid]="'records-selected-field-option-' + item.fieldName + '--' + opt" (mousedown)="selectFieldOption(item.fieldName, opt)">{{ opt }}</div>
                           }
                         } @else {
-                          <div class="combo-empty" [attr.data-testid]="'records-selected-field-no-match-' + item.fieldName">No matches</div>
+                          <div class="combo-empty" [attr.data-testid]="'records-selected-field-no-match-' + item.fieldName">{{ 'RECORDS.FILTERS.NO_MATCHES' | translate }}</div>
                         }
                       </div>
                     }
@@ -269,7 +269,7 @@
                   <input type="text"
                     [attr.data-testid]="'records-selected-field-text-input-' + item.fieldName"
                     [(ngModel)]="dynamicFieldValues[item.fieldName]"
-                    [placeholder]="'Search ' + item.label"
+                    [placeholder]="'RECORDS.FILTERS.SEARCH_FIELD_PLACEHOLDER' | translate: { label: item.label }"
                     (keydown.enter)="applyFilters()" />
                 }
                 <span class="field-doctypes" [attr.data-testid]="'records-selected-field-doc-types-' + item.fieldName">{{ item.docTypeNames.join(', ') }}</span>
@@ -281,23 +281,24 @@
     }
 
       <div class="advanced-actions" data-testid="records-advanced-actions">
-        <button type="button" class="btn-apply" data-testid="records-apply-filters-btn" (click)="applyFilters()">Apply filters</button>
-        <button type="button" class="btn-reset" data-testid="records-reset-advanced-btn" (click)="resetAdvanced()">Reset advanced</button>
+        <button type="button" class="btn-apply" data-testid="records-apply-filters-btn" (click)="applyFilters()">{{ 'RECORDS.ADVANCED.APPLY' | translate }}</button>
+        <button type="button" class="btn-reset" data-testid="records-reset-advanced-btn" (click)="resetAdvanced()">{{ 'RECORDS.ADVANCED.RESET' | translate }}</button>
         <button type="button" class="btn-reset" data-testid="records-save-search-btn" [disabled]="!hasAnyFilterValue()"
-          [title]="hasAnyFilterValue() ? 'Save the current filters' : 'Add at least one filter to save a search'"
+          [title]="(hasAnyFilterValue() ? 'RECORDS.ADVANCED.SAVE_TOOLTIP' : 'RECORDS.ADVANCED.SAVE_TOOLTIP_EMPTY') | translate"
           (click)="saveSearch()">
-          Save Search
+          {{ 'RECORDS.ADVANCED.SAVE_SEARCH' | translate }}
         </button>
       </div>
     </div>
   }
 
   <div class="results-bar" data-testid="records-results-bar">
-    <p class="results-count" data-testid="records-results-count">Showing <strong>{{ startIndex() }}</strong>-<strong>{{ endIndex() }}</strong> of {{ totalRecords() }} records</p>
-    <select class="sort-select" data-testid="records-sort-select" aria-label="Sort records"
+    <p class="results-count" data-testid="records-results-count"
+       [innerHTML]="'RECORDS.RESULTS.SHOWING_RECORDS' | translate: { start: startIndex(), end: endIndex(), total: totalRecords() }"></p>
+    <select class="sort-select" data-testid="records-sort-select" [attr.aria-label]="'RECORDS.RESULTS.SORT_LABEL' | translate"
       [ngModel]="dateSortOrder()" (ngModelChange)="setDateSortOrder($event)">
-      <option value="desc" data-testid="records-sort-option-latest">Latest first</option>
-      <option value="asc" data-testid="records-sort-option-oldest">Oldest first</option>
+      <option value="desc" data-testid="records-sort-option-latest">{{ 'RECORDS.RESULTS.LATEST' | translate }}</option>
+      <option value="asc" data-testid="records-sort-option-oldest">{{ 'RECORDS.RESULTS.OLDEST' | translate }}</option>
     </select>
   </div>
 
@@ -311,11 +312,10 @@
           <lucide-icon [img]="FileText" [size]="32"></lucide-icon>
         </div>
 
-        <h3 data-testid="records-no-access-title">No Record Access</h3>
+        <h3 data-testid="records-no-access-title">{{ 'RECORDS.NO_ACCESS.TITLE' | translate }}</h3>
 
         <p data-testid="records-no-access-message">
-          You don't have permission to view any records.
-          Please contact your administrator to request access.
+          {{ 'RECORDS.NO_ACCESS.MESSAGE' | translate }}
         </p>
 
       </div>
@@ -326,34 +326,34 @@
 
         <table class="records-table" data-testid="records-table" [class.workflow-enabled]="WORKFLOW">
                 <caption class="visually-hidden">
-                    Records available for filing
+                    {{ 'RECORDS.TABLE.CAPTION' | translate }}
                 </caption>
               <thead>
                 <tr>
-                  <th><button type="button" class="table-sort" data-testid="records-sort-title-btn" (click)="toggleSort('title')">Title {{ sortIndicator('title') }}</button></th>
-                  <th><button type="button" class="table-sort" data-testid="records-sort-type-btn" (click)="toggleSort('type')">Type {{ sortIndicator('type') }}</button></th>
-                  <th><button type="button" class="table-sort" data-testid="records-sort-status-btn" (click)="toggleSort('status')">Status {{ sortIndicator('status') }}</button></th>
-                  <th><button type="button" class="table-sort" data-testid="records-sort-filed-by-btn" (click)="toggleSort('filedByName')">Filed by {{ sortIndicator('filedByName') }}</button></th>
-                  <th><button type="button" class="table-sort" data-testid="records-sort-filing-date-btn" (click)="toggleSort('filingDate')">Filing date {{ sortIndicator('filingDate') }}</button></th>
-                  <th><button type="button" class="table-sort" data-testid="records-sort-filing-health-btn" (click)="toggleSort('confidence')">Filing Health {{ sortIndicator('confidence') }}</button></th>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-title-btn" (click)="toggleSort('title')">{{ 'RECORDS.TABLE.TITLE' | translate }} {{ sortIndicator('title') }}</button></th>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-type-btn" (click)="toggleSort('type')">{{ 'RECORDS.TABLE.TYPE' | translate }} {{ sortIndicator('type') }}</button></th>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-status-btn" (click)="toggleSort('status')">{{ 'RECORDS.TABLE.STATUS' | translate }} {{ sortIndicator('status') }}</button></th>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-filed-by-btn" (click)="toggleSort('filedByName')">{{ 'RECORDS.TABLE.FILED_BY' | translate }} {{ sortIndicator('filedByName') }}</button></th>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-filing-date-btn" (click)="toggleSort('filingDate')">{{ 'RECORDS.TABLE.FILING_DATE' | translate }} {{ sortIndicator('filingDate') }}</button></th>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-filing-health-btn" (click)="toggleSort('confidence')">{{ 'RECORDS.TABLE.FILING_HEALTH' | translate }} {{ sortIndicator('confidence') }}</button></th>
                   @if (WORKFLOW) {
-                    <th data-testid="records-header-workflow">Workflow</th>
+                    <th data-testid="records-header-workflow">{{ 'RECORDS.TABLE.WORKFLOW' | translate }}</th>
                   }
-                  <th data-testid="records-header-download">Download</th>
+                  <th data-testid="records-header-download">{{ 'RECORDS.TABLE.DOWNLOAD' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
                 @if (loading()) {
                   <tr>
-                    <td colspan="8" class="loading-row" data-testid="records-table-loading">Loading records...</td>
+                    <td colspan="8" class="loading-row" data-testid="records-table-loading">{{ 'RECORDS.TABLE.LOADING' | translate }}</td>
                   </tr>
                   } @else if (records().length === 0) {
                     <tr>
                       <td colspan="8" class="empty-row" data-testid="records-table-empty">
                         @if (smartNoResults()) {
-                          No results found for your search. Try another document type or search term.
+                          {{ 'RECORDS.TABLE.NO_RESULTS' | translate }}
                         } @else {
-                          No records found.
+                          {{ 'RECORDS.TABLE.EMPTY' | translate }}
                         }
                       </td>
                     </tr>
@@ -382,7 +382,7 @@
                           [attr.data-testid]="'records-row-status-' + row.id"
                           [class.pill-ai-indexed]="row.status === 'AI Indexed'"
                         >
-                          {{ row.status }}
+                          {{ (row.status === 'AI Indexed' ? 'RECORDS.STATUS.AI_INDEXED' : 'RECORDS.STATUS.MANUAL_INDEX') | translate }}
                         </span>
                       </td>
                       <td>
@@ -407,9 +407,9 @@
                             class="workflow-record-btn"
                             [attr.data-testid]="'records-row-workflow-btn-' + row.id"
                             [title]="
-                              row.workflowCount === 1
-                                ? 'View workflow'
-                                : 'View ' + row.workflowCount + ' workflows'
+                              (row.workflowCount === 1
+                                ? 'RECORDS.WORKFLOW.VIEW_ONE'
+                                : 'RECORDS.WORKFLOW.VIEW_MANY') | translate: { count: row.workflowCount }
                             "
                             (click)="$event.stopPropagation(); openWorkflow(row)"
                           >
@@ -438,7 +438,7 @@
                           type="button"
                           class="download-btn"
                           [attr.data-testid]="'records-row-download-btn-' + row.id"
-                          title="Download record"
+                          [title]="'RECORDS.TABLE.DOWNLOAD_RECORD' | translate"
                           (click)="$event.stopPropagation(); downloadRecord(row)">
 
                           <lucide-icon
@@ -461,15 +461,16 @@
     
 
     <div class="table-footer" data-testid="records-table-footer">
-      <span class="showing-text" data-testid="records-showing-text">Showing <strong>{{ startIndex() }}</strong>-<strong>{{ endIndex() }}</strong> of {{ totalRecords() }}</span>
+      <span class="showing-text" data-testid="records-showing-text"
+            [innerHTML]="'RECORDS.RESULTS.SHOWING' | translate: { start: startIndex(), end: endIndex(), total: totalRecords() }"></span>
       <div class="pagination" data-testid="records-pagination">
         <button type="button" class="page-btn" data-testid="records-prev-page-btn" [disabled]="currentPage() === 1" (click)="prevPage()">
           <lucide-icon [img]="ChevronLeft" [size]="14"></lucide-icon>
-          Prev
+          {{ 'RECORDS.RESULTS.PREV' | translate }}
         </button>
         <span class="page-indicator" data-testid="records-page-indicator">{{ currentPage() }} / {{ totalPages }}</span>
         <button type="button" class="page-btn" data-testid="records-next-page-btn" [disabled]="currentPage() === totalPages" (click)="nextPage()">
-          Next
+          {{ 'COMMON.NEXT' | translate }}
           <lucide-icon [img]="ChevronRight" [size]="14"></lucide-icon>
         </button>
       </div>
@@ -481,17 +482,17 @@
   @if (saveSearchModalOpen()) {
     <div class="save-search-overlay" data-testid="records-save-search-overlay" (click)="closeSaveSearchModal()">
       <div class="save-search-modal" data-testid="records-save-search-modal" (click)="$event.stopPropagation()" (keydown.escape)="closeSaveSearchModal()">
-        <h3 data-testid="records-save-search-title">Save search</h3>
-        <p data-testid="records-save-search-subtitle">Give this search a name so you can find it later.</p>
+        <h3 data-testid="records-save-search-title">{{ 'RECORDS.SAVE_MODAL.TITLE' | translate }}</h3>
+        <p data-testid="records-save-search-subtitle">{{ 'RECORDS.SAVE_MODAL.SUBTITLE' | translate }}</p>
 
-        <label for="saveSearchName" data-testid="records-save-search-name-label">Save search name</label>
+        <label for="saveSearchName" data-testid="records-save-search-name-label">{{ 'RECORDS.SAVE_MODAL.NAME_LABEL' | translate }}</label>
         <input
           id="saveSearchName"
           data-testid="records-save-search-name-input"
           type="text"
           autofocus
           maxlength="60"
-          placeholder="e.g. Exam results-sem1"
+          [attr.placeholder]="'RECORDS.SAVE_MODAL.NAME_PLACEHOLDER' | translate"
           [ngModel]="saveSearchName()"
           (ngModelChange)="saveSearchName.set($event); saveSearchError.set(null)"
           (keydown.enter)="confirmSaveSearch()"
@@ -502,8 +503,8 @@
         }
 
         <div class="save-search-actions" data-testid="records-save-search-actions">
-          <button type="button" class="btn-reset" data-testid="records-save-search-cancel-btn" (click)="closeSaveSearchModal()">Cancel</button>
-          <button type="button" class="btn-apply" data-testid="records-save-search-confirm-btn" (click)="confirmSaveSearch()">Save</button>
+          <button type="button" class="btn-reset" data-testid="records-save-search-cancel-btn" (click)="closeSaveSearchModal()">{{ 'COMMON.CANCEL' | translate }}</button>
+          <button type="button" class="btn-apply" data-testid="records-save-search-confirm-btn" (click)="confirmSaveSearch()">{{ 'COMMON.SAVE' | translate }}</button>
         </div>
       </div>
     </div>
@@ -543,7 +544,7 @@
                 class="workflow-back-btn"
                 data-testid="records-workflow-back-btn"
                 (click)="backToWorkflowList()">
-                Back to workflows
+                {{ 'RECORDS.WORKFLOW.BACK' | translate }}
               </button>
 
               <lucide-icon
@@ -553,28 +554,28 @@
               </lucide-icon>
             }
 
-            <span class="workflow-eyebrow" data-testid="records-workflow-eyebrow">WORKFLOW</span>
+            <span class="workflow-eyebrow" data-testid="records-workflow-eyebrow">{{ 'RECORDS.WORKFLOW.EYEBROW' | translate }}</span>
           </div>
             <div class="workflow-title-row" data-testid="records-workflow-title-row">
               <span class="workflow-title-icon"><lucide-icon [img]="FileText" [size]="21"></lucide-icon></span>
               <div>
                 <h2 data-testid="records-workflow-title">{{ selectedDefinition()?.description || selectedWorkflow()?.workflowDesc || selectedWorkflow()?.workflowName }}</h2>
-                <p data-testid="records-workflow-document-number">Document #{{ selectedWorkflow()?.businessKey }}</p>
+                <p data-testid="records-workflow-document-number">{{ 'RECORDS.WORKFLOW.DOCUMENT_NUMBER' | translate: { id: selectedWorkflow()?.businessKey } }}</p>
               </div>
             </div>
 
           } @else {
 
             <span class="workflow-eyebrow" data-testid="records-workflow-list-eyebrow">
-              WORKFLOWS
+              {{ 'RECORDS.WORKFLOW.LIST_EYEBROW' | translate }}
             </span>
 
             <h2 data-testid="records-workflow-list-title">
-              Document workflows
+              {{ 'RECORDS.WORKFLOW.LIST_TITLE' | translate }}
             </h2>
 
             <p data-testid="records-workflow-list-document-number">
-              Document #{{ selectedWorkflowDocumentId() }}
+              {{ 'RECORDS.WORKFLOW.DOCUMENT_NUMBER' | translate: { id: selectedWorkflowDocumentId() } }}
             </p>
 
           }
@@ -602,7 +603,7 @@
           <div class="workflow-spinner"></div>
 
           <span>
-            Loading workflow...
+            {{ 'RECORDS.WORKFLOW.LOADING' | translate }}
           </span>
 
         </div>
@@ -632,11 +633,10 @@
           <div class="workflow-selection-header">
 
             <div>
-              <h3 data-testid="records-workflow-selection-title">Select a workflow</h3>
+              <h3 data-testid="records-workflow-selection-title">{{ 'RECORDS.WORKFLOW.SELECT' | translate }}</h3>
 
               <span>
-                {{ workflowList().length }}
-                workflows found
+                {{ 'RECORDS.WORKFLOW.FOUND' | translate: { count: workflowList().length } }}
               </span>
             </div>
 
@@ -674,8 +674,7 @@
                     </strong>
 
                     <span>
-                      Workflow ID:
-                      {{ workflow.workflowId }}
+                      {{ 'RECORDS.WORKFLOW.ID' | translate: { id: workflow.workflowId } }}
                     </span>
 
                   </div>
@@ -687,11 +686,11 @@
                   <div class="workflow-selection-status" [attr.data-testid]="'records-workflow-selection-status-box-' + (workflow.workflowId || workflow.businessKey)">
 
                     <span class="workflow-selection-label">
-                      Status
+                      {{ 'RECORDS.WORKFLOW.STATUS' | translate }}
                     </span>
 
                     <strong [attr.data-testid]="'records-workflow-selection-status-' + (workflow.workflowId || workflow.businessKey)">
-                      {{ workflow.status || 'UNKNOWN' }}
+                      {{ workflow.status || ('RECORDS.WORKFLOW.UNKNOWN' | translate) }}
                     </strong>
 
                   </div>
@@ -699,7 +698,7 @@
                   <div class="workflow-selection-status" [attr.data-testid]="'records-workflow-selection-step-box-' + (workflow.workflowId || workflow.businessKey)">
 
                     <span class="workflow-selection-label">
-                      Current step
+                      {{ 'RECORDS.WORKFLOW.CURRENT_STEP' | translate }}
                     </span>
 
                     <strong [attr.data-testid]="'records-workflow-selection-step-' + (workflow.workflowId || workflow.businessKey)">
@@ -711,7 +710,7 @@
                   <div class="workflow-selection-status" [attr.data-testid]="'records-workflow-selection-created-box-' + (workflow.workflowId || workflow.businessKey)">
 
                     <span class="workflow-selection-label">
-                      Created
+                      {{ 'RECORDS.WORKFLOW.CREATED' | translate }}
                     </span>
 
                     <strong [attr.data-testid]="'records-workflow-selection-created-' + (workflow.workflowId || workflow.businessKey)">
@@ -751,7 +750,7 @@
 
           <div class="workflow-scroll">
 
-            <h3 class="workflow-section-title" data-testid="records-workflow-section-title">Workflow</h3>
+            <h3 class="workflow-section-title" data-testid="records-workflow-section-title">{{ 'RECORDS.WORKFLOW.SECTION' | translate }}</h3>
 
             <div
               class="workflow-diagram"
@@ -774,22 +773,22 @@
 
             <div class="workflow-summary-item">
               <span class="workflow-summary-icon status-icon"><lucide-icon [img]="Clock" [size]="20"></lucide-icon></span>
-              <span class="workflow-summary-copy"><span>Status</span><strong class="summary-status-value" data-testid="records-workflow-summary-status">{{ selectedWorkflow()?.status }}</strong></span>
+              <span class="workflow-summary-copy"><span>{{ 'RECORDS.WORKFLOW.STATUS' | translate }}</span><strong class="summary-status-value" data-testid="records-workflow-summary-status">{{ selectedWorkflow()?.status }}</strong></span>
             </div>
 
             <div class="workflow-summary-item">
               <span class="workflow-summary-icon user-icon"><lucide-icon [img]="User" [size]="19"></lucide-icon></span>
-              <span class="workflow-summary-copy"><span>Current step</span><strong data-testid="records-workflow-summary-current-step">{{ selectedWorkflow()?.currentNode || '-' }}</strong></span>
+              <span class="workflow-summary-copy"><span>{{ 'RECORDS.WORKFLOW.CURRENT_STEP' | translate }}</span><strong data-testid="records-workflow-summary-current-step">{{ selectedWorkflow()?.currentNode || '-' }}</strong></span>
             </div>
 
             <div class="workflow-summary-item">
               <span class="workflow-summary-icon key-icon"><lucide-icon [img]="KeyRound" [size]="19"></lucide-icon></span>
-              <span class="workflow-summary-copy"><span>Business key</span><strong data-testid="records-workflow-summary-business-key">{{ selectedWorkflow()?.businessKey }}</strong></span>
+              <span class="workflow-summary-copy"><span>{{ 'RECORDS.WORKFLOW.BUSINESS_KEY' | translate }}</span><strong data-testid="records-workflow-summary-business-key">{{ selectedWorkflow()?.businessKey }}</strong></span>
             </div>
 
             <div class="workflow-summary-item">
               <span class="workflow-summary-icon version-icon"><lucide-icon [img]="Tag" [size]="18"></lucide-icon></span>
-              <span class="workflow-summary-copy"><span>Version</span><strong data-testid="records-workflow-summary-version">{{ selectedWorkflow()?.version }}</strong></span>
+              <span class="workflow-summary-copy"><span>{{ 'RECORDS.WORKFLOW.VERSION' | translate }}</span><strong data-testid="records-workflow-summary-version">{{ selectedWorkflow()?.version }}</strong></span>
             </div>
 
           </div>

@@ -418,5 +418,146 @@
         "GROUP_MEMBERS_LOAD_FAILED": "Unable to load the selected group members."
       }
     }
+  },
+  "RECORDS": {
+    "TITLE": "Records",
+    "SUBTITLE": "Browse filed and in-progress records. Smart Search is broad; Advanced Search adds document-type fields.",
+    "SAVED": {
+      "BUTTON": "Saved search",
+      "TITLE": "Saved searches",
+      "SUBTITLE": "Click a saved search to apply its filters.",
+      "LOADING": "Loading saved searches...",
+      "LOAD_FAILED": "Saved searches could not be loaded. Please try again.",
+      "EMPTY": "No saved searches yet. Fill in Advanced search and click \"Save Search\".",
+      "NAME": "Name",
+      "SAVED_COL": "Saved",
+      "DELETE": "Delete saved search"
+    },
+    "ADVANCED": {
+      "BUTTON": "Advanced search",
+      "TITLE": "Advanced search",
+      "SUBTITLE": "Generic filters always apply. Choose a document type to search its specific metadata fields.",
+      "CLEAR_ALL": "Clear all",
+      "CLOSE": "Close advanced search",
+      "APPLY": "Apply filters",
+      "RESET": "Reset advanced",
+      "SAVE_SEARCH": "Save Search",
+      "SAVE_TOOLTIP": "Save the current filters",
+      "SAVE_TOOLTIP_EMPTY": "Add at least one filter to save a search"
+    },
+    "FILTERS": {
+      "DOC_NAME": "Doc name",
+      "DOC_NAME_PLACEHOLDER": "Search document name",
+      "FILED_BY": "Filed by",
+      "FILED_BY_PLACEHOLDER": "Search filer / assignee",
+      "DATE_FROM": "Date from",
+      "DATE_TO": "Date to",
+      "DATE_HINT": "Leave either side blank for an open range.",
+      "SEARCH_BY": "Search by",
+      "BY_DOC_TYPE": "By Document Type",
+      "BY_FIELDS": "By Fields",
+      "DOC_TYPE": "Document type",
+      "ANY_DOC_TYPE": "Any document type",
+      "CONTENTS": "Document contents",
+      "CONTENTS_PLACEHOLDER": "Search OCR / document body text...",
+      "DOC_TYPE_HINT": "Select a document type above to reveal type-specific search fields (e.g. Course, Campus, Employee ID).",
+      "FIELDS_HINT": "Open the Fields dropdown and tick the fields you want to search by. An input appears below for each ticked field.",
+      "DOC_TYPE_FIELDS": "Document type fields",
+      "SELECTED_FIELDS": "Selected fields",
+      "SEARCH_FIELD_PLACEHOLDER": "Search {{label}}",
+      "NO_MATCHES": "No matches",
+      "REMOVE_FIELD": "Remove {{label}}"
+    },
+    "FIELDS": {
+      "LABEL": "Fields",
+      "SELECT": "Select fields",
+      "SELECTED_ONE": "{{count}} field selected",
+      "SELECTED_OTHER": "{{count}} fields selected",
+      "LOADING": "Loading fields...",
+      "NONE": "No searchable fields available.",
+      "SEARCH_PLACEHOLDER": "Search fields...",
+      "NO_MATCH": "No fields match your search."
+    },
+    "RESULTS": {
+      "SHOWING_RECORDS": "Showing <strong>{{start}}</strong>-<strong>{{end}}</strong> of {{total}} records",
+      "SHOWING": "Showing <strong>{{start}}</strong>-<strong>{{end}}</strong> of {{total}}",
+      "SORT_LABEL": "Sort records",
+      "LATEST": "Latest first",
+      "OLDEST": "Oldest first",
+      "PREV": "Prev"
+    },
+    "NO_ACCESS": {
+      "TITLE": "No Record Access",
+      "MESSAGE": "You don't have permission to view any records. Please contact your administrator to request access."
+    },
+    "TABLE": {
+      "CAPTION": "Records available for filing",
+      "TITLE": "Title",
+      "TYPE": "Type",
+      "STATUS": "Status",
+      "FILED_BY": "Filed by",
+      "FILING_DATE": "Filing date",
+      "FILING_HEALTH": "Filing Health",
+      "WORKFLOW": "Workflow",
+      "DOWNLOAD": "Download",
+      "LOADING": "Loading records...",
+      "NO_RESULTS": "No results found for your search. Try another document type or search term.",
+      "EMPTY": "No records found.",
+      "DOWNLOAD_RECORD": "Download record"
+    },
+    "STATUS": {
+      "AI_INDEXED": "AI Indexed",
+      "MANUAL_INDEX": "Manual Index"
+    },
+    "SAVE_MODAL": {
+      "TITLE": "Save search",
+      "SUBTITLE": "Give this search a name so you can find it later.",
+      "NAME_LABEL": "Save search name",
+      "NAME_PLACEHOLDER": "e.g. Exam results-sem1"
+    },
+    "WORKFLOW": {
+      "VIEW_ONE": "View workflow",
+      "VIEW_MANY": "View {{count}} workflows",
+      "BACK": "Back to workflows",
+      "EYEBROW": "WORKFLOW",
+      "DOCUMENT_NUMBER": "Document #{{id}}",
+      "LIST_EYEBROW": "WORKFLOWS",
+      "LIST_TITLE": "Document workflows",
+      "LOADING": "Loading workflow...",
+      "SELECT": "Select a workflow",
+      "FOUND": "{{count}} workflows found",
+      "ID": "Workflow ID: {{id}}",
+      "STATUS": "Status",
+      "CURRENT_STEP": "Current step",
+      "CREATED": "Created",
+      "UNKNOWN": "UNKNOWN",
+      "SECTION": "Workflow",
+      "BUSINESS_KEY": "Business key",
+      "VERSION": "Version"
+    },
+    "MESSAGES": {
+      "ADD_FILTER_FIRST": "Add at least one filter before saving a search.",
+      "SAVED_STILL_LOADING": "Saved searches are still loading. Please try again.",
+      "NAME_REQUIRED": "Please enter a name for this search.",
+      "NAME_EXISTS": "A saved search with this name already exists.",
+      "SEARCH_SAVED": "Search \"{{name}}\" saved.",
+      "SAVE_FAILED": "Could not save the search. Please try again.",
+      "SAVED_NOT_READY": "Saved searches are not ready yet.",
+      "SEARCH_DELETED": "Search \"{{name}}\" deleted.",
+      "DELETE_FAILED": "Could not delete the saved search.",
+      "WORKFLOW_NOT_FOUND": "No Workflow information was found for this document.",
+      "WORKFLOW_LOAD_FAILED": "Unable to load Workflow information.",
+      "WORKFLOW_DEFINITION_FAILED": "Unable to load the Workflow definition.",
+      "CANNOT_DOWNLOAD": "This record cannot be downloaded right now.",
+      "DOWNLOAD_STARTED": "Download started successfully.",
+      "DOWNLOAD_FAILED": "Unable to download this document.",
+      "FEATURE_NOT_AVAILABLE": "Feature not available",
+      "SAVED_READ_FAILED": "Could not read your saved searches.",
+      "SAVED_LOAD_FAILED": "Could not load your saved searches.",
+      "SAVED_CHECK_FAILED": "Could not check your saved searches.",
+      "MIGRATE_READ_FAILED": "Could not read your existing saved searches.",
+      "MIGRATED": "Your saved searches have been migrated.",
+      "MIGRATE_FAILED": "Could not migrate your saved searches. Your local data is preserved."
+    }
   }
 }
