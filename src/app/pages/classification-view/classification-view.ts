@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
 import { ExternalLink, Eye, FileText, LucideAngularModule, Trash2, FolderTree, X } from 'lucide-angular';
 import { BookmarkService, CollectionPathBookmark } from '../../../service/BookmarkService/bookmark-service';
@@ -34,6 +35,7 @@ export class TreeNode {
   readonly expanded = signal(false);
   readonly loading = signal(false);
   readonly loaded = signal(false);
+  // holds a translation KEY (the template translates it with the translate pipe)
   readonly error = signal<string | null>(null);
   readonly children = signal<TreeNode[]>([]);
   readonly files = signal<ClassificationFile[]>([]);
@@ -54,7 +56,7 @@ export class TreeNode {
 @Component({
   selector: 'app-classification-view',
   standalone: true,
-  imports: [CommonModule, NgxExtendedPdfViewerModule, LucideAngularModule, BookmarkButton],
+  imports: [CommonModule, NgxExtendedPdfViewerModule, LucideAngularModule, BookmarkButton, TranslateModule],
   templateUrl: './classification-view.html',
   styleUrl: './classification-view.scss'
 })
@@ -63,6 +65,7 @@ export class ClassificationView implements OnInit, OnDestroy {
   private readonly api = inject(CoreApiService);
   private readonly classificationApi = inject(ClassificationService);
   private   readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
   readonly bookmarkService = inject(BookmarkService);
   readonly Trash2 = Trash2;
   readonly FolderTree = FolderTree;
@@ -84,6 +87,7 @@ export class ClassificationView implements OnInit, OnDestroy {
   ==================================================*/
   readonly docTypeNodes = signal<TreeNode[]>([]);
   readonly loadingTypes = signal(false);
+  // error signals below hold translation KEYS, translated in the template
   readonly typesError = signal<string | null>(null);
   readonly pendingPathBookmark = signal<CollectionPathBookmark | null>(null);
 
@@ -101,7 +105,7 @@ export class ClassificationView implements OnInit, OnDestroy {
   private metadataLoadedFor: string | null = null;
   private historyLoadedFor: string | null = null;
   private readViewCounter = 0;
-	private currentDocumentId: number | null = null;
+  private currentDocumentId: number | null = null;
 
   ngOnInit(): void {
     this.bookmarkService.reload();
@@ -126,7 +130,7 @@ export class ClassificationView implements OnInit, OnDestroy {
       },
       error: err => {
         console.error('Failed to load document types', err);
-        this.typesError.set('Unable to load document types.');
+        this.typesError.set('CLASSIFICATION.ERRORS.TYPES_LOAD_FAILED');
         this.loadingTypes.set(false);
       }
     });
@@ -219,7 +223,7 @@ export class ClassificationView implements OnInit, OnDestroy {
     const continueRestoring = (): void => {
       const child = node.children().find(candidate => candidate.label === selections[index]);
       if (!child) {
-        node.error.set('Saved classification path is no longer available.');
+        node.error.set('CLASSIFICATION.ERRORS.PATH_UNAVAILABLE');
         return;
       }
       this.restorePathLevel(child, selections, index + 1);
@@ -295,7 +299,7 @@ export class ClassificationView implements OnInit, OnDestroy {
           this.selectFileNode(node);
           return;
         }
-        node.error.set('No classification available.');
+        node.error.set('CLASSIFICATION.ERRORS.NO_CLASSIFICATION_AVAILABLE');
         node.loading.set(false);
       }
     });
@@ -316,7 +320,7 @@ export class ClassificationView implements OnInit, OnDestroy {
         next: ({ count, docs }) => {
           const mapped: ClassificationFile[] = docs.map((d: any) => ({
             id: String(d.Y_DOCUMENT_ID),
-            fileName: d.Y_FILENAME ?? 'Untitled',
+            fileName: d.Y_FILENAME ?? this.translate.instant('CLASSIFICATION.UNTITLED'),
             docType: node.docTypeId
           }));
 
@@ -332,7 +336,7 @@ export class ClassificationView implements OnInit, OnDestroy {
             this.loadFallbackFiles(node, start);
             return;
           }
-          node.error.set('Unable to load documents.');
+          node.error.set('CLASSIFICATION.ERRORS.DOCUMENTS_LOAD_FAILED');
           node.loading.set(false);
         }
       });
@@ -348,7 +352,7 @@ export class ClassificationView implements OnInit, OnDestroy {
           const count = res?.response?.numFound ?? res?.numFound ?? res?.total ?? docs.length;
           const mapped: ClassificationFile[] = docs.map((doc: any) => ({
             id: String(doc.Y_DOCUMENT_ID ?? doc.id),
-            fileName: doc.Y_FILENAME ?? 'Untitled',
+            fileName: doc.Y_FILENAME ?? this.translate.instant('CLASSIFICATION.UNTITLED'),
             docType: node.docTypeId
           }));
 
@@ -359,12 +363,13 @@ export class ClassificationView implements OnInit, OnDestroy {
         },
         error: err => {
           console.error('Failed to load documents with search fallback', err);
-          node.error.set('Unable to load documents.');
+          node.error.set('CLASSIFICATION.ERRORS.DOCUMENTS_LOAD_FAILED');
           node.loading.set(false);
         }
       });
   }
 
+  // NOTE: this checks the SERVER's error text, not UI text, so it is NOT translated.
   private isDrillDownUnavailable(err: any): boolean {
     const message = [
       err?.message,
@@ -440,7 +445,7 @@ export class ClassificationView implements OnInit, OnDestroy {
       next: doc => {
         if (!doc) {
           this.metadataFields.set([]);
-          this.metadataError.set('Document metadata is unavailable.');
+          this.metadataError.set('MY_BOOKMARK.ERRORS.METADATA_UNAVAILABLE');
           this.loadingMetadata.set(false);
           this.metadataLoadedFor = file.id;
           return;
@@ -449,7 +454,7 @@ export class ClassificationView implements OnInit, OnDestroy {
         const documentTypeId = doc.Y_METADATA_FORM_ID ?? file.docType;
         if (!documentTypeId) {
           this.metadataFields.set([]);
-          this.metadataError.set('Document type metadata is unavailable.');
+          this.metadataError.set('MY_BOOKMARK.ERRORS.TYPE_METADATA_UNAVAILABLE');
           this.loadingMetadata.set(false);
           this.metadataLoadedFor = file.id;
           return;
@@ -470,7 +475,7 @@ export class ClassificationView implements OnInit, OnDestroy {
           error: err => {
             console.error('Failed to load document metadata fields', err);
             this.metadataFields.set([]);
-            this.metadataError.set('Unable to load document metadata.');
+            this.metadataError.set('MY_BOOKMARK.ERRORS.METADATA_LOAD_FAILED');
             this.loadingMetadata.set(false);
             this.metadataLoadedFor = file.id;
           }
@@ -479,7 +484,7 @@ export class ClassificationView implements OnInit, OnDestroy {
       error: err => {
         console.error('Failed to load document metadata', err);
         this.metadataFields.set([]);
-        this.metadataError.set('Unable to load document metadata.');
+        this.metadataError.set('MY_BOOKMARK.ERRORS.METADATA_LOAD_FAILED');
         this.loadingMetadata.set(false);
         this.metadataLoadedFor = file.id;
       }
@@ -513,8 +518,9 @@ export class ClassificationView implements OnInit, OnDestroy {
       next: entries => {
         this.historyEntries.set((entries ?? []).map(entry => ({
           created: entry.created ?? '',
-          user: entry.user ?? 'Unknown',
-          action: entry.action ?? 'Activity',
+          user: entry.user ?? this.translate.instant('MY_BOOKMARK.HISTORY.UNKNOWN_USER'),
+          // a translation key; the template translates it via historyActionLabel(...) | translate
+          action: entry.action ?? 'MY_BOOKMARK.HISTORY.ACTIONS.ACTIVITY',
           summary: entry.summary ?? '',
           fields: this.getHistoryFields(entry.entry)
         })));
@@ -524,7 +530,7 @@ export class ClassificationView implements OnInit, OnDestroy {
       error: err => {
         console.error('Failed to load document history', err);
         this.historyEntries.set([]);
-        this.historyError.set('Unable to load document history.');
+        this.historyError.set('MY_BOOKMARK.ERRORS.HISTORY_LOAD_FAILED');
         this.loadingHistory.set(false);
         this.historyLoadedFor = file.id;
       }
@@ -541,14 +547,15 @@ export class ClassificationView implements OnInit, OnDestroy {
     }
   }
 
+  /** Returns a translation KEY for known actions (or the raw action text). Use with the translate pipe. */
   historyActionLabel(action: string): string {
-    const labels: Record<string, string> = {
-      injestDoc: 'Ingested',
-      updateMetaData: 'Updated',
-      readDoc: 'Read',
-      downloadDoc: 'Download'
+    const keys: Record<string, string> = {
+      injestDoc: 'MY_BOOKMARK.HISTORY.ACTIONS.INGESTED',
+      updateMetaData: 'MY_BOOKMARK.HISTORY.ACTIONS.UPDATED',
+      readDoc: 'MY_BOOKMARK.HISTORY.ACTIONS.READ',
+      downloadDoc: 'MY_BOOKMARK.HISTORY.ACTIONS.DOWNLOAD'
     };
-    return labels[action] ?? action;
+    return keys[action] ?? action;
   }
 
   /*==================================================
@@ -577,12 +584,12 @@ export class ClassificationView implements OnInit, OnDestroy {
     this.rotation.set(0);
 
     if (!documentId || Number.isNaN(documentId)) {
-      this.pdfError.set('No valid document id for this file.');
+      this.pdfError.set('MY_BOOKMARK.ERRORS.INVALID_DOCUMENT_ID');
       return;
     }
 
     if (!file.fileName?.toLowerCase().endsWith('.pdf')) {
-      this.pdfError.set('This file is not a PDF and cannot be opened in the PDF viewer.');
+      this.pdfError.set('MY_BOOKMARK.ERRORS.NOT_A_PDF');
       return;
     }
 
@@ -590,7 +597,7 @@ export class ClassificationView implements OnInit, OnDestroy {
 
     this.pdfHttpHeaders.set(this.api.getPdfHttpHeaders());
     this.readViewCounter = 0;
-		this.currentDocumentId = documentId; 
+    this.currentDocumentId = documentId;
     this.readViewCounter++;
     if (this.readViewCounter === 1) {
       this.api.logDocumentRead(documentId).subscribe({

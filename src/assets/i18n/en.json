@@ -600,5 +600,708 @@
       "NO_CONNECTION": "Cannot reach the server. Check your connection and retry.",
       "GENERIC": "Something went wrong while loading. Please retry."
     }
+  },
+    "CLASSIFICATION": {
+    "TITLE": "Classification",
+    "SUBTITLE": "View document classifications to keep records organized and easy to find.",
+    "DOCUMENT_TYPES_TITLE": "Document Types ({{count}})",
+    "SAVED_PATHS": "Saved Paths",
+    "SAVED_PATHS_COUNT": "{{count}} saved paths",
+    "NO_SAVED_PATHS": "No saved paths yet. Use the folder icon beside a classification to save a path.",
+    "REMOVE_SAVED_PATH": "Remove saved path",
+    "SAVE_PATH": "Save classification path",
+    "LOADING_TYPES": "Loading document types…",
+    "LOADING_DOCUMENTS": "Loading documents…",
+    "RETRY": "Retry",
+    "NO_TYPES": "No document types available.",
+    "NO_CLASSIFICATION": "No classification",
+    "NO_DOCUMENTS_IN_NODE": "No documents in this node.",
+    "DOCUMENTS_COUNT": "{{count}} documents",
+    "SELECT_NODE_HINT": "Select an end node or classification to view documents.",
+    "UNTITLED": "Untitled",
+    "ERRORS": {
+      "TYPES_LOAD_FAILED": "Unable to load document types.",
+      "PATH_UNAVAILABLE": "Saved classification path is no longer available.",
+      "NO_CLASSIFICATION_AVAILABLE": "No classification available.",
+      "DOCUMENTS_LOAD_FAILED": "Unable to load documents."
+    }
+  },
+    "SETTINGS": {
+    "TITLE": "Settings",
+    "SUBTITLE": "Manage your application configuration.",
+    "MANAGE": "Manage",
+    "ACCESS_CHECK": {
+      "TITLE": "Checking your access",
+      "TEXT": "Please wait while we load your available settings."
+    },
+    "LOAD_FAILED": {
+      "TITLE": "Unable to load settings",
+      "TEXT": "We couldn't check your access. Please try again later or contact your administrator."
+    },
+    "NO_SETTINGS": {
+      "TITLE": "No settings available",
+      "TEXT": "You don't have permission to access any settings. Contact your administrator if you need access."
+    },
+    "CARDS": {
+      "DOCUMENT_TYPES": {
+        "TITLE": "Document Types",
+        "DESCRIPTION": "Manage document types, metadata fields and reusable reference data.",
+        "DOCUMENT_TYPES_BTN": "Document types",
+        "REFERENCE_DATA_BTN": "Reference data"
+      },
+      "BRANDING": {
+        "TITLE": "Branding configuration",
+        "DESCRIPTION": "View, add, and manage brandings of the system.",
+        "ADD": "Add branding",
+        "UPDATE": "Update branding"
+      },
+      "USERS": {
+        "TITLE": "User management",
+        "DESCRIPTION": "View, add, and manage user accounts and their access to the system.",
+        "BUTTON": "Go to User Management"
+      },
+      "AI_PROMPT": {
+        "TITLE": "AI Prompt",
+        "DESCRIPTION": "Upload the AI Prompt. Make any changes from the previous prompt and update.",
+        "UPLOAD": "Upload Prompt",
+        "UPLOADING": "Uploading…",
+        "DOWNLOAD": "Download Latest Prompt"
+      },
+      "WORKFLOW": {
+        "TITLE": "Workflow Designer",
+        "DESCRIPTION": "Design workflow templates visually, configure approval steps, and export workflow definitions as JSON.",
+        "BUTTON": "Workflow Designer"
+      },
+      "COLLECTIONS": {
+        "TITLE": "Collections Designer",
+        "DESCRIPTION": "Create and manage virtual collections and hierarchies."
+      },
+      "TRIGGERS": {
+        "TITLE": "Document Event Triggers",
+        "DESCRIPTION": "Configure triggers that call external endpoints when document events occur."
+      }
+    },
+    "MESSAGES": {
+      "BRANDING_SAVED": "Branding saved",
+      "BRANDING_UPDATED": "Branding updated",
+      "FEATURE_NOT_AVAILABLE": "Feature not available",
+      "PROMPT_EMPTY": "The selected file is empty.",
+      "PROMPT_UPLOADED": "AI prompt uploaded successfully.",
+      "PROMPT_UPLOAD_FORBIDDEN": "You do not have permission to upload the prompt.",
+      "PROMPT_UPLOAD_FAILED": "Failed to upload the prompt.",
+      "DOWNLOAD_STARTED": "Download started successfully.",
+      "PROMPT_DOWNLOAD_FORBIDDEN": "You do not have permission to download the prompt.",
+      "PROMPT_DOWNLOAD_FAILED": "Unable to download the prompt."
+    }
+  },
+    "EVENT_TRIGGERS": {
+    "BACK": "← Back to Settings",
+    "TITLE": "Document Event Triggers",
+    "SUBTITLE": "Configure document event triggers for form types. Triggers call external endpoints when document events occur.",
+    "LIST_TITLE": "Triggers ({{count}})",
+    "FORM_FILTER_LABEL": "Form type filter",
+    "SEARCH_PLACEHOLDER": "Search triggers by name or event type...",
+    "SEARCH_LABEL": "Search triggers",
+    "REFRESH": "Refresh",
+    "REFRESH_LABEL": "Refresh triggers",
+    "NEW_TRIGGER": "New Trigger",
+    "LOADING": "Loading…",
+    "ACTIVE": "Active",
+    "DISABLED": "Disabled",
+    "NO_MATCH": "No triggers match your search.",
+    "NO_TRIGGERS_YET": "No triggers for this form type yet. Click “New Trigger”.",
+    "DETAILS_TITLE": "Trigger Details",
+    "DETAILS_SUBTITLE": "Add a new document event trigger or update an existing one.",
+    "CLEAR": "Clear",
+    "SAVING": "Saving…",
+    "DELETE_DIALOG": {
+      "TITLE": "Delete trigger?",
+      "MESSAGE": "Delete “{{name}}”? This cannot be undone."
+    },
+    "FIELDS": {
+      "NAME": "Name",
+      "FORM_TYPE": "Form Type",
+      "EVENT_TYPE": "Event Type",
+      "SELECT_EVENT_TYPE": "Select event type",
+      "ENDPOINT_PATH": "Endpoint Path",
+      "HTTP_METHOD": "HTTP Method",
+      "TIMEOUT": "Timeout (ms)",
+      "ENABLED": "Enabled"
+    },
+    "HINTS": {
+      "FORM_TYPE_NEW": "Select the form type this trigger belongs to.",
+      "FORM_TYPE_EXISTING": "Form type cannot be changed for an existing trigger.",
+      "EVENT_TYPE_UNIQUE": "Only one trigger is allowed per form type and event type.",
+      "ENABLED_ON": "Trigger is active and will be executed when the event occurs.",
+      "ENABLED_OFF": "Trigger is disabled and will not be executed."
+    },
+    "VALIDATION": {
+      "NAME_REQUIRED": "Name is required.",
+      "NAME_TOO_LONG": "Name must be 150 characters or fewer.",
+      "FORM_REQUIRED": "Form type is required.",
+      "EVENT_REQUIRED": "Event type is required.",
+      "PATH_REQUIRED": "Endpoint path is required.",
+      "PATH_INVALID": "Enter a relative path beginning with / (no external URL).",
+      "TIMEOUT_INVALID": "Timeout must be a positive whole number."
+    },
+    "MESSAGES": {
+      "FORM_TYPES_LOAD_FAILED": "Unable to load form types. Please try again.",
+      "TRIGGERS_LOAD_FAILED": "Unable to load triggers. Please refresh and try again.",
+      "NOT_FOUND": "Trigger not found. The list has been refreshed.",
+      "LOAD_FAILED": "Failed to load the trigger.",
+      "CREATED": "Trigger created.",
+      "UPDATED": "Trigger updated.",
+      "DELETED": "Trigger deleted.",
+      "ENABLED": "Trigger enabled.",
+      "DISABLED": "Trigger disabled.",
+      "STATUS_UPDATE_FAILED": "Failed to update the trigger status.",
+      "DELETE_FAILED": "Failed to delete the trigger.",
+      "NO_PERMISSION": "You do not have permission to do this.",
+      "DUPLICATE": "A trigger already exists for this form and event type.",
+      "SERVER_ERROR": "Unexpected server error. Please try again.",
+      "SERVER_ERROR_KEPT": "Unexpected server error. Your changes are kept – please try again.",
+      "TRIGGER_GONE": "This trigger no longer exists. Your changes are kept – save to create it again.",
+      "INVALID_REQUEST": "The request was invalid. Please check the fields and try again."
+    }
+  },
+  "USER_MANUAL": {
+    "HELP_CENTER": "Help Center",
+    "CLOSE_NAVIGATION": "Close navigation",
+    "SEARCH_ARTICLES_LABEL": "Search help articles",
+    "SEARCH_ARTICLES_PLACEHOLDER": "Search help articles...",
+    "CLEAR_SEARCH": "Clear search",
+    "NAV_CAPTION": "USER GUIDE",
+    "NAV_LABEL": "User manual chapters",
+    "NO_MATCHING_TOPICS": "No matching topics found.",
+    "NEED_MORE_HELP": "Need more help?",
+    "CONTACT_ADMIN": "Contact your system administrator.",
+    "CLOSE_MENU": "Close menu",
+    "OPEN_CHAPTERS": "Open chapters",
+    "USER_GUIDE": "User Guide",
+    "DOWNLOAD_PDF": "Download PDF",
+    "WELCOME": {
+      "EYEBROW": "EVERSTORE HELP CENTER",
+      "TITLE_LINE1": "How can we help",
+      "TITLE_LINE2": "you today?",
+      "SUBTITLE": "Find answers, learn how to use EverStore, and get the most out of your document and records management workspace.",
+      "SEARCH_PLACEHOLDER": "Search for articles, topics, or keywords...",
+      "SEARCH_LABEL": "Search all help articles",
+      "SEARCH_BUTTON": "Search",
+      "GUIDE_SECTIONS": "{{count}} guide sections",
+      "EASY_GUIDES": "Easy step-by-step guides"
+    },
+    "SEARCH_RESULTS": {
+      "EYEBROW": "SEARCH",
+      "TITLE": "Search results",
+      "SUBTITLE": "Matching chapters and topics in the user manual."
+    },
+    "POPULAR": {
+      "EYEBROW": "START HERE",
+      "TITLE": "Popular topics",
+      "SUBTITLE": "Quick links to help you get started with EverStore.",
+      "BROWSE_ALL": "Browse all topics",
+      "EXPLORE": "Explore guide"
+    },
+    "ALL_CHAPTERS": {
+      "EYEBROW": "EXPLORE THE GUIDE",
+      "TITLE": "All help topics",
+      "SUBTITLE": "Browse the user manual by chapter."
+    },
+    "ARTICLE": {
+      "CHAPTER_LABEL": "CHAPTER {{number}}",
+      "KICKER": "USER GUIDE",
+      "STEP_BY_STEP": "Step by step",
+      "RESULT": "Result",
+      "IN_THIS_CHAPTER": "In this chapter",
+      "DRAFT_TITLE": "Detailed instructions are not included in the supplied draft yet.",
+      "DRAFT_MESSAGE": "This topic appears in the EverStore User Manual contents. The article content can be added here when the relevant chapter is ready.",
+      "FOOTER": "EverStore User Manual · November 2026"
+    },
+    "POPULAR_TOPICS": {
+      "GETTING_STARTED": {
+        "TITLE": "Getting started",
+        "DESCRIPTION": "Sign in and learn the basics of EverStore."
+      },
+      "DASHBOARD": {
+        "TITLE": "Explore the Dashboard",
+        "DESCRIPTION": "Understand panels, recent activity, and reports."
+      },
+      "FIND_DOCUMENTS": {
+        "TITLE": "Find your documents",
+        "DESCRIPTION": "Learn about the navigation and search tools."
+      }
+    },
+    "CHAPTERS": {
+      "about-this-manual": {
+        "TITLE": "About this manual",
+        "SUMMARY": "Introduction, conventions, and general information about this user guide.",
+        "SECTIONS": {
+          "introduction": {
+            "TITLE": "Introduction",
+            "SUMMARY": "Copyright, trademarks, and important information.",
+            "PARAGRAPHS": [
+              "Yoors holds the copyright to EverStore. The product may only be copied and used in accordance with the license agreement.",
+              "EverStore is a product of Yoors. The application name and branding may be customized by individual organizations. The screens and available options may differ depending on the organization’s configuration and the permissions assigned to each user."
+            ],
+            "NOTE": "Every effort has been made to supply accurate documentation. EverStore is continuously developed and can be customized, so your application may look different from the examples in this manual."
+          },
+          "conventions": {
+            "TITLE": "Conventions",
+            "SUMMARY": "How information, labels, shortcuts, and navigation paths are presented.",
+            "PARAGRAPHS": [
+              "Important information is displayed in highlighted boxes. Information notes provide helpful additional details, Please note messages identify things to observe, and Warning messages identify essential information that must be followed to avoid significant restrictions or loss of data.",
+              "Menu names, buttons, tabs, panels, and fields are written in italics. Headings and key terms are written in bold. Keyboard keys are written in UPPER CASE; keys pressed together are joined by a plus sign, for example CTRL + C.",
+              "Navigation paths describe the order of menu items and buttons to select. They are separated by pointy brackets, for example Reports > My Report Queue."
+            ]
+          },
+          "general-information": {
+            "TITLE": "General information",
+            "SUMMARY": "Who this manual is for and how it is organized.",
+            "PARAGRAPHS": [
+              "This manual is written for everyday EverStore users who add, file, find, and manage documents and records. No technical knowledge is needed. Notes for administrators are marked as such.",
+              "The guide is organized into getting started, the user interface, reference chapters for the main application areas, and appendices covering function overview, tips, FAQ and troubleshooting, and support."
+            ],
+            "NOTE": "Examples and screenshots use sample documents such as exam results and student record forms. Your document types, metadata fields, and classifications may be different."
+          }
+        }
+      },
+      "getting-started": {
+        "TITLE": "Getting started",
+        "SUMMARY": "Learn what EverStore does, the key concepts, and how to access your account.",
+        "SECTIONS": {
+          "about-everstore": {
+            "TITLE": "About EverStore",
+            "SUMMARY": "An introduction to the EverStore document and records management application.",
+            "PARAGRAPHS": [
+              "EverStore is a web-based document management application for adding, filing, organizing, searching, and accessing your organization’s documents and records in one central location.",
+              "The application is accessed through a web browser, so no installation is required. The application name, logo, screens, and available options may vary depending on your organization’s branding and configuration."
+            ],
+            "BULLETS": [
+              "Add documents by uploading them or receive them automatically from watched folders and connected systems.",
+              "Complete document details and file documents manually or with AI assistance.",
+              "Find documents using Smart Search, Advanced Search, and saved searches.",
+              "Browse filed and in-progress documents by collection and classification.",
+              "Manage workflows, approvals, messages, comments, and reminders.",
+              "View dashboard information and create reports."
+            ]
+          },
+          "key-concepts": {
+            "TITLE": "Key concepts",
+            "SUMMARY": "Understand the terms used throughout EverStore.",
+            "PARAGRAPHS": [
+              "The following terms are used throughout this manual."
+            ],
+            "BULLETS": [
+              "Document — A file you add to EverStore, such as a PDF, image, or Word document.",
+              "Document type — The kind of document, for example Invoices or Exam Results.",
+              "Metadata — Information used to describe and identify a document, such as its title, policy number, or type.",
+              "Filing — The process of adding a document and associating it with the relevant metadata.",
+              "Record — A document that has been successfully filed in EverStore.",
+              "AI Index — Automatically analyses document content and identifies and fills in relevant metadata fields using AI.",
+              "Classification — Organizes documents into categories for structured access.",
+              "Collection — A ready-made group of documents, for example Invoices by Supplier.",
+              "Bookmark — A personal shortcut to documents you use often.",
+              "Workflow — A process that sends a document to one or more people for approval.",
+              "Task — A document waiting for your approval.",
+              "Message — A note that someone mentioned you in, or a reminder you set for yourself."
+            ]
+          },
+          "system-requirements": {
+            "TITLE": "System requirements and access",
+            "SUMMARY": "What you need before opening EverStore.",
+            "PARAGRAPHS": [
+              "EverStore is a web-based application and does not require installation. Access is provided through the application address (URL) supplied by your organization."
+            ],
+            "BULLETS": [
+              "A supported web browser.",
+              "An internet connection.",
+              "A valid EverStore user account or an organization-approved Single Sign-On (SSO) account.",
+              "The application URL provided by your organization."
+            ],
+            "NOTE": "EverStore can also be accessed through mobile phones and tablets using a supported web browser."
+          },
+          "signing-in": {
+            "TITLE": "Signing in and out",
+            "SUMMARY": "Sign in with your username and password, or use your organization’s configured sign-in method.",
+            "PARAGRAPHS": [
+              "Open the application address (URL) provided by your organization in a web browser. The sign-in page opens."
+            ],
+            "IMAGE_ALT": "EverStore sign-in page",
+            "STEPS": [
+              "Open the EverStore address provided by your organization in a web browser.",
+              "In the Username field, enter your username.",
+              "In the Password field, enter your password. Select the eye icon to show or hide the password as you type.",
+              "Select Sign In."
+            ],
+            "RESULT": "The Dashboard opens, and your username appears at the top right of the window.",
+            "NOTE": "Your sign-in method depends on your organization’s configuration. If you cannot sign in, check that CAPS LOCK is off. If the problem continues, contact your administrator."
+          },
+          "signing-in-sso": {
+            "TITLE": "Signing in with Single Sign-On (SSO)",
+            "SUMMARY": "Sign in using your organization-approved SSO method.",
+            "PARAGRAPHS": [
+              "EverStore can be accessed using an organization-approved Single Sign-On (SSO) account when this option is configured by your organization. The supplied draft lists this sign-in method but does not include the detailed sign-in steps."
+            ],
+            "NOTE": "If SSO is unavailable or you cannot sign in, contact your administrator."
+          },
+          "signing-out": {
+            "TITLE": "Signing out",
+            "SUMMARY": "End your current EverStore session.",
+            "PARAGRAPHS": [
+              "The sign-out option ends the current EverStore session and returns you to the sign-in page."
+            ],
+            "STEPS": [
+              "At the top right of the window, locate your user initials and username.",
+              "Select the sign-out icon beside your username."
+            ],
+            "RESULT": "EverStore ends the session and returns to the sign-in page.",
+            "NOTE": "Sign out when you have finished working, especially when using a shared computer."
+          },
+          "access-permissions": {
+            "TITLE": "Access and permissions",
+            "SUMMARY": "Why some menu options, records, or actions may not be available.",
+            "PARAGRAPHS": [
+              "Access to EverStore features and records is controlled by the permissions assigned to your account. Some menu options, records, or actions may therefore not be available to every user."
+            ],
+            "NOTE": "If an error message appears when you open a file, you may not have permission to open it. Contact your administrator or the designated support team."
+          },
+          "user-profile": {
+            "TITLE": "User profile and account settings",
+            "SUMMARY": "Find your profile details and change your password.",
+            "PARAGRAPHS": [
+              "Your profile name and username are displayed in the top navigation area. The User Profile menu provides account management options, including Change Password."
+            ],
+            "IMAGE_ALT": "User profile menu with Change Password option"
+          }
+        }
+      },
+      "user-interface": {
+        "TITLE": "User interface",
+        "SUMMARY": "Understand the left navigation menu, top navigation bar, and main content area.",
+        "SECTIONS": {
+          "interface-layout": {
+            "TITLE": "Interface layout",
+            "SUMMARY": "The three main areas of the EverStore window.",
+            "PARAGRAPHS": [
+              "The interface displayed after sign-in is divided into three main areas. The layout may vary depending on the page or function selected."
+            ],
+            "BULLETS": [
+              "Left navigation menu — Moves between the main areas of EverStore, such as Records, Filing, and Add Content.",
+              "Top navigation bar — Provides search, Messages, Settings, and your user profile.",
+              "Main content area — Displays the page selected in the left navigation menu."
+            ],
+            "IMAGE_ALT": "EverStore interface showing navigation and dashboard"
+          },
+          "left-navigation": {
+            "TITLE": "Left navigation menu",
+            "SUMMARY": "Open the main features of EverStore.",
+            "PARAGRAPHS": [
+              "Select a menu item to open the corresponding page. The currently selected page is highlighted in the menu. The menu items displayed depend on your assigned permissions."
+            ],
+            "IMAGE_ALT": "EverStore left navigation menu",
+            "BULLETS": [
+              "Dashboard — Opens your home page and shows an overview of activity and recent filings.",
+              "My Bookmarks — Manage your personal document bookmarks.",
+              "Add Content — Upload documents or use configured ingestion services.",
+              "Filing — Manually or AI-index documents and manage filing workflows.",
+              "Records — Browse, search, and open filed records.",
+              "Collections — Open ready-made groups of documents.",
+              "Classification — Browse document classifications.",
+              "Tasks — View documents awaiting your approval.",
+              "Reports > My Report Queue — Access submitted reports."
+            ]
+          },
+          "top-navigation": {
+            "TITLE": "Top navigation bar",
+            "SUMMARY": "Use search and access your messages and account controls.",
+            "PARAGRAPHS": [
+              "The top navigation bar provides search and user-related controls."
+            ],
+            "IMAGE_ALT": "EverStore top navigation bar",
+            "BULLETS": [
+              "Smart Search — Enter a word or phrase and press ENTER to search for matching records. Smart Search uses AI to understand the query.",
+              "Advanced Search — Find records using criteria such as document name, filing user, dates, document type, metadata fields, and document contents. Searches can be saved for reuse.",
+              "Messages — View colleague mentions and personal reminders. Messages can be archived or marked as unread.",
+              "Settings — Access application configurations, subject to your permissions.",
+              "User profile — View your initials and username and open account options such as Change Password.",
+              "Sign out — End your current EverStore session."
+            ],
+            "NOTE": "AI-assisted search can return incomplete or inaccurate results. Always review the results before taking action."
+          },
+          "main-content-area": {
+            "TITLE": "Main content area",
+            "SUMMARY": "Where the selected page is displayed.",
+            "PARAGRAPHS": [
+              "The main content area displays the page selected from the left navigation menu. By default, the Dashboard is displayed when you sign in to EverStore."
+            ],
+            "IMAGE_ALT": "EverStore Dashboard in the main content area"
+          }
+        }
+      },
+      "dashboard": {
+        "TITLE": "Dashboard",
+        "SUMMARY": "Monitor EverStore activity, review recent filings, browse reports, and personalize your dashboard.",
+        "SECTIONS": {
+          "dashboard-overview": {
+            "TITLE": "Overview",
+            "SUMMARY": "Your home page after signing in.",
+            "PARAGRAPHS": [
+              "The Dashboard is the first page displayed when you sign in to EverStore. It provides an overview of EverStore activity and lists your most recently filed documents.",
+              "The Dashboard is organized into panels. You can rearrange the panels to suit your preferences; EverStore saves your layout to your account."
+            ],
+            "IMAGE_ALT": "EverStore Dashboard overview"
+          },
+          "dashboard-panels": {
+            "TITLE": "Dashboard panels",
+            "SUMMARY": "Understand the information shown in each panel.",
+            "PARAGRAPHS": [
+              "Each Dashboard panel displays a specific set of information."
+            ],
+            "BULLETS": [
+              "Concurrent Users — A line graph showing how many users were using EverStore at the same time.",
+              "Total Documents — The current number of documents in EverStore and the number of document types.",
+              "Storage Used — The amount of storage in use and its share of total capacity.",
+              "Actions — The number of actions users carried out this month, such as searching, viewing, editing, and filing.",
+              "Document Ingestion Trends (Monthly) — The number of documents added to EverStore in each month.",
+              "Document Classification Breakdown — A doughnut chart showing how documents are divided between document types.",
+              "Recent Activity — The documents you filed most recently."
+            ],
+            "IMAGE_ALT": "Dashboard panels and charts"
+          },
+          "summary-panels": {
+            "TITLE": "Summary panels",
+            "SUMMARY": "Concurrent users, document totals, storage, and monthly actions.",
+            "PARAGRAPHS": [
+              "The Dashboard summary panels provide a quick view of EverStore usage. Concurrent Users shows how many users were using EverStore at the same time. Total Documents shows the current document count and number of document types. Storage Used shows the amount of storage in use and its share of total capacity. Actions shows the number of actions users carried out this month, such as searching, viewing, editing, and filing."
+            ],
+            "IMAGE_ALT": "Concurrent Users summary panel"
+          },
+          "ingestion-trends": {
+            "TITLE": "Document Ingestion Trends (Monthly)",
+            "SUMMARY": "See how many documents were added in each month.",
+            "PARAGRAPHS": [
+              "The Document Ingestion Trends panel shows how many documents were added to EverStore in each month. Each bar represents one month. Point to a bar to view the exact number of documents added during that month."
+            ],
+            "IMAGE_ALT": "Document Ingestion Trends monthly chart"
+          },
+          "classification-breakdown": {
+            "TITLE": "Document Classification Breakdown",
+            "SUMMARY": "See the share of documents in each document type.",
+            "PARAGRAPHS": [
+              "The Document Classification Breakdown panel uses a doughnut chart to show how documents are divided between document types. Each colored segment represents a document type, while the figure in the center shows the percentage of documents that have been classified. A legend identifies each document type and its percentage of all documents."
+            ],
+            "IMAGE_ALT": "Document Classification Breakdown chart",
+            "NOTE": "Document types are created in Settings. Users with the necessary permissions can create new document types."
+          },
+          "recent-activity": {
+            "TITLE": "Recent Activity",
+            "SUMMARY": "Quickly open documents you filed recently.",
+            "PARAGRAPHS": [
+              "The Recent Activity panel displays the most recently filed documents, with the latest filing shown at the top. Use this panel to quickly access a recently filed document or open the Records page."
+            ],
+            "IMAGE_ALT": "Recent Activity panel",
+            "STEPS": [
+              "In the left navigation menu, select Dashboard.",
+              "In the Recent Activity panel, click the document you want to open."
+            ],
+            "RESULT": "The selected record opens. To view all records, select Open records in the Recent Activity panel.",
+            "NOTE": "Recent Activity lists only the files that you filed."
+          },
+          "reports-on-dashboard": {
+            "TITLE": "Reports on the Dashboard",
+            "SUMMARY": "Understand how report panels appear on the Dashboard.",
+            "PARAGRAPHS": [
+              "Reports pinned from the My Reports page appear on the Dashboard as additional panels alongside the default Dashboard panels. These panels display key figures from each report, allowing you to view important report information directly from the Dashboard."
+            ]
+          },
+          "browse-reports": {
+            "TITLE": "Browse reports",
+            "SUMMARY": "Open My Reports from the Dashboard.",
+            "PARAGRAPHS": [
+              "The Browse reports option opens the My Reports page, where you can view available report templates and existing reports. Report categories in the supplied manual include Filing Health, Classification Mix, Potential Aging, Legal Hold, Use Activity, Search of Demand, and Record Access."
+            ],
+            "STEPS": [
+              "At the top right of the Dashboard, select Browse reports."
+            ],
+            "RESULT": "The My Reports page opens."
+          },
+          "pinned-reports": {
+            "TITLE": "Pinned reports",
+            "SUMMARY": "Display report figures as additional Dashboard panels.",
+            "PARAGRAPHS": [
+              "You can pin newly created reports or previously created reports available in the My Report Queue. Pinned reports appear on the Dashboard alongside the default panels."
+            ],
+            "STEPS": [
+              "Navigate to the My Reports page.",
+              "Create a report using an available template, or locate an existing report in Reports > My Report Queue.",
+              "Select the pin option for the report you want to display on the Dashboard."
+            ],
+            "RESULT": "The selected report appears on the Dashboard as an additional panel.",
+            "NOTE": "You can select Unpin on an individual panel, or Unpin all to remove all pinned report panels. The original reports are not deleted."
+          },
+          "dashboard-layout": {
+            "TITLE": "Changing the layout",
+            "SUMMARY": "Rearrange panels or restore the original layout.",
+            "PARAGRAPHS": [
+              "Dashboard panels can be rearranged to make frequently used information easier to access. EverStore saves your preferred layout to your account; changes do not affect other users."
+            ],
+            "STEPS": [
+              "Find the panel handle (the dotted icon at the top right of the panel).",
+              "Drag the panel to a new position.",
+              "Release the mouse button."
+            ],
+            "RESULT": "The panel stays in its new position, and EverStore saves the updated layout to your account.",
+            "NOTE": "To restore the original arrangement, select Reset layout. This changes only your own Dashboard."
+          }
+        }
+      },
+      "my-bookmarks": {
+        "TITLE": "My Bookmarks",
+        "SUMMARY": "Manage personal shortcuts to frequently used documents.",
+        "SECTIONS": {
+          "bookmark-overview": { "TITLE": "Overview", "SUMMARY": "Understand and manage your bookmarks." },
+          "view-bookmarked-documents": { "TITLE": "Viewing the documents in a bookmark", "SUMMARY": "Open documents saved in a bookmark." },
+          "add-bookmark-records": { "TITLE": "Adding a bookmark from Records", "SUMMARY": "Save a record for quick access." },
+          "add-edit-bookmarks": { "TITLE": "Adding and editing bookmarks", "SUMMARY": "Create or update a bookmark." }
+        }
+      },
+      "add-content": {
+        "TITLE": "Add Content",
+        "SUMMARY": "Add documents to EverStore using the available ingestion options.",
+        "SECTIONS": {
+          "add-content-overview": { "TITLE": "Overview", "SUMMARY": "Introduction to adding content." },
+          "upload-documents": { "TITLE": "Upload Documents", "SUMMARY": "Upload documents to EverStore." },
+          "filesystem-watchers": { "TITLE": "Filesystem Watchers", "SUMMARY": "Receive documents from watched folders." },
+          "api-ingestion": { "TITLE": "API Ingestion Service", "SUMMARY": "Receive documents from connected systems." }
+        }
+      },
+      "filing": {
+        "TITLE": "Filing",
+        "SUMMARY": "Complete document details and file documents manually or with AI assistance.",
+        "SECTIONS": {
+          "filing-overview": { "TITLE": "Overview", "SUMMARY": "Introduction to the filing area." },
+          "filing-screen": { "TITLE": "The Filing screen", "SUMMARY": "Understand the Filing screen." },
+          "filing-document": { "TITLE": "Filing a document", "SUMMARY": "File a document in EverStore." },
+          "filing-fields": { "TITLE": "Required and optional fields", "SUMMARY": "Understand document metadata fields." },
+          "ai-index": { "TITLE": "AI Index", "SUMMARY": "Use AI to identify document metadata." },
+          "filing-comments": { "TITLE": "Comments", "SUMMARY": "Add comments to a document." },
+          "start-workflow-filing": { "TITLE": "Starting a workflow", "SUMMARY": "Start an approval workflow from Filing." }
+        }
+      },
+      "records": {
+        "TITLE": "Records",
+        "SUMMARY": "Find, open, and manage filed records.",
+        "SECTIONS": {
+          "records-page": { "TITLE": "The Records page", "SUMMARY": "Browse and search filed records." },
+          "opening-record": { "TITLE": "Opening a record", "SUMMARY": "Open an individual record." },
+          "record-view": { "TITLE": "The record view", "SUMMARY": "Understand the record view." },
+          "metadata-edit-history": { "TITLE": "Metadata, Edit, and History", "SUMMARY": "Review record metadata and history." }
+        }
+      },
+      "collections": {
+        "TITLE": "Collections",
+        "SUMMARY": "Browse ready-made groups of documents.",
+        "SECTIONS": {
+          "collections-overview": { "TITLE": "Overview", "SUMMARY": "Introduction to collections." },
+          "opening-collection": { "TITLE": "Opening a collection", "SUMMARY": "Open a collection and browse its documents." }
+        }
+      },
+      "classification": {
+        "TITLE": "Classification",
+        "SUMMARY": "Browse document classifications.",
+        "SECTIONS": {
+          "classification-overview": { "TITLE": "Overview", "SUMMARY": "Introduction to classification." },
+          "browse-classification": { "TITLE": "Browsing by classification", "SUMMARY": "Browse records by classification." }
+        }
+      },
+      "tasks": {
+        "TITLE": "Tasks",
+        "SUMMARY": "Review documents assigned to you for approval.",
+        "SECTIONS": {
+          "tasks-overview": { "TITLE": "Overview", "SUMMARY": "Introduction to Tasks." },
+          "approve-reject-task": { "TITLE": "Approving or rejecting a task", "SUMMARY": "Respond to an approval task." }
+        }
+      },
+      "workflows": {
+        "TITLE": "Workflows",
+        "SUMMARY": "Understand approval workflows and how to respond to them.",
+        "SECTIONS": {
+          "workflows-overview": { "TITLE": "Overview", "SUMMARY": "Introduction to workflows." },
+          "serial-parallel": { "TITLE": "Serial and parallel approval", "SUMMARY": "Understand serial and parallel approval." },
+          "starting-workflow": { "TITLE": "Starting a workflow", "SUMMARY": "Start a workflow." },
+          "responding-workflow": { "TITLE": "Responding to a workflow", "SUMMARY": "Respond to a workflow request." },
+          "following-workflow": { "TITLE": "Following a workflow", "SUMMARY": "Follow workflow progress." }
+        }
+      },
+      "search": {
+        "TITLE": "Search",
+        "SUMMARY": "Find records using Smart Search, Advanced Search, and saved searches.",
+        "SECTIONS": {
+          "smart-search": { "TITLE": "Smart Search", "SUMMARY": "Find records using natural-language search." },
+          "advanced-search": { "TITLE": "Advanced search", "SUMMARY": "Search using specific criteria." },
+          "saved-search": { "TITLE": "Saved search", "SUMMARY": "Save criteria and reuse a search." }
+        }
+      },
+      "reports": {
+        "TITLE": "Reports",
+        "SUMMARY": "Create, view, and submit reports.",
+        "SECTIONS": {
+          "my-report-queue": { "TITLE": "My Report Queue", "SUMMARY": "Access submitted reports." },
+          "opening-report": { "TITLE": "Opening a report", "SUMMARY": "Open an existing report." },
+          "submitting-report": { "TITLE": "Submitting a report", "SUMMARY": "Submit a report." }
+        }
+      },
+      "messages": {
+        "TITLE": "Messages",
+        "SUMMARY": "Read mentions, archive messages, and set reminders.",
+        "SECTIONS": {
+          "messages-page": { "TITLE": "The Messages page", "SUMMARY": "Understand the Messages page." },
+          "read-archive-messages": { "TITLE": "Reading and archiving messages", "SUMMARY": "Read and archive messages." },
+          "setting-reminder": { "TITLE": "Setting a reminder", "SUMMARY": "Create a personal reminder." }
+        }
+      },
+      "settings": {
+        "TITLE": "Settings",
+        "SUMMARY": "Access application settings based on your permissions.",
+        "SECTIONS": {
+          "settings-overview": { "TITLE": "Overview", "SUMMARY": "Introduction to Settings." }
+        }
+      },
+      "appendix-a": {
+        "TITLE": "Appendix A — Function overview",
+        "SUMMARY": "Quick reference to EverStore functions.",
+        "SECTIONS": {
+          "function-overview": { "TITLE": "Function overview", "SUMMARY": "Quick reference to application functions." }
+        }
+      },
+      "appendix-b": {
+        "TITLE": "Appendix B — Tips",
+        "SUMMARY": "Helpful tips for working with EverStore.",
+        "SECTIONS": {
+          "tips": { "TITLE": "Tips", "SUMMARY": "Helpful tips for everyday use." }
+        }
+      },
+      "appendix-c": {
+        "TITLE": "Appendix C — FAQ and troubleshooting",
+        "SUMMARY": "Frequently asked questions and troubleshooting guidance.",
+        "SECTIONS": {
+          "faq": { "TITLE": "FAQ and troubleshooting", "SUMMARY": "Frequently asked questions and troubleshooting." }
+        }
+      },
+      "appendix-d": {
+        "TITLE": "Appendix D — Support",
+        "SUMMARY": "Find support information.",
+        "SECTIONS": {
+          "support": { "TITLE": "Support", "SUMMARY": "Support information." }
+        }
+      },
+      "appendix-e": {
+        "TITLE": "Appendix E — Document history",
+        "SUMMARY": "Review manual version history.",
+        "SECTIONS": {
+          "document-history": { "TITLE": "Document history", "SUMMARY": "Manual version history." }
+        }
+      }
+    }
   }
 }
