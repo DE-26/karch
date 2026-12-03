@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   LucideAngularModule,
   FileText,
@@ -27,7 +28,7 @@ import { BrandingSettingsComponent } from '../branding-settings/branding-setting
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, MatDialogModule, LucideAngularModule],
+  imports: [CommonModule, MatDialogModule, LucideAngularModule, TranslateModule],
   templateUrl: './settings.html',
   styleUrl: './settings.scss'
 })
@@ -52,6 +53,7 @@ export class Settings implements OnInit {
   private readonly dialog = inject(MatDialog);
   private toast = inject(ToastService);
   private api = inject(CoreApiService);
+  private readonly translate = inject(TranslateService);
 
   uploading = false;
   downloading = false;
@@ -117,7 +119,7 @@ export class Settings implements OnInit {
 
     ref.afterClosed().subscribe((result) => {
       if (result) {
-        this.toast.info('Branding saved');
+        this.toast.info(this.translate.instant('SETTINGS.MESSAGES.BRANDING_SAVED'));
       }
     });
   }
@@ -137,13 +139,13 @@ export class Settings implements OnInit {
 
     ref.afterClosed().subscribe((result) => {
       if (result) {
-        this.toast.success('Branding updated');
+        this.toast.success(this.translate.instant('SETTINGS.MESSAGES.BRANDING_UPDATED'));
       }
     });
   }
 
   onFeaturNotAvailable(): void {
-     this.toast.info('Feature not available');
+     this.toast.info(this.translate.instant('SETTINGS.MESSAGES.FEATURE_NOT_AVAILABLE'));
   }
 
   async onPromptFileSelected(event: Event): Promise<void> {
@@ -155,7 +157,7 @@ export class Settings implements OnInit {
     input.value = ''; // allows reselecting the same file
 
     if (!text.trim()) {
-      this.toast.error('The selected file is empty.');
+      this.toast.error(this.translate.instant('SETTINGS.MESSAGES.PROMPT_EMPTY'));
       return;
     }
 
@@ -163,13 +165,14 @@ export class Settings implements OnInit {
     this.api.uploadSmartSearchPrompt(text).subscribe({
       next: () => {
         this.api.clearSmartSearchPromptCache();   
-        this.toast.success('AI prompt uploaded successfully.');
+        this.toast.success(this.translate.instant('SETTINGS.MESSAGES.PROMPT_UPLOADED'));
         this.uploading = false;
       },
       error: (err) => {
+        // err.error?.error is the SERVER's message, so it stays as it is
         this.toast.error(err.status === 403
-          ? 'You do not have permission to upload the prompt.'
-          : err.error?.error ?? 'Failed to upload the prompt.');
+          ? this.translate.instant('SETTINGS.MESSAGES.PROMPT_UPLOAD_FORBIDDEN')
+          : err.error?.error ?? this.translate.instant('SETTINGS.MESSAGES.PROMPT_UPLOAD_FAILED'));
         this.uploading = false;
       }
     });
@@ -187,13 +190,13 @@ export class Settings implements OnInit {
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        this.toast.success('Download started successfully.');
+        this.toast.success(this.translate.instant('SETTINGS.MESSAGES.DOWNLOAD_STARTED'));
         this.downloading = false;
       },
       error: (err) => {
         this.toast.error(err.status === 403
-          ? 'You do not have permission to download the prompt.'
-          : 'Unable to download the prompt.');
+          ? this.translate.instant('SETTINGS.MESSAGES.PROMPT_DOWNLOAD_FORBIDDEN')
+          : this.translate.instant('SETTINGS.MESSAGES.PROMPT_DOWNLOAD_FAILED'));
         this.downloading = false;
       }
     });

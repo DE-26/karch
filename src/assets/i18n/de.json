@@ -600,5 +600,708 @@
       "NO_CONNECTION": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "GENERIC": "Beim Laden ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
     }
+  },
+    "CLASSIFICATION": {
+    "TITLE": "Klassifizierung",
+    "SUBTITLE": "Zeigen Sie Dokumentklassifizierungen an, damit Datensätze geordnet und leicht auffindbar bleiben.",
+    "DOCUMENT_TYPES_TITLE": "Dokumenttypen ({{count}})",
+    "SAVED_PATHS": "Gespeicherte Pfade",
+    "SAVED_PATHS_COUNT": "{{count}} gespeicherte Pfade",
+    "NO_SAVED_PATHS": "Noch keine gespeicherten Pfade. Verwenden Sie das Ordnersymbol neben einer Klassifizierung, um einen Pfad zu speichern.",
+    "REMOVE_SAVED_PATH": "Gespeicherten Pfad entfernen",
+    "SAVE_PATH": "Klassifizierungspfad speichern",
+    "LOADING_TYPES": "Dokumenttypen werden geladen…",
+    "LOADING_DOCUMENTS": "Dokumente werden geladen…",
+    "RETRY": "Erneut versuchen",
+    "NO_TYPES": "Keine Dokumenttypen verfügbar.",
+    "NO_CLASSIFICATION": "Keine Klassifizierung",
+    "NO_DOCUMENTS_IN_NODE": "Keine Dokumente in diesem Knoten.",
+    "DOCUMENTS_COUNT": "{{count}} Dokumente",
+    "SELECT_NODE_HINT": "Wählen Sie einen Endknoten oder eine Klassifizierung aus, um Dokumente anzuzeigen.",
+    "UNTITLED": "Ohne Titel",
+    "ERRORS": {
+      "TYPES_LOAD_FAILED": "Dokumenttypen konnten nicht geladen werden.",
+      "PATH_UNAVAILABLE": "Der gespeicherte Klassifizierungspfad ist nicht mehr verfügbar.",
+      "NO_CLASSIFICATION_AVAILABLE": "Keine Klassifizierung verfügbar.",
+      "DOCUMENTS_LOAD_FAILED": "Dokumente konnten nicht geladen werden."
+    }
+  },
+    "SETTINGS": {
+    "TITLE": "Einstellungen",
+    "SUBTITLE": "Verwalten Sie die Konfiguration Ihrer Anwendung.",
+    "MANAGE": "Verwalten",
+    "ACCESS_CHECK": {
+      "TITLE": "Zugriff wird geprüft",
+      "TEXT": "Bitte warten Sie, während Ihre verfügbaren Einstellungen geladen werden."
+    },
+    "LOAD_FAILED": {
+      "TITLE": "Einstellungen konnten nicht geladen werden",
+      "TEXT": "Ihr Zugriff konnte nicht geprüft werden. Bitte versuchen Sie es später erneut oder wenden Sie sich an Ihren Administrator."
+    },
+    "NO_SETTINGS": {
+      "TITLE": "Keine Einstellungen verfügbar",
+      "TEXT": "Sie haben keine Berechtigung, auf Einstellungen zuzugreifen. Wenden Sie sich an Ihren Administrator, wenn Sie Zugriff benötigen."
+    },
+    "CARDS": {
+      "DOCUMENT_TYPES": {
+        "TITLE": "Dokumenttypen",
+        "DESCRIPTION": "Verwalten Sie Dokumenttypen, Metadatenfelder und wiederverwendbare Referenzdaten.",
+        "DOCUMENT_TYPES_BTN": "Dokumenttypen",
+        "REFERENCE_DATA_BTN": "Referenzdaten"
+      },
+      "BRANDING": {
+        "TITLE": "Branding-Konfiguration",
+        "DESCRIPTION": "Brandings des Systems anzeigen, hinzufügen und verwalten.",
+        "ADD": "Branding hinzufügen",
+        "UPDATE": "Branding aktualisieren"
+      },
+      "USERS": {
+        "TITLE": "Benutzerverwaltung",
+        "DESCRIPTION": "Benutzerkonten und deren Zugriff auf das System anzeigen, hinzufügen und verwalten.",
+        "BUTTON": "Zur Benutzerverwaltung"
+      },
+      "AI_PROMPT": {
+        "TITLE": "KI-Prompt",
+        "DESCRIPTION": "Laden Sie den KI-Prompt hoch. Nehmen Sie Änderungen am vorherigen Prompt vor und aktualisieren Sie ihn.",
+        "UPLOAD": "Prompt hochladen",
+        "UPLOADING": "Wird hochgeladen…",
+        "DOWNLOAD": "Neuesten Prompt herunterladen"
+      },
+      "WORKFLOW": {
+        "TITLE": "Workflow-Designer",
+        "DESCRIPTION": "Entwerfen Sie Workflow-Vorlagen visuell, konfigurieren Sie Genehmigungsschritte und exportieren Sie Workflow-Definitionen als JSON.",
+        "BUTTON": "Workflow-Designer"
+      },
+      "COLLECTIONS": {
+        "TITLE": "Sammlungs-Designer",
+        "DESCRIPTION": "Virtuelle Sammlungen und Hierarchien erstellen und verwalten."
+      },
+      "TRIGGERS": {
+        "TITLE": "Dokument-Ereignisauslöser",
+        "DESCRIPTION": "Konfigurieren Sie Auslöser, die externe Endpunkte aufrufen, wenn Dokumentereignisse eintreten."
+      }
+    },
+    "MESSAGES": {
+      "BRANDING_SAVED": "Branding gespeichert",
+      "BRANDING_UPDATED": "Branding aktualisiert",
+      "FEATURE_NOT_AVAILABLE": "Funktion nicht verfügbar",
+      "PROMPT_EMPTY": "Die ausgewählte Datei ist leer.",
+      "PROMPT_UPLOADED": "KI-Prompt erfolgreich hochgeladen.",
+      "PROMPT_UPLOAD_FORBIDDEN": "Sie haben keine Berechtigung, den Prompt hochzuladen.",
+      "PROMPT_UPLOAD_FAILED": "Der Prompt konnte nicht hochgeladen werden.",
+      "DOWNLOAD_STARTED": "Download erfolgreich gestartet.",
+      "PROMPT_DOWNLOAD_FORBIDDEN": "Sie haben keine Berechtigung, den Prompt herunterzuladen.",
+      "PROMPT_DOWNLOAD_FAILED": "Der Prompt konnte nicht heruntergeladen werden."
+    }
+  },
+    "EVENT_TRIGGERS": {
+    "BACK": "← Zurück zu den Einstellungen",
+    "TITLE": "Dokument-Ereignisauslöser",
+    "SUBTITLE": "Konfigurieren Sie Dokument-Ereignisauslöser für Formulartypen. Auslöser rufen externe Endpunkte auf, wenn Dokumentereignisse eintreten.",
+    "LIST_TITLE": "Auslöser ({{count}})",
+    "FORM_FILTER_LABEL": "Formulartyp-Filter",
+    "SEARCH_PLACEHOLDER": "Auslöser nach Name oder Ereignistyp suchen...",
+    "SEARCH_LABEL": "Auslöser suchen",
+    "REFRESH": "Aktualisieren",
+    "REFRESH_LABEL": "Auslöser aktualisieren",
+    "NEW_TRIGGER": "Neuer Auslöser",
+    "LOADING": "Wird geladen…",
+    "ACTIVE": "Aktiv",
+    "DISABLED": "Deaktiviert",
+    "NO_MATCH": "Keine Auslöser entsprechen Ihrer Suche.",
+    "NO_TRIGGERS_YET": "Für diesen Formulartyp gibt es noch keine Auslöser. Klicken Sie auf „Neuer Auslöser“.",
+    "DETAILS_TITLE": "Auslöserdetails",
+    "DETAILS_SUBTITLE": "Fügen Sie einen neuen Dokument-Ereignisauslöser hinzu oder aktualisieren Sie einen vorhandenen.",
+    "CLEAR": "Leeren",
+    "SAVING": "Wird gespeichert…",
+    "DELETE_DIALOG": {
+      "TITLE": "Auslöser löschen?",
+      "MESSAGE": "„{{name}}“ löschen? Dies kann nicht rückgängig gemacht werden."
+    },
+    "FIELDS": {
+      "NAME": "Name",
+      "FORM_TYPE": "Formulartyp",
+      "EVENT_TYPE": "Ereignistyp",
+      "SELECT_EVENT_TYPE": "Ereignistyp auswählen",
+      "ENDPOINT_PATH": "Endpunktpfad",
+      "HTTP_METHOD": "HTTP-Methode",
+      "TIMEOUT": "Zeitüberschreitung (ms)",
+      "ENABLED": "Aktiviert"
+    },
+    "HINTS": {
+      "FORM_TYPE_NEW": "Wählen Sie den Formulartyp, zu dem dieser Auslöser gehört.",
+      "FORM_TYPE_EXISTING": "Der Formulartyp eines vorhandenen Auslösers kann nicht geändert werden.",
+      "EVENT_TYPE_UNIQUE": "Pro Formulartyp und Ereignistyp ist nur ein Auslöser erlaubt.",
+      "ENABLED_ON": "Der Auslöser ist aktiv und wird ausgeführt, wenn das Ereignis eintritt.",
+      "ENABLED_OFF": "Der Auslöser ist deaktiviert und wird nicht ausgeführt."
+    },
+    "VALIDATION": {
+      "NAME_REQUIRED": "Name ist erforderlich.",
+      "NAME_TOO_LONG": "Der Name darf höchstens 150 Zeichen lang sein.",
+      "FORM_REQUIRED": "Formulartyp ist erforderlich.",
+      "EVENT_REQUIRED": "Ereignistyp ist erforderlich.",
+      "PATH_REQUIRED": "Endpunktpfad ist erforderlich.",
+      "PATH_INVALID": "Geben Sie einen relativen Pfad ein, der mit / beginnt (keine externe URL).",
+      "TIMEOUT_INVALID": "Die Zeitüberschreitung muss eine positive ganze Zahl sein."
+    },
+    "MESSAGES": {
+      "FORM_TYPES_LOAD_FAILED": "Formulartypen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+      "TRIGGERS_LOAD_FAILED": "Auslöser konnten nicht geladen werden. Bitte aktualisieren Sie die Seite und versuchen Sie es erneut.",
+      "NOT_FOUND": "Auslöser nicht gefunden. Die Liste wurde aktualisiert.",
+      "LOAD_FAILED": "Der Auslöser konnte nicht geladen werden.",
+      "CREATED": "Auslöser erstellt.",
+      "UPDATED": "Auslöser aktualisiert.",
+      "DELETED": "Auslöser gelöscht.",
+      "ENABLED": "Auslöser aktiviert.",
+      "DISABLED": "Auslöser deaktiviert.",
+      "STATUS_UPDATE_FAILED": "Der Status des Auslösers konnte nicht aktualisiert werden.",
+      "DELETE_FAILED": "Der Auslöser konnte nicht gelöscht werden.",
+      "NO_PERMISSION": "Sie haben keine Berechtigung für diese Aktion.",
+      "DUPLICATE": "Für diesen Formular- und Ereignistyp existiert bereits ein Auslöser.",
+      "SERVER_ERROR": "Unerwarteter Serverfehler. Bitte versuchen Sie es erneut.",
+      "SERVER_ERROR_KEPT": "Unerwarteter Serverfehler. Ihre Änderungen bleiben erhalten – bitte versuchen Sie es erneut.",
+      "TRIGGER_GONE": "Dieser Auslöser existiert nicht mehr. Ihre Änderungen bleiben erhalten – speichern Sie, um ihn erneut zu erstellen.",
+      "INVALID_REQUEST": "Die Anfrage war ungültig. Bitte prüfen Sie die Felder und versuchen Sie es erneut."
+    }
+  },
+  "USER_MANUAL": {
+    "HELP_CENTER": "Hilfecenter",
+    "CLOSE_NAVIGATION": "Navigation schließen",
+    "SEARCH_ARTICLES_LABEL": "Hilfeartikel durchsuchen",
+    "SEARCH_ARTICLES_PLACEHOLDER": "Hilfeartikel durchsuchen...",
+    "CLEAR_SEARCH": "Suche löschen",
+    "NAV_CAPTION": "BENUTZERHANDBUCH",
+    "NAV_LABEL": "Kapitel des Benutzerhandbuchs",
+    "NO_MATCHING_TOPICS": "Keine passenden Themen gefunden.",
+    "NEED_MORE_HELP": "Benötigen Sie weitere Hilfe?",
+    "CONTACT_ADMIN": "Wenden Sie sich an Ihren Systemadministrator.",
+    "CLOSE_MENU": "Menü schließen",
+    "OPEN_CHAPTERS": "Kapitel öffnen",
+    "USER_GUIDE": "Benutzerhandbuch",
+    "DOWNLOAD_PDF": "PDF herunterladen",
+    "WELCOME": {
+      "EYEBROW": "EVERSTORE-HILFECENTER",
+      "TITLE_LINE1": "Wie können wir",
+      "TITLE_LINE2": "Ihnen heute helfen?",
+      "SUBTITLE": "Finden Sie Antworten, lernen Sie, wie Sie EverStore verwenden, und holen Sie das Beste aus Ihrem Arbeitsbereich für Dokumenten- und Datensatzverwaltung heraus.",
+      "SEARCH_PLACEHOLDER": "Nach Artikeln, Themen oder Stichwörtern suchen...",
+      "SEARCH_LABEL": "Alle Hilfeartikel durchsuchen",
+      "SEARCH_BUTTON": "Suchen",
+      "GUIDE_SECTIONS": "{{count}} Handbuchabschnitte",
+      "EASY_GUIDES": "Einfache Schritt-für-Schritt-Anleitungen"
+    },
+    "SEARCH_RESULTS": {
+      "EYEBROW": "SUCHE",
+      "TITLE": "Suchergebnisse",
+      "SUBTITLE": "Passende Kapitel und Themen im Benutzerhandbuch."
+    },
+    "POPULAR": {
+      "EYEBROW": "HIER STARTEN",
+      "TITLE": "Beliebte Themen",
+      "SUBTITLE": "Schnelle Links für den Einstieg in EverStore.",
+      "BROWSE_ALL": "Alle Themen durchsuchen",
+      "EXPLORE": "Anleitung ansehen"
+    },
+    "ALL_CHAPTERS": {
+      "EYEBROW": "DAS HANDBUCH ERKUNDEN",
+      "TITLE": "Alle Hilfethemen",
+      "SUBTITLE": "Durchsuchen Sie das Benutzerhandbuch nach Kapiteln."
+    },
+    "ARTICLE": {
+      "CHAPTER_LABEL": "KAPITEL {{number}}",
+      "KICKER": "BENUTZERHANDBUCH",
+      "STEP_BY_STEP": "Schritt für Schritt",
+      "RESULT": "Ergebnis",
+      "IN_THIS_CHAPTER": "In diesem Kapitel",
+      "DRAFT_TITLE": "Detaillierte Anleitungen sind im mitgelieferten Entwurf noch nicht enthalten.",
+      "DRAFT_MESSAGE": "Dieses Thema erscheint im Inhaltsverzeichnis des EverStore-Benutzerhandbuchs. Der Artikelinhalt kann hier ergänzt werden, sobald das entsprechende Kapitel fertig ist.",
+      "FOOTER": "EverStore-Benutzerhandbuch · November 2026"
+    },
+    "POPULAR_TOPICS": {
+      "GETTING_STARTED": {
+        "TITLE": "Erste Schritte",
+        "DESCRIPTION": "Melden Sie sich an und lernen Sie die Grundlagen von EverStore kennen."
+      },
+      "DASHBOARD": {
+        "TITLE": "Das Dashboard erkunden",
+        "DESCRIPTION": "Verstehen Sie Panels, letzte Aktivitäten und Berichte."
+      },
+      "FIND_DOCUMENTS": {
+        "TITLE": "Ihre Dokumente finden",
+        "DESCRIPTION": "Lernen Sie die Navigations- und Suchwerkzeuge kennen."
+      }
+    },
+    "CHAPTERS": {
+      "about-this-manual": {
+        "TITLE": "Über dieses Handbuch",
+        "SUMMARY": "Einführung, Konventionen und allgemeine Informationen zu diesem Benutzerhandbuch.",
+        "SECTIONS": {
+          "introduction": {
+            "TITLE": "Einführung",
+            "SUMMARY": "Urheberrecht, Marken und wichtige Hinweise.",
+            "PARAGRAPHS": [
+              "Yoors hält das Urheberrecht an EverStore. Das Produkt darf nur gemäß der Lizenzvereinbarung kopiert und verwendet werden.",
+              "EverStore ist ein Produkt von Yoors. Der Anwendungsname und das Branding können von einzelnen Organisationen angepasst werden. Die Bildschirme und verfügbaren Optionen können je nach Konfiguration der Organisation und den jedem Benutzer zugewiesenen Berechtigungen abweichen."
+            ],
+            "NOTE": "Es wurde alles unternommen, um eine genaue Dokumentation bereitzustellen. EverStore wird ständig weiterentwickelt und kann angepasst werden, daher kann Ihre Anwendung von den Beispielen in diesem Handbuch abweichen."
+          },
+          "conventions": {
+            "TITLE": "Konventionen",
+            "SUMMARY": "Wie Informationen, Bezeichnungen, Tastenkombinationen und Navigationspfade dargestellt werden.",
+            "PARAGRAPHS": [
+              "Wichtige Informationen werden in hervorgehobenen Kästen angezeigt. Informationshinweise liefern hilfreiche zusätzliche Details, Hinweise mit „Bitte beachten“ kennzeichnen Dinge, auf die Sie achten sollten, und Warnungen kennzeichnen wesentliche Informationen, die befolgt werden müssen, um erhebliche Einschränkungen oder Datenverlust zu vermeiden.",
+              "Menünamen, Schaltflächen, Registerkarten, Bereiche und Felder werden kursiv geschrieben. Überschriften und Schlüsselbegriffe werden fett geschrieben. Tastaturtasten werden in GROSSBUCHSTABEN geschrieben; gleichzeitig gedrückte Tasten werden durch ein Pluszeichen verbunden, zum Beispiel STRG + C.",
+              "Navigationspfade beschreiben die Reihenfolge der auszuwählenden Menüpunkte und Schaltflächen. Sie werden durch spitze Klammern getrennt, zum Beispiel Berichte > Meine Berichtswarteschlange."
+            ]
+          },
+          "general-information": {
+            "TITLE": "Allgemeine Informationen",
+            "SUMMARY": "Für wen dieses Handbuch gedacht ist und wie es aufgebaut ist.",
+            "PARAGRAPHS": [
+              "Dieses Handbuch richtet sich an alltägliche EverStore-Benutzer, die Dokumente und Datensätze hinzufügen, ablegen, finden und verwalten. Technische Kenntnisse sind nicht erforderlich. Hinweise für Administratoren sind entsprechend gekennzeichnet.",
+              "Das Handbuch ist gegliedert in Erste Schritte, die Benutzeroberfläche, Referenzkapitel zu den wichtigsten Anwendungsbereichen sowie Anhänge mit Funktionsübersicht, Tipps, FAQ und Fehlerbehebung sowie Support."
+            ],
+            "NOTE": "Beispiele und Screenshots verwenden Beispieldokumente wie Prüfungsergebnisse und Studierendenakten-Formulare. Ihre Dokumenttypen, Metadatenfelder und Klassifizierungen können abweichen."
+          }
+        }
+      },
+      "getting-started": {
+        "TITLE": "Erste Schritte",
+        "SUMMARY": "Erfahren Sie, was EverStore leistet, welche Schlüsselbegriffe es gibt und wie Sie auf Ihr Konto zugreifen.",
+        "SECTIONS": {
+          "about-everstore": {
+            "TITLE": "Über EverStore",
+            "SUMMARY": "Eine Einführung in die Anwendung EverStore für Dokumenten- und Datensatzverwaltung.",
+            "PARAGRAPHS": [
+              "EverStore ist eine webbasierte Dokumentenverwaltungsanwendung zum Hinzufügen, Ablegen, Organisieren, Suchen und Abrufen der Dokumente und Datensätze Ihrer Organisation an einem zentralen Ort.",
+              "Der Zugriff auf die Anwendung erfolgt über einen Webbrowser, sodass keine Installation erforderlich ist. Anwendungsname, Logo, Bildschirme und verfügbare Optionen können je nach Branding und Konfiguration Ihrer Organisation variieren."
+            ],
+            "BULLETS": [
+              "Fügen Sie Dokumente durch Hochladen hinzu oder empfangen Sie sie automatisch aus überwachten Ordnern und verbundenen Systemen.",
+              "Ergänzen Sie Dokumentdetails und legen Sie Dokumente manuell oder mit KI-Unterstützung ab.",
+              "Finden Sie Dokumente mit der intelligenten Suche, der erweiterten Suche und gespeicherten Suchen.",
+              "Durchsuchen Sie abgelegte und in Bearbeitung befindliche Dokumente nach Sammlung und Klassifizierung.",
+              "Verwalten Sie Workflows, Genehmigungen, Nachrichten, Kommentare und Erinnerungen.",
+              "Sehen Sie sich Dashboard-Informationen an und erstellen Sie Berichte."
+            ]
+          },
+          "key-concepts": {
+            "TITLE": "Schlüsselbegriffe",
+            "SUMMARY": "Verstehen Sie die in EverStore verwendeten Begriffe.",
+            "PARAGRAPHS": [
+              "Die folgenden Begriffe werden im gesamten Handbuch verwendet."
+            ],
+            "BULLETS": [
+              "Dokument — Eine Datei, die Sie zu EverStore hinzufügen, zum Beispiel ein PDF, ein Bild oder ein Word-Dokument.",
+              "Dokumenttyp — Die Art des Dokuments, zum Beispiel Rechnungen oder Prüfungsergebnisse.",
+              "Metadaten — Informationen zur Beschreibung und Identifizierung eines Dokuments, zum Beispiel Titel, Policennummer oder Typ.",
+              "Ablage — Der Vorgang, ein Dokument hinzuzufügen und mit den zugehörigen Metadaten zu verknüpfen.",
+              "Datensatz — Ein Dokument, das erfolgreich in EverStore abgelegt wurde.",
+              "KI-Indizierung — Analysiert automatisch den Dokumentinhalt und erkennt und füllt mithilfe von KI die relevanten Metadatenfelder aus.",
+              "Klassifizierung — Ordnet Dokumente in Kategorien für einen strukturierten Zugriff.",
+              "Sammlung — Eine vorgefertigte Gruppe von Dokumenten, zum Beispiel Rechnungen nach Lieferant.",
+              "Lesezeichen — Eine persönliche Verknüpfung zu Dokumenten, die Sie häufig verwenden.",
+              "Workflow — Ein Prozess, der ein Dokument zur Genehmigung an eine oder mehrere Personen sendet.",
+              "Aufgabe — Ein Dokument, das auf Ihre Genehmigung wartet.",
+              "Nachricht — Ein Hinweis, in dem jemand Sie erwähnt hat, oder eine Erinnerung, die Sie für sich selbst festgelegt haben."
+            ]
+          },
+          "system-requirements": {
+            "TITLE": "Systemanforderungen und Zugriff",
+            "SUMMARY": "Was Sie benötigen, bevor Sie EverStore öffnen.",
+            "PARAGRAPHS": [
+              "EverStore ist eine webbasierte Anwendung und erfordert keine Installation. Der Zugriff erfolgt über die von Ihrer Organisation bereitgestellte Anwendungsadresse (URL)."
+            ],
+            "BULLETS": [
+              "Ein unterstützter Webbrowser.",
+              "Eine Internetverbindung.",
+              "Ein gültiges EverStore-Benutzerkonto oder ein von der Organisation genehmigtes Single-Sign-On-Konto (SSO).",
+              "Die von Ihrer Organisation bereitgestellte Anwendungs-URL."
+            ],
+            "NOTE": "EverStore ist auch über Mobiltelefone und Tablets mit einem unterstützten Webbrowser zugänglich."
+          },
+          "signing-in": {
+            "TITLE": "Anmelden und Abmelden",
+            "SUMMARY": "Melden Sie sich mit Benutzername und Passwort an oder verwenden Sie die von Ihrer Organisation konfigurierte Anmeldemethode.",
+            "PARAGRAPHS": [
+              "Öffnen Sie die von Ihrer Organisation bereitgestellte Anwendungsadresse (URL) in einem Webbrowser. Die Anmeldeseite wird geöffnet."
+            ],
+            "IMAGE_ALT": "EverStore-Anmeldeseite",
+            "STEPS": [
+              "Öffnen Sie die von Ihrer Organisation bereitgestellte EverStore-Adresse in einem Webbrowser.",
+              "Geben Sie im Feld Benutzername Ihren Benutzernamen ein.",
+              "Geben Sie im Feld Passwort Ihr Passwort ein. Wählen Sie das Augensymbol, um das Passwort während der Eingabe ein- oder auszublenden.",
+              "Wählen Sie Anmelden."
+            ],
+            "RESULT": "Das Dashboard wird geöffnet, und Ihr Benutzername erscheint oben rechts im Fenster.",
+            "NOTE": "Ihre Anmeldemethode hängt von der Konfiguration Ihrer Organisation ab. Wenn Sie sich nicht anmelden können, prüfen Sie, ob die FESTSTELLTASTE deaktiviert ist. Besteht das Problem weiterhin, wenden Sie sich an Ihren Administrator."
+          },
+          "signing-in-sso": {
+            "TITLE": "Anmelden mit Single Sign-On (SSO)",
+            "SUMMARY": "Melden Sie sich mit der von Ihrer Organisation genehmigten SSO-Methode an.",
+            "PARAGRAPHS": [
+              "EverStore kann mit einem von der Organisation genehmigten Single-Sign-On-Konto (SSO) verwendet werden, wenn diese Option von Ihrer Organisation konfiguriert wurde. Der mitgelieferte Entwurf nennt diese Anmeldemethode, enthält aber keine detaillierten Anmeldeschritte."
+            ],
+            "NOTE": "Wenn SSO nicht verfügbar ist oder Sie sich nicht anmelden können, wenden Sie sich an Ihren Administrator."
+          },
+          "signing-out": {
+            "TITLE": "Abmelden",
+            "SUMMARY": "Beenden Sie Ihre aktuelle EverStore-Sitzung.",
+            "PARAGRAPHS": [
+              "Die Abmeldeoption beendet die aktuelle EverStore-Sitzung und führt Sie zur Anmeldeseite zurück."
+            ],
+            "STEPS": [
+              "Suchen Sie oben rechts im Fenster Ihre Initialen und Ihren Benutzernamen.",
+              "Wählen Sie das Abmelden-Symbol neben Ihrem Benutzernamen."
+            ],
+            "RESULT": "EverStore beendet die Sitzung und kehrt zur Anmeldeseite zurück.",
+            "NOTE": "Melden Sie sich ab, wenn Sie Ihre Arbeit beendet haben, besonders bei Verwendung eines gemeinsam genutzten Computers."
+          },
+          "access-permissions": {
+            "TITLE": "Zugriff und Berechtigungen",
+            "SUMMARY": "Warum manche Menüoptionen, Datensätze oder Aktionen möglicherweise nicht verfügbar sind.",
+            "PARAGRAPHS": [
+              "Der Zugriff auf EverStore-Funktionen und Datensätze wird durch die Berechtigungen Ihres Kontos gesteuert. Daher sind manche Menüoptionen, Datensätze oder Aktionen möglicherweise nicht für alle Benutzer verfügbar."
+            ],
+            "NOTE": "Wenn beim Öffnen einer Datei eine Fehlermeldung erscheint, haben Sie möglicherweise keine Berechtigung, sie zu öffnen. Wenden Sie sich an Ihren Administrator oder das zuständige Support-Team."
+          },
+          "user-profile": {
+            "TITLE": "Benutzerprofil und Kontoeinstellungen",
+            "SUMMARY": "Finden Sie Ihre Profildaten und ändern Sie Ihr Passwort.",
+            "PARAGRAPHS": [
+              "Ihr Profilname und Ihr Benutzername werden im oberen Navigationsbereich angezeigt. Das Menü Benutzerprofil bietet Optionen zur Kontoverwaltung, einschließlich Passwort ändern."
+            ],
+            "IMAGE_ALT": "Benutzerprofilmenü mit der Option „Passwort ändern“"
+          }
+        }
+      },
+      "user-interface": {
+        "TITLE": "Benutzeroberfläche",
+        "SUMMARY": "Lernen Sie das linke Navigationsmenü, die obere Navigationsleiste und den Hauptinhaltsbereich kennen.",
+        "SECTIONS": {
+          "interface-layout": {
+            "TITLE": "Aufbau der Oberfläche",
+            "SUMMARY": "Die drei Hauptbereiche des EverStore-Fensters.",
+            "PARAGRAPHS": [
+              "Die nach der Anmeldung angezeigte Oberfläche ist in drei Hauptbereiche unterteilt. Das Layout kann je nach ausgewählter Seite oder Funktion variieren."
+            ],
+            "BULLETS": [
+              "Linkes Navigationsmenü — Wechselt zwischen den Hauptbereichen von EverStore, zum Beispiel Datensätze, Ablage und Inhalte hinzufügen.",
+              "Obere Navigationsleiste — Bietet Suche, Nachrichten, Einstellungen und Ihr Benutzerprofil.",
+              "Hauptinhaltsbereich — Zeigt die im linken Navigationsmenü ausgewählte Seite an."
+            ],
+            "IMAGE_ALT": "EverStore-Oberfläche mit Navigation und Dashboard"
+          },
+          "left-navigation": {
+            "TITLE": "Linkes Navigationsmenü",
+            "SUMMARY": "Öffnen Sie die Hauptfunktionen von EverStore.",
+            "PARAGRAPHS": [
+              "Wählen Sie einen Menüpunkt, um die entsprechende Seite zu öffnen. Die aktuell ausgewählte Seite ist im Menü hervorgehoben. Die angezeigten Menüpunkte hängen von Ihren zugewiesenen Berechtigungen ab."
+            ],
+            "IMAGE_ALT": "Linkes Navigationsmenü von EverStore",
+            "BULLETS": [
+              "Dashboard — Öffnet Ihre Startseite und zeigt eine Übersicht über Aktivitäten und zuletzt abgelegte Dokumente.",
+              "Meine Lesezeichen — Verwalten Sie Ihre persönlichen Dokumentenlesezeichen.",
+              "Inhalte hinzufügen — Laden Sie Dokumente hoch oder verwenden Sie konfigurierte Aufnahmedienste.",
+              "Ablage — Indizieren Sie Dokumente manuell oder per KI und verwalten Sie Ablage-Workflows.",
+              "Datensätze — Durchsuchen, suchen und öffnen Sie abgelegte Datensätze.",
+              "Sammlungen — Öffnen Sie vorgefertigte Dokumentgruppen.",
+              "Klassifizierung — Durchsuchen Sie Dokumentklassifizierungen.",
+              "Aufgaben — Zeigen Sie Dokumente an, die auf Ihre Genehmigung warten.",
+              "Berichte > Meine Berichtswarteschlange — Greifen Sie auf eingereichte Berichte zu."
+            ]
+          },
+          "top-navigation": {
+            "TITLE": "Obere Navigationsleiste",
+            "SUMMARY": "Nutzen Sie die Suche und greifen Sie auf Nachrichten und Kontosteuerung zu.",
+            "PARAGRAPHS": [
+              "Die obere Navigationsleiste bietet die Suche und benutzerbezogene Steuerelemente."
+            ],
+            "IMAGE_ALT": "Obere Navigationsleiste von EverStore",
+            "BULLETS": [
+              "Intelligente Suche — Geben Sie ein Wort oder eine Wendung ein und drücken Sie die EINGABETASTE, um nach passenden Datensätzen zu suchen. Die intelligente Suche nutzt KI, um die Anfrage zu verstehen.",
+              "Erweiterte Suche — Finden Sie Datensätze anhand von Kriterien wie Dokumentname, Ablagebenutzer, Datum, Dokumenttyp, Metadatenfeldern und Dokumentinhalt. Suchen können zur Wiederverwendung gespeichert werden.",
+              "Nachrichten — Zeigen Sie Erwähnungen durch Kollegen und persönliche Erinnerungen an. Nachrichten können archiviert oder als ungelesen markiert werden.",
+              "Einstellungen — Greifen Sie je nach Ihren Berechtigungen auf Anwendungskonfigurationen zu.",
+              "Benutzerprofil — Zeigen Sie Ihre Initialen und Ihren Benutzernamen an und öffnen Sie Kontooptionen wie Passwort ändern.",
+              "Abmelden — Beenden Sie Ihre aktuelle EverStore-Sitzung."
+            ],
+            "NOTE": "KI-gestützte Suchen können unvollständige oder ungenaue Ergebnisse liefern. Prüfen Sie die Ergebnisse stets, bevor Sie handeln."
+          },
+          "main-content-area": {
+            "TITLE": "Hauptinhaltsbereich",
+            "SUMMARY": "Hier wird die ausgewählte Seite angezeigt.",
+            "PARAGRAPHS": [
+              "Der Hauptinhaltsbereich zeigt die im linken Navigationsmenü ausgewählte Seite an. Standardmäßig wird nach der Anmeldung bei EverStore das Dashboard angezeigt."
+            ],
+            "IMAGE_ALT": "EverStore-Dashboard im Hauptinhaltsbereich"
+          }
+        }
+      },
+      "dashboard": {
+        "TITLE": "Dashboard",
+        "SUMMARY": "Überwachen Sie EverStore-Aktivitäten, prüfen Sie zuletzt abgelegte Dokumente, durchsuchen Sie Berichte und personalisieren Sie Ihr Dashboard.",
+        "SECTIONS": {
+          "dashboard-overview": {
+            "TITLE": "Übersicht",
+            "SUMMARY": "Ihre Startseite nach der Anmeldung.",
+            "PARAGRAPHS": [
+              "Das Dashboard ist die erste Seite, die nach der Anmeldung bei EverStore angezeigt wird. Es bietet eine Übersicht über die EverStore-Aktivitäten und listet Ihre zuletzt abgelegten Dokumente auf.",
+              "Das Dashboard ist in Bereiche (Panels) gegliedert. Sie können die Panels nach Ihren Wünschen anordnen; EverStore speichert Ihr Layout in Ihrem Konto."
+            ],
+            "IMAGE_ALT": "Übersicht über das EverStore-Dashboard"
+          },
+          "dashboard-panels": {
+            "TITLE": "Dashboard-Panels",
+            "SUMMARY": "Verstehen Sie die in jedem Panel angezeigten Informationen.",
+            "PARAGRAPHS": [
+              "Jedes Dashboard-Panel zeigt bestimmte Informationen an."
+            ],
+            "BULLETS": [
+              "Gleichzeitige Benutzer — Ein Liniendiagramm, das zeigt, wie viele Benutzer EverStore gleichzeitig verwendet haben.",
+              "Dokumente gesamt — Die aktuelle Anzahl der Dokumente in EverStore und die Anzahl der Dokumenttypen.",
+              "Belegter Speicher — Der belegte Speicherplatz und sein Anteil an der Gesamtkapazität.",
+              "Aktionen — Die Anzahl der von Benutzern in diesem Monat ausgeführten Aktionen, zum Beispiel Suchen, Anzeigen, Bearbeiten und Ablegen.",
+              "Trends bei der Dokumentenaufnahme (monatlich) — Die Anzahl der Dokumente, die in jedem Monat zu EverStore hinzugefügt wurden.",
+              "Aufschlüsselung der Dokumentklassifizierung — Ein Ringdiagramm, das zeigt, wie die Dokumente auf die Dokumenttypen verteilt sind.",
+              "Letzte Aktivitäten — Die Dokumente, die Sie zuletzt abgelegt haben."
+            ],
+            "IMAGE_ALT": "Dashboard-Panels und Diagramme"
+          },
+          "summary-panels": {
+            "TITLE": "Zusammenfassungs-Panels",
+            "SUMMARY": "Gleichzeitige Benutzer, Dokumentsummen, Speicher und monatliche Aktionen.",
+            "PARAGRAPHS": [
+              "Die Zusammenfassungs-Panels des Dashboards bieten einen schnellen Überblick über die EverStore-Nutzung. „Gleichzeitige Benutzer“ zeigt, wie viele Benutzer EverStore gleichzeitig verwendet haben. „Dokumente gesamt“ zeigt die aktuelle Dokumentanzahl und die Anzahl der Dokumenttypen. „Belegter Speicher“ zeigt den belegten Speicherplatz und seinen Anteil an der Gesamtkapazität. „Aktionen“ zeigt die Anzahl der von Benutzern in diesem Monat ausgeführten Aktionen, zum Beispiel Suchen, Anzeigen, Bearbeiten und Ablegen."
+            ],
+            "IMAGE_ALT": "Zusammenfassungs-Panel „Gleichzeitige Benutzer“"
+          },
+          "ingestion-trends": {
+            "TITLE": "Trends bei der Dokumentenaufnahme (monatlich)",
+            "SUMMARY": "Sehen Sie, wie viele Dokumente in jedem Monat hinzugefügt wurden.",
+            "PARAGRAPHS": [
+              "Das Panel „Trends bei der Dokumentenaufnahme“ zeigt, wie viele Dokumente in jedem Monat zu EverStore hinzugefügt wurden. Jeder Balken steht für einen Monat. Zeigen Sie auf einen Balken, um die genaue Anzahl der in diesem Monat hinzugefügten Dokumente anzuzeigen."
+            ],
+            "IMAGE_ALT": "Monatsdiagramm der Dokumentenaufnahme"
+          },
+          "classification-breakdown": {
+            "TITLE": "Aufschlüsselung der Dokumentklassifizierung",
+            "SUMMARY": "Sehen Sie den Anteil der Dokumente je Dokumenttyp.",
+            "PARAGRAPHS": [
+              "Das Panel „Aufschlüsselung der Dokumentklassifizierung“ zeigt in einem Ringdiagramm, wie die Dokumente auf die Dokumenttypen verteilt sind. Jedes farbige Segment steht für einen Dokumenttyp, während die Zahl in der Mitte den Prozentsatz der klassifizierten Dokumente angibt. Eine Legende nennt jeden Dokumenttyp und seinen Anteil an allen Dokumenten."
+            ],
+            "IMAGE_ALT": "Diagramm zur Aufschlüsselung der Dokumentklassifizierung",
+            "NOTE": "Dokumenttypen werden in den Einstellungen erstellt. Benutzer mit den erforderlichen Berechtigungen können neue Dokumenttypen anlegen."
+          },
+          "recent-activity": {
+            "TITLE": "Letzte Aktivitäten",
+            "SUMMARY": "Öffnen Sie schnell Dokumente, die Sie kürzlich abgelegt haben.",
+            "PARAGRAPHS": [
+              "Das Panel „Letzte Aktivitäten“ zeigt die zuletzt abgelegten Dokumente an, wobei die neueste Ablage oben steht. Verwenden Sie dieses Panel, um schnell auf ein kürzlich abgelegtes Dokument zuzugreifen oder die Seite „Datensätze“ zu öffnen."
+            ],
+            "IMAGE_ALT": "Panel „Letzte Aktivitäten“",
+            "STEPS": [
+              "Wählen Sie im linken Navigationsmenü Dashboard.",
+              "Klicken Sie im Panel „Letzte Aktivitäten“ auf das Dokument, das Sie öffnen möchten."
+            ],
+            "RESULT": "Der ausgewählte Datensatz wird geöffnet. Um alle Datensätze anzuzeigen, wählen Sie im Panel „Letzte Aktivitäten“ Datensätze öffnen.",
+            "NOTE": "„Letzte Aktivitäten“ listet nur die Dateien auf, die Sie selbst abgelegt haben."
+          },
+          "reports-on-dashboard": {
+            "TITLE": "Berichte auf dem Dashboard",
+            "SUMMARY": "Verstehen Sie, wie Berichts-Panels auf dem Dashboard erscheinen.",
+            "PARAGRAPHS": [
+              "Berichte, die von der Seite „Meine Berichte“ angeheftet wurden, erscheinen als zusätzliche Panels neben den Standard-Panels auf dem Dashboard. Diese Panels zeigen Kennzahlen aus dem jeweiligen Bericht, sodass Sie wichtige Berichtsinformationen direkt im Dashboard sehen können."
+            ]
+          },
+          "browse-reports": {
+            "TITLE": "Berichte durchsuchen",
+            "SUMMARY": "Öffnen Sie „Meine Berichte“ über das Dashboard.",
+            "PARAGRAPHS": [
+              "Die Option „Berichte durchsuchen“ öffnet die Seite „Meine Berichte“, auf der Sie verfügbare Berichtsvorlagen und vorhandene Berichte ansehen können. Berichtskategorien im mitgelieferten Handbuch sind Ablagequalität, Klassifizierungsmix, Potenzielle Alterung, Rechtliche Sperre, Nutzungsaktivität, Suchnachfrage und Datensatzzugriff."
+            ],
+            "STEPS": [
+              "Wählen Sie oben rechts im Dashboard Berichte durchsuchen."
+            ],
+            "RESULT": "Die Seite „Meine Berichte“ wird geöffnet."
+          },
+          "pinned-reports": {
+            "TITLE": "Angeheftete Berichte",
+            "SUMMARY": "Zeigen Sie Berichtskennzahlen als zusätzliche Dashboard-Panels an.",
+            "PARAGRAPHS": [
+              "Sie können neu erstellte Berichte oder zuvor erstellte Berichte aus der Meine Berichtswarteschlange anheften. Angeheftete Berichte erscheinen auf dem Dashboard neben den Standard-Panels."
+            ],
+            "STEPS": [
+              "Navigieren Sie zur Seite „Meine Berichte“.",
+              "Erstellen Sie einen Bericht mit einer verfügbaren Vorlage oder suchen Sie unter Berichte > Meine Berichtswarteschlange einen vorhandenen Bericht.",
+              "Wählen Sie die Anheften-Option für den Bericht, der auf dem Dashboard angezeigt werden soll."
+            ],
+            "RESULT": "Der ausgewählte Bericht erscheint als zusätzliches Panel auf dem Dashboard.",
+            "NOTE": "Sie können bei einem einzelnen Panel Anheftung aufheben oder Alle Anheftungen aufheben wählen, um alle angehefteten Berichts-Panels zu entfernen. Die ursprünglichen Berichte werden nicht gelöscht."
+          },
+          "dashboard-layout": {
+            "TITLE": "Layout ändern",
+            "SUMMARY": "Ordnen Sie Panels neu an oder stellen Sie das ursprüngliche Layout wieder her.",
+            "PARAGRAPHS": [
+              "Dashboard-Panels können neu angeordnet werden, damit häufig benötigte Informationen leichter erreichbar sind. EverStore speichert Ihr bevorzugtes Layout in Ihrem Konto; Änderungen wirken sich nicht auf andere Benutzer aus."
+            ],
+            "STEPS": [
+              "Suchen Sie den Panel-Griff (das gepunktete Symbol oben rechts im Panel).",
+              "Ziehen Sie das Panel an eine neue Position.",
+              "Lassen Sie die Maustaste los."
+            ],
+            "RESULT": "Das Panel bleibt an seiner neuen Position, und EverStore speichert das aktualisierte Layout in Ihrem Konto.",
+            "NOTE": "Um die ursprüngliche Anordnung wiederherzustellen, wählen Sie Layout zurücksetzen. Dies ändert nur Ihr eigenes Dashboard."
+          }
+        }
+      },
+      "my-bookmarks": {
+        "TITLE": "Meine Lesezeichen",
+        "SUMMARY": "Verwalten Sie persönliche Verknüpfungen zu häufig verwendeten Dokumenten.",
+        "SECTIONS": {
+          "bookmark-overview": { "TITLE": "Übersicht", "SUMMARY": "Verstehen und verwalten Sie Ihre Lesezeichen." },
+          "view-bookmarked-documents": { "TITLE": "Dokumente in einem Lesezeichen anzeigen", "SUMMARY": "Öffnen Sie in einem Lesezeichen gespeicherte Dokumente." },
+          "add-bookmark-records": { "TITLE": "Lesezeichen aus Datensätzen hinzufügen", "SUMMARY": "Speichern Sie einen Datensatz für den schnellen Zugriff." },
+          "add-edit-bookmarks": { "TITLE": "Lesezeichen hinzufügen und bearbeiten", "SUMMARY": "Erstellen oder aktualisieren Sie ein Lesezeichen." }
+        }
+      },
+      "add-content": {
+        "TITLE": "Inhalte hinzufügen",
+        "SUMMARY": "Fügen Sie Dokumente über die verfügbaren Aufnahmeoptionen zu EverStore hinzu.",
+        "SECTIONS": {
+          "add-content-overview": { "TITLE": "Übersicht", "SUMMARY": "Einführung in das Hinzufügen von Inhalten." },
+          "upload-documents": { "TITLE": "Dokumente hochladen", "SUMMARY": "Laden Sie Dokumente in EverStore hoch." },
+          "filesystem-watchers": { "TITLE": "Dateisystem-Überwachungen", "SUMMARY": "Empfangen Sie Dokumente aus überwachten Ordnern." },
+          "api-ingestion": { "TITLE": "API-Aufnahmedienst", "SUMMARY": "Empfangen Sie Dokumente aus verbundenen Systemen." }
+        }
+      },
+      "filing": {
+        "TITLE": "Ablage",
+        "SUMMARY": "Ergänzen Sie Dokumentdetails und legen Sie Dokumente manuell oder mit KI-Unterstützung ab.",
+        "SECTIONS": {
+          "filing-overview": { "TITLE": "Übersicht", "SUMMARY": "Einführung in den Ablagebereich." },
+          "filing-screen": { "TITLE": "Der Ablagebildschirm", "SUMMARY": "Verstehen Sie den Ablagebildschirm." },
+          "filing-document": { "TITLE": "Ein Dokument ablegen", "SUMMARY": "Legen Sie ein Dokument in EverStore ab." },
+          "filing-fields": { "TITLE": "Pflicht- und optionale Felder", "SUMMARY": "Verstehen Sie die Metadatenfelder von Dokumenten." },
+          "ai-index": { "TITLE": "KI-Indizierung", "SUMMARY": "Nutzen Sie KI, um Dokumentmetadaten zu erkennen." },
+          "filing-comments": { "TITLE": "Kommentare", "SUMMARY": "Fügen Sie einem Dokument Kommentare hinzu." },
+          "start-workflow-filing": { "TITLE": "Workflow starten", "SUMMARY": "Starten Sie einen Genehmigungs-Workflow aus der Ablage." }
+        }
+      },
+      "records": {
+        "TITLE": "Datensätze",
+        "SUMMARY": "Finden, öffnen und verwalten Sie abgelegte Datensätze.",
+        "SECTIONS": {
+          "records-page": { "TITLE": "Die Seite „Datensätze“", "SUMMARY": "Durchsuchen Sie abgelegte Datensätze." },
+          "opening-record": { "TITLE": "Einen Datensatz öffnen", "SUMMARY": "Öffnen Sie einen einzelnen Datensatz." },
+          "record-view": { "TITLE": "Die Datensatzansicht", "SUMMARY": "Verstehen Sie die Datensatzansicht." },
+          "metadata-edit-history": { "TITLE": "Metadaten, Bearbeiten und Verlauf", "SUMMARY": "Prüfen Sie Metadaten und Verlauf eines Datensatzes." }
+        }
+      },
+      "collections": {
+        "TITLE": "Sammlungen",
+        "SUMMARY": "Durchsuchen Sie vorgefertigte Dokumentgruppen.",
+        "SECTIONS": {
+          "collections-overview": { "TITLE": "Übersicht", "SUMMARY": "Einführung in Sammlungen." },
+          "opening-collection": { "TITLE": "Eine Sammlung öffnen", "SUMMARY": "Öffnen Sie eine Sammlung und durchsuchen Sie ihre Dokumente." }
+        }
+      },
+      "classification": {
+        "TITLE": "Klassifizierung",
+        "SUMMARY": "Durchsuchen Sie Dokumentklassifizierungen.",
+        "SECTIONS": {
+          "classification-overview": { "TITLE": "Übersicht", "SUMMARY": "Einführung in die Klassifizierung." },
+          "browse-classification": { "TITLE": "Nach Klassifizierung durchsuchen", "SUMMARY": "Durchsuchen Sie Datensätze nach Klassifizierung." }
+        }
+      },
+      "tasks": {
+        "TITLE": "Aufgaben",
+        "SUMMARY": "Prüfen Sie Dokumente, die Ihnen zur Genehmigung zugewiesen wurden.",
+        "SECTIONS": {
+          "tasks-overview": { "TITLE": "Übersicht", "SUMMARY": "Einführung in Aufgaben." },
+          "approve-reject-task": { "TITLE": "Eine Aufgabe genehmigen oder ablehnen", "SUMMARY": "Reagieren Sie auf eine Genehmigungsaufgabe." }
+        }
+      },
+      "workflows": {
+        "TITLE": "Workflows",
+        "SUMMARY": "Verstehen Sie Genehmigungs-Workflows und wie Sie darauf reagieren.",
+        "SECTIONS": {
+          "workflows-overview": { "TITLE": "Übersicht", "SUMMARY": "Einführung in Workflows." },
+          "serial-parallel": { "TITLE": "Serielle und parallele Genehmigung", "SUMMARY": "Verstehen Sie die serielle und die parallele Genehmigung." },
+          "starting-workflow": { "TITLE": "Einen Workflow starten", "SUMMARY": "Starten Sie einen Workflow." },
+          "responding-workflow": { "TITLE": "Auf einen Workflow reagieren", "SUMMARY": "Reagieren Sie auf eine Workflow-Anfrage." },
+          "following-workflow": { "TITLE": "Einem Workflow folgen", "SUMMARY": "Verfolgen Sie den Workflow-Fortschritt." }
+        }
+      },
+      "search": {
+        "TITLE": "Suche",
+        "SUMMARY": "Finden Sie Datensätze mit der intelligenten Suche, der erweiterten Suche und gespeicherten Suchen.",
+        "SECTIONS": {
+          "smart-search": { "TITLE": "Intelligente Suche", "SUMMARY": "Finden Sie Datensätze mit Suche in natürlicher Sprache." },
+          "advanced-search": { "TITLE": "Erweiterte Suche", "SUMMARY": "Suchen Sie mit bestimmten Kriterien." },
+          "saved-search": { "TITLE": "Gespeicherte Suche", "SUMMARY": "Speichern Sie Kriterien und verwenden Sie eine Suche erneut." }
+        }
+      },
+      "reports": {
+        "TITLE": "Berichte",
+        "SUMMARY": "Erstellen, ansehen und reichen Sie Berichte ein.",
+        "SECTIONS": {
+          "my-report-queue": { "TITLE": "Meine Berichtswarteschlange", "SUMMARY": "Greifen Sie auf eingereichte Berichte zu." },
+          "opening-report": { "TITLE": "Einen Bericht öffnen", "SUMMARY": "Öffnen Sie einen vorhandenen Bericht." },
+          "submitting-report": { "TITLE": "Einen Bericht einreichen", "SUMMARY": "Reichen Sie einen Bericht ein." }
+        }
+      },
+      "messages": {
+        "TITLE": "Nachrichten",
+        "SUMMARY": "Lesen Sie Erwähnungen, archivieren Sie Nachrichten und legen Sie Erinnerungen fest.",
+        "SECTIONS": {
+          "messages-page": { "TITLE": "Die Seite „Nachrichten“", "SUMMARY": "Verstehen Sie die Seite „Nachrichten“." },
+          "read-archive-messages": { "TITLE": "Nachrichten lesen und archivieren", "SUMMARY": "Lesen und archivieren Sie Nachrichten." },
+          "setting-reminder": { "TITLE": "Eine Erinnerung festlegen", "SUMMARY": "Erstellen Sie eine persönliche Erinnerung." }
+        }
+      },
+      "settings": {
+        "TITLE": "Einstellungen",
+        "SUMMARY": "Greifen Sie je nach Ihren Berechtigungen auf Anwendungseinstellungen zu.",
+        "SECTIONS": {
+          "settings-overview": { "TITLE": "Übersicht", "SUMMARY": "Einführung in die Einstellungen." }
+        }
+      },
+      "appendix-a": {
+        "TITLE": "Anhang A — Funktionsübersicht",
+        "SUMMARY": "Kurzreferenz der EverStore-Funktionen.",
+        "SECTIONS": {
+          "function-overview": { "TITLE": "Funktionsübersicht", "SUMMARY": "Kurzreferenz der Anwendungsfunktionen." }
+        }
+      },
+      "appendix-b": {
+        "TITLE": "Anhang B — Tipps",
+        "SUMMARY": "Hilfreiche Tipps für die Arbeit mit EverStore.",
+        "SECTIONS": {
+          "tips": { "TITLE": "Tipps", "SUMMARY": "Hilfreiche Tipps für den täglichen Gebrauch." }
+        }
+      },
+      "appendix-c": {
+        "TITLE": "Anhang C — FAQ und Fehlerbehebung",
+        "SUMMARY": "Häufig gestellte Fragen und Hinweise zur Fehlerbehebung.",
+        "SECTIONS": {
+          "faq": { "TITLE": "FAQ und Fehlerbehebung", "SUMMARY": "Häufig gestellte Fragen und Fehlerbehebung." }
+        }
+      },
+      "appendix-d": {
+        "TITLE": "Anhang D — Support",
+        "SUMMARY": "Finden Sie Support-Informationen.",
+        "SECTIONS": {
+          "support": { "TITLE": "Support", "SUMMARY": "Support-Informationen." }
+        }
+      },
+      "appendix-e": {
+        "TITLE": "Anhang E — Dokumentverlauf",
+        "SUMMARY": "Prüfen Sie den Versionsverlauf des Handbuchs.",
+        "SECTIONS": {
+          "document-history": { "TITLE": "Dokumentverlauf", "SUMMARY": "Versionsverlauf des Handbuchs." }
+        }
+      }
+    }
   }
 }

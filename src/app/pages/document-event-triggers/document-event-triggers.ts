@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LucideAngularModule, Plus, RefreshCw, Search, ChevronRight, Info } from 'lucide-angular';
 import { ToastService } from '../../../service/ToastService/toast-service';
 import { MetadataService } from '../../../service/MetadataService/metadata.service';
@@ -24,12 +25,13 @@ interface TriggerEditorValues {
 }
 
 const DEFAULT_TIMEOUT_MS = 10000;
-const DUPLICATE_MESSAGE = 'A trigger already exists for this form and event type.';
+// translation KEY (translated when it is shown)
+const DUPLICATE_KEY = 'EVENT_TRIGGERS.MESSAGES.DUPLICATE';
 
 @Component({
   selector: 'app-document-event-triggers',
   standalone: true,
-  imports: [FormsModule, LucideAngularModule],
+  imports: [FormsModule, LucideAngularModule, TranslateModule],
   templateUrl: './document-event-triggers.html',
   styleUrl: './document-event-triggers.scss'
 })
@@ -46,6 +48,12 @@ export class DocumentEventTriggers implements OnInit {
   private readonly metadata = inject(MetadataService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
+
+  /** Shortcut for translate.instant (used for toasts and formError). */
+  private t(key: string): string {
+    return this.translate.instant(key);
+  }
 
   // ---- left panel ----
   formTypes = signal<FormTypeOption[]>([]);
@@ -53,6 +61,7 @@ export class DocumentEventTriggers implements OnInit {
   triggers = signal<DocumentEventTrigger[]>([]);
   search = signal('');
   listLoading = signal(false);
+  // holds a translation KEY (the template translates it with the pipe)
   listError = signal('');
 
   filteredTriggers = computed(() => {
@@ -82,7 +91,9 @@ export class DocumentEventTriggers implements OnInit {
   saving = signal(false);
   togglingEnabled = signal(false);
   confirmingDelete = signal(false);
+  // already-translated text (can also be a message coming from the server)
   formError = signal('');
+  // field errors hold translation KEYS, translated in the template
   errors = signal<Record<string, string>>({});
 
   name = signal('');
@@ -122,7 +133,7 @@ export class DocumentEventTriggers implements OnInit {
       },
       error: e => {
         this.listLoading.set(false);
-        this.listError.set('Unable to load form types. Please try again.');
+        this.listError.set('EVENT_TRIGGERS.MESSAGES.FORM_TYPES_LOAD_FAILED');
         this.httpError(e, '');
       }
     });
@@ -138,7 +149,7 @@ export class DocumentEventTriggers implements OnInit {
       error: e => {
         this.triggers.set([]);
         this.listLoading.set(false);
-        this.listError.set('Unable to load triggers. Please refresh and try again.');
+        this.listError.set('EVENT_TRIGGERS.MESSAGES.TRIGGERS_LOAD_FAILED');
         this.httpError(e, '');
       }
     });
@@ -172,11 +183,11 @@ export class DocumentEventTriggers implements OnInit {
       error: e => {
         this.editorLoading.set(false);
         if (e.status === 404) {
-          this.toast.error('Trigger not found. The list has been refreshed.');
+          this.toast.error(this.t('EVENT_TRIGGERS.MESSAGES.NOT_FOUND'));
           if (this.selectedId() === t.id) this.resetEditor();
           this.loadTriggers();
         } else {
-          this.httpError(e, 'Failed to load the trigger.');
+          this.httpError(e, this.t('EVENT_TRIGGERS.MESSAGES.LOAD_FAILED'));
         }
       }
     });
@@ -246,21 +257,21 @@ export class DocumentEventTriggers implements OnInit {
     const e: Record<string, string> = {};
 
     const name = this.name().trim();
-    if (!name) e['name'] = 'Name is required.';
-    else if (name.length > 150) e['name'] = 'Name must be 150 characters or fewer.';
+    if (!name) e['name'] = 'EVENT_TRIGGERS.VALIDATION.NAME_REQUIRED';
+    else if (name.length > 150) e['name'] = 'EVENT_TRIGGERS.VALIDATION.NAME_TOO_LONG';
 
-    if (!this.formName()) e['formName'] = 'Form type is required.';
-    if (!this.eventType()) e['eventType'] = 'Event type is required.';
+    if (!this.formName()) e['formName'] = 'EVENT_TRIGGERS.VALIDATION.FORM_REQUIRED';
+    if (!this.eventType()) e['eventType'] = 'EVENT_TRIGGERS.VALIDATION.EVENT_REQUIRED';
 
     const path = this.endpointPath().trim();
-    if (!path) e['endpointPath'] = 'Endpoint path is required.';
+    if (!path) e['endpointPath'] = 'EVENT_TRIGGERS.VALIDATION.PATH_REQUIRED';
     else if (!path.startsWith('/') || path.startsWith('//')) {
-      e['endpointPath'] = 'Enter a relative path beginning with / (no external URL).';
+      e['endpointPath'] = 'EVENT_TRIGGERS.VALIDATION.PATH_INVALID';
     }
 
     const t = this.timeoutMs();
     if (t === null || !Number.isInteger(t) || t <= 0) {
-      e['timeoutMs'] = 'Timeout must be a positive whole number.';
+      e['timeoutMs'] = 'EVENT_TRIGGERS.VALIDATION.TIMEOUT_INVALID';
     }
 
     this.errors.set(e);
@@ -280,7 +291,7 @@ export class DocumentEventTriggers implements OnInit {
     request$.subscribe({
       next: saved => {
         this.saving.set(false);
-        this.toast.success(id ? 'Trigger updated.' : 'Trigger created.');
+        this.toast.success(this.t(id ? 'EVENT_TRIGGERS.MESSAGES.UPDATED' : 'EVENT_TRIGGERS.MESSAGES.CREATED'));
         this.selectedId.set(saved.id);
         this.populate(saved);
         this.selectedForm.set(saved.formName);
@@ -305,12 +316,12 @@ export class DocumentEventTriggers implements OnInit {
         this.togglingEnabled.set(false);
         this.enabled.set(!!t.enabled); // only the toggle – other unsaved edits are untouched
         this.triggers.update(list => list.map(x => (x.id === t.id ? { ...x, enabled: t.enabled, updatedAt: t.updatedAt } : x)));
-        this.toast.success(t.enabled ? 'Trigger enabled.' : 'Trigger disabled.');
+        this.toast.success(this.t(t.enabled ? 'EVENT_TRIGGERS.MESSAGES.ENABLED' : 'EVENT_TRIGGERS.MESSAGES.DISABLED'));
       },
       error: e => {
         this.togglingEnabled.set(false);
         this.enabled.set(previous);
-        this.apiError(e, 'Failed to update the trigger status.');
+        this.apiError(e, this.t('EVENT_TRIGGERS.MESSAGES.STATUS_UPDATE_FAILED'));
       }
     });
   }
@@ -323,7 +334,7 @@ export class DocumentEventTriggers implements OnInit {
     this.api.delete(id).subscribe({
       next: () => {
         this.confirmingDelete.set(false);
-        this.toast.success('Trigger deleted.');
+        this.toast.success(this.t('EVENT_TRIGGERS.MESSAGES.DELETED'));
         this.triggers.update(list => list.filter(x => x.id !== id));
         this.resetEditor();
         this.loadTriggers();
@@ -331,11 +342,11 @@ export class DocumentEventTriggers implements OnInit {
       error: e => {
         this.confirmingDelete.set(false);
         if (e.status === 404) {
-          this.toast.error('Trigger not found. The list has been refreshed.');
+          this.toast.error(this.t('EVENT_TRIGGERS.MESSAGES.NOT_FOUND'));
           this.resetEditor();
           this.loadTriggers();
         } else {
-          this.apiError(e, 'Failed to delete the trigger.');
+          this.apiError(e, this.t('EVENT_TRIGGERS.MESSAGES.DELETE_FAILED'));
         }
       }
     });
@@ -345,37 +356,38 @@ export class DocumentEventTriggers implements OnInit {
 
   private httpError(e: HttpErrorResponse, fallback: string): void {
     if (e.status === 401) return; // auth interceptor already shows "Session expired"
-    if (e.status === 403) { this.toast.error('You do not have permission to do this.'); return; }
+    if (e.status === 403) { this.toast.error(this.t('EVENT_TRIGGERS.MESSAGES.NO_PERMISSION')); return; }
     if (fallback) this.toast.error(fallback);
   }
 
   /** Non-save failures (toggle, delete): editor stays as it is. */
   private apiError(e: HttpErrorResponse, fallback: string): void {
     if (e.status === 401) return;
-    if (e.status === 403) { this.toast.error('You do not have permission to do this.'); return; }
-    if (e.status === 409) { this.toast.error(DUPLICATE_MESSAGE); return; }
-    if (e.status >= 500) { this.toast.error('Unexpected server error. Please try again.'); return; }
+    if (e.status === 403) { this.toast.error(this.t('EVENT_TRIGGERS.MESSAGES.NO_PERMISSION')); return; }
+    if (e.status === 409) { this.toast.error(this.t(DUPLICATE_KEY)); return; }
+    if (e.status >= 500) { this.toast.error(this.t('EVENT_TRIGGERS.MESSAGES.SERVER_ERROR')); return; }
     this.toast.error(this.serverMessage(e.error, fallback));
   }
 
   /** Save failures: show the message inside the editor and keep every unsaved edit. */
   private saveError(e: HttpErrorResponse): void {
     if (e.status === 401) return;
-    if (e.status === 403) { this.toast.error('You do not have permission to do this.'); return; }
-    if (e.status === 409) { this.formError.set(DUPLICATE_MESSAGE); return; }
+    if (e.status === 403) { this.toast.error(this.t('EVENT_TRIGGERS.MESSAGES.NO_PERMISSION')); return; }
+    if (e.status === 409) { this.formError.set(this.t(DUPLICATE_KEY)); return; }
     if (e.status === 404) {
-      this.formError.set('This trigger no longer exists. Your changes are kept – save to create it again.');
+      this.formError.set(this.t('EVENT_TRIGGERS.MESSAGES.TRIGGER_GONE'));
       this.selectedId.set(null);
       this.loadTriggers();
       return;
     }
     if (e.status >= 500) {
-      this.formError.set('Unexpected server error. Your changes are kept – please try again.');
+      this.formError.set(this.t('EVENT_TRIGGERS.MESSAGES.SERVER_ERROR_KEPT'));
       return;
     }
-    this.formError.set(this.serverMessage(e.error, 'The request was invalid. Please check the fields and try again.'));
+    this.formError.set(this.serverMessage(e.error, this.t('EVENT_TRIGGERS.MESSAGES.INVALID_REQUEST')));
   }
 
+  // NOTE: messages coming from the SERVER stay as they are (not translated here).
   private serverMessage(body: any, fallback: string): string {
     if (!body) return fallback;
     if (typeof body === 'string') return body;
