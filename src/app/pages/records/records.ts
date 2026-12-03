@@ -3,6 +3,7 @@ import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angula
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { catchError, forkJoin, map, of, switchMap, tap } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -161,7 +162,7 @@ type SortDirection = 'asc' | 'desc';
 @Component({
   selector: 'app-records',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule, WorkflowDiagramComponent, BookmarkButton],
+  imports: [CommonModule, FormsModule, TranslateModule, LucideAngularModule, WorkflowDiagramComponent, BookmarkButton],
   templateUrl: './records.html',
   styleUrl: './records.scss'
 })
@@ -187,8 +188,14 @@ export class Records implements OnInit {
   private router = inject(Router);
   private bulkSelection = inject(BulkSelectionService);
   private toast = inject(ToastService);
+  private translate = inject(TranslateService);
   private destroyRef = inject(DestroyRef);
   WORKFLOW = false;
+
+  /** Shortcut for translate.instant — used for toasts and error messages built in code. */
+  private t(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params);
+  }
 
   records = signal<RecordRow[]>([]);
   // ============================================================
@@ -760,7 +767,7 @@ private buildSearchFields(meta: MetaDataType[], ruleFields: any[]): DynamicField
     this.advancedOpen.set(false);   // close the panel so results are visible immediately
     this.clearSearchState();
     this.smartQuery.set(null); 
-    this.smartNlQuery.set(null); 
+    this.smartNlQuery.set(null); 
     this.loadRecords(1);
   }
 
@@ -779,7 +786,7 @@ private buildSearchFields(meta: MetaDataType[], ruleFields: any[]): DynamicField
     this.selectedFieldNames.set([]);
     this.fieldListQuery.set('');
     this.smartQuery.set(null); 
-    this.smartNlQuery.set(null); 
+    this.smartNlQuery.set(null); 
     this.loadRecords(1);
   }
 
@@ -804,7 +811,7 @@ private buildSearchFields(meta: MetaDataType[], ruleFields: any[]): DynamicField
   // user clicks "Save Search" -> validate and open the name popup
   saveSearch(): void {
     if (!this.hasAnyFilterValue()) {
-      this.toast.error('Add at least one filter before saving a search.');
+      this.toast.error(this.t('RECORDS.MESSAGES.ADD_FILTER_FIRST'));
       return;
     }
     this.saveSearchName.set('');
@@ -821,14 +828,14 @@ private buildSearchFields(meta: MetaDataType[], ruleFields: any[]): DynamicField
   //user typed a name and confirmed in the popup
   confirmSaveSearch(): void {
   if (!this.savedSearchesLoaded()) {
-    this.saveSearchError.set('Saved searches are still loading. Please try again.');
+    this.saveSearchError.set(this.t('RECORDS.MESSAGES.SAVED_STILL_LOADING'));
     return;
   }
 
   const name = this.saveSearchName().trim();
 
   if (!name) {
-    this.saveSearchError.set('Please enter a name for this search.');
+    this.saveSearchError.set(this.t('RECORDS.MESSAGES.NAME_REQUIRED'));
     return;
   }
 
@@ -839,7 +846,7 @@ private buildSearchFields(meta: MetaDataType[], ruleFields: any[]): DynamicField
   );
 
   if (duplicate) {
-    this.saveSearchError.set('A saved search with this name already exists.');
+    this.saveSearchError.set(this.t('RECORDS.MESSAGES.NAME_EXISTS'));
     return;
   }
 
@@ -870,11 +877,11 @@ private buildSearchFields(meta: MetaDataType[], ruleFields: any[]): DynamicField
       this.savedSearches.set(updated);
       this.closeSaveSearchModal();
 
-      this.toast.success(`Search "${name}" saved.`);
+      this.toast.success(this.t('RECORDS.MESSAGES.SEARCH_SAVED', { name }));
     },
     error: (error) => {
       console.error('[Saved Search] Failed to save:', error);
-      this.saveSearchError.set('Could not save the search. Please try again.');
+      this.saveSearchError.set(this.t('RECORDS.MESSAGES.SAVE_FAILED'));
     }
   });
 }
@@ -901,7 +908,7 @@ toggleSavedSearches(): void {
   }
 
   if (!this.savedSearchesLoaded()) {
-    this.toast.error('Saved searches are not ready yet.');
+    this.toast.error(this.t('RECORDS.MESSAGES.SAVED_NOT_READY'));
     return;
   }
 
@@ -953,11 +960,11 @@ toggleSavedSearches(): void {
       ).subscribe({
         next: () => {
           this.savedSearches.set(remaining);
-          this.toast.success(`Search "${saved.name}" deleted.`);
+          this.toast.success(this.t('RECORDS.MESSAGES.SEARCH_DELETED', { name: saved.name }));
         },
         error: (error) => {
           console.error('[Saved Search] Failed to delete:', error);
-          this.toast.error('Could not delete the saved search.');
+          this.toast.error(this.t('RECORDS.MESSAGES.DELETE_FAILED'));
         }
       });
     }
@@ -1178,6 +1185,7 @@ smartNlQuery = signal<string | null>(null);
       type: formatDocTypeLabel(
         doc.Y_METADATA_FORM ?? ''
       ),
+      // internal value (the template translates it for display; do not translate here)
       status:
         doc.Y_AIINDEX === true
           ? 'AI Indexed'
@@ -1350,7 +1358,7 @@ openWorkflow(row: RecordRow): void {
       if (workflowInstances.length === 0) {
 
         this.workflowError.set(
-          'No Workflow information was found for this document.'
+          this.t('RECORDS.MESSAGES.WORKFLOW_NOT_FOUND')
         );
 
         this.workflowLoading.set(false);
@@ -1385,7 +1393,7 @@ openWorkflow(row: RecordRow): void {
       );
 
       this.workflowError.set(
-        'Unable to load Workflow information.'
+        this.t('RECORDS.MESSAGES.WORKFLOW_LOAD_FAILED')
       );
 
       this.workflowLoading.set(false);
@@ -1443,7 +1451,7 @@ selectWorkflow(
         );
 
         this.workflowError.set(
-          'Unable to load the Workflow definition.'
+          this.t('RECORDS.MESSAGES.WORKFLOW_DEFINITION_FAILED')
         );
 
         this.workflowLoading.set(false);
@@ -1617,7 +1625,7 @@ goToDocumentReviewRow(docId: string): void {
     const documentId = Number(row.id);
 
     if (!row.id || Number.isNaN(documentId)) {
-      this.toast.show('This record cannot be downloaded right now.', 'error');
+      this.toast.show(this.t('RECORDS.MESSAGES.CANNOT_DOWNLOAD'), 'error');
       return;
     }
 
@@ -1631,10 +1639,10 @@ goToDocumentReviewRow(docId: string): void {
         link.click();
         link.remove();
         URL.revokeObjectURL(url);
-        this.toast.success('Download started successfully.');
+        this.toast.success(this.t('RECORDS.MESSAGES.DOWNLOAD_STARTED'));
       },
       error: () => {
-        this.toast.error('Unable to download this document.');
+        this.toast.error(this.t('RECORDS.MESSAGES.DOWNLOAD_FAILED'));
       }
     });
   }
@@ -1765,7 +1773,7 @@ goToDocumentReviewRow(docId: string): void {
   }
 
   onBulkActionClick(): void {
-     this.toast.info('Feature not available');
+     this.toast.info(this.t('RECORDS.MESSAGES.FEATURE_NOT_AVAILABLE'));
    }
 
   startIndex = computed(() => {
@@ -1809,13 +1817,13 @@ private loadSavedSearches(): void {
               this.savedSearchesLoading.set(false);
             } catch (error) {
               console.error('[Saved Search] Invalid Everstore data:', error);
-              this.toast.error('Could not read your saved searches.');
+              this.toast.error(this.t('RECORDS.MESSAGES.SAVED_READ_FAILED'));
               this.savedSearchesLoading.set(false);
             }
           },
           error: (error) => {
             console.error('[Saved Search] Failed to load from Everstore:', error);
-            this.toast.error('Could not load your saved searches.');
+            this.toast.error(this.t('RECORDS.MESSAGES.SAVED_LOAD_FAILED'));
             this.savedSearchesLoading.set(false);
           }
         });
@@ -1826,7 +1834,7 @@ private loadSavedSearches(): void {
     },
     error: (error) => {
       console.error('[Saved Search] Could not check Everstore:', error);
-      this.toast.error('Could not check your saved searches.');
+      this.toast.error(this.t('RECORDS.MESSAGES.SAVED_CHECK_FAILED'));
       this.savedSearchesLoading.set(false);
     }
   });
@@ -1850,7 +1858,7 @@ private loadSavedSearches(): void {
         existing = parsed;
       } catch (error) {
         console.error('[Saved Search] Could not read old local data:', error);
-        this.toast.error('Could not read your existing saved searches.');
+        this.toast.error(this.t('RECORDS.MESSAGES.MIGRATE_READ_FAILED'));
         this.savedSearchesLoading.set(false);
         return;
       }
@@ -1876,11 +1884,11 @@ private loadSavedSearches(): void {
           localStorage.removeItem(this.LEGACY_SAVED_SEARCHES_KEY);
 
           console.log('[Saved Search] Local data migrated to Everstore.');
-          this.toast.success('Your saved searches have been migrated.');
+          this.toast.success(this.t('RECORDS.MESSAGES.MIGRATED'));
         },
         error: (error) => {
           console.error('[Saved Search] Migration failed:', error);
-          this.toast.error('Could not migrate your saved searches. Your local data is preserved.');
+          this.toast.error(this.t('RECORDS.MESSAGES.MIGRATE_FAILED'));
           this.savedSearchesLoading.set(false);
         }
       });
