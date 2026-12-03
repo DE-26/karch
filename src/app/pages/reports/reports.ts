@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { DomSanitizer } from '@angular/platform-browser';
 import { LucideAngularModule } from 'lucide-angular';
+import { TranslateModule } from '@ngx-translate/core';
 import * as LucideIcons from 'lucide-angular';
 import { CoreApiService } from '../../../service/CoreApiService/core-api-service';
 
@@ -42,7 +43,7 @@ function slugify(text: string): string {
 @Component({
   selector: 'app-reports',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule],
+  imports: [CommonModule, LucideAngularModule, TranslateModule],
   templateUrl: './reports.html',
   styleUrl: './reports.scss',
 })

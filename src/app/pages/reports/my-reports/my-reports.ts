@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
+import { TranslateModule } from '@ngx-translate/core';
 import * as LucideIcons from 'lucide-angular';
 import { CoreApiService } from '../../../../service/CoreApiService/core-api-service';
 
@@ -49,7 +50,7 @@ function getColorForId(id: string): string {
 @Component({
   selector: 'app-my-reports',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule],
+  imports: [CommonModule, LucideAngularModule, TranslateModule],
   templateUrl: './my-reports.html',
   styleUrl: './my-reports.scss',
 })

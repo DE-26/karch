@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { LucideAngularModule, Eye, FileText } from 'lucide-angular';
+import { TranslateModule } from '@ngx-translate/core';
 import * as LucideIcons from 'lucide-angular';
 import {
   ReportingService,
@@ -17,17 +18,18 @@ interface ReportQueueRow {
   status: string;
   completed: number;
 }
+/** Status code -> translation key. The HTML translates it, so it follows the selected language. */
 const STATUS_LABELS: Record<string, string> = {
-  C: 'Completed',
-  P: 'In progress',
-  Q: 'Queued',
-  E: 'Error',
+  C: 'REPORTS.QUEUE.STATUS.COMPLETED',
+  P: 'REPORTS.QUEUE.STATUS.IN_PROGRESS',
+  Q: 'REPORTS.QUEUE.STATUS.QUEUED',
+  E: 'REPORTS.QUEUE.STATUS.ERROR',
 };
 
 @Component({
   selector: 'app-my-reports-queue',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule],
+  imports: [CommonModule, LucideAngularModule, TranslateModule],
   templateUrl: './my-reports-queue.html',
   styleUrl: './my-reports-queue.scss',
 })

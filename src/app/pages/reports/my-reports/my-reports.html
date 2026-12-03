@@ -2,9 +2,9 @@
  
   <div class="reports-header main-page-header" data-testid="my-reports-header">
     <div>
-      <h2 data-testid="my-reports-title">My Reports</h2>
+      <h2 data-testid="my-reports-title">{{ 'REPORTS.MY_REPORTS.TITLE' | translate }}</h2>
       <p data-testid="my-reports-subtitle">
-        Pick a governed template, tune filters, then preview, export, or pin a slice to your dashboard.
+        {{ 'REPORTS.MY_REPORTS.SUBTITLE' | translate }}
       </p>
     </div>
   </div>
@@ -41,7 +41,7 @@
             useTemplate(report.id)
           ">
  
-          Use Template
+          {{ 'REPORTS.MY_REPORTS.USE_TEMPLATE' | translate }}
  
           <span>→</span>
  

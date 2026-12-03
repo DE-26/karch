@@ -11,6 +11,9 @@ import { PanelItem, StatCard, exportTableToCsv, exportPdf, REPORT_TEMPLATES, com
 import { LucideAngularModule, Download ,Pin ,PinOff} from 'lucide-angular';
 import { PinnedReportsService, PinnedReport, PinnedReportPanel} from '../../../../service/PinnedReportsService/pinned-reports-service';
 import { ToastService } from '../../../../service/ToastService/toast-service';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Subscription } from 'rxjs';
+import { LanguageService } from '../../../core/language.service';
 
 type PanelPalette = 'sequential' | 'categorical';
 
@@ -46,7 +49,7 @@ const REPORT_THEME_PROPERTIES = [
 @Component({
   selector: 'app-report-view',
   standalone: true,
-  imports: [CommonModule,LucideAngularModule],
+  imports: [CommonModule,LucideAngularModule, TranslateModule],
   templateUrl: './report-view.html',
   styleUrl: './report-view.scss',
 })
@@ -71,6 +74,7 @@ export class ReportView implements OnInit, OnDestroy {
   reportEndpointUrl: SafeResourceUrl | null = null;
   private reportBlobUrl: string | null = null;
   private themeObserver?: MutationObserver;
+  private langSub?: Subscription;
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -79,8 +83,15 @@ export class ReportView implements OnInit, OnDestroy {
     private readonly sanitizer: DomSanitizer,
     private readonly pinnedReports: PinnedReportsService,
     private readonly toast: ToastService,
-    private readonly cdr: ChangeDetectorRef
+    private readonly cdr: ChangeDetectorRef,
+    private readonly translate: TranslateService,
+    private readonly lang: LanguageService
   ) {}
+
+  /** Shortcut for translate.instant — used for toasts and text built in code. */
+  private t(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params);
+  }
 
   ngOnInit(): void {
     this.queueId = Number(this.route.snapshot.paramMap.get('id'));
@@ -89,12 +100,15 @@ export class ReportView implements OnInit, OnDestroy {
       attributes: true,
       attributeFilter: ['style'],
     });
+    // the Completed/Refreshed date is written inside the report frame, so update it when the language changes
+    this.langSub = this.translate.onLangChange.subscribe(() => this.updateCompletedTimestamp());
     this.loadReportFrame();
     this.loadQueueMeta();
   }
 
   ngOnDestroy(): void {
     this.themeObserver?.disconnect();
+    this.langSub?.unsubscribe();
     if (this.reportBlobUrl) {
       URL.revokeObjectURL(this.reportBlobUrl);
     }
@@ -102,7 +116,7 @@ export class ReportView implements OnInit, OnDestroy {
 
   get backLabel(): string {
     const from = localStorage.getItem('routefrom');
-    return from === 'dashboard' ? '← Back to dashboard' : '← All reports';
+    return from === 'dashboard' ? 'REPORTS.VIEW.BACK_TO_DASHBOARD' : 'REPORTS.ALL_REPORTS';
   }
 
   goBack(): void {
@@ -235,12 +249,12 @@ onFrameLoad(): void {
     }
 
     const completedDate = new Date(this.reportMeta.completed);
-    const formattedDate = new Intl.DateTimeFormat('en-GB', {
+    const formattedDate = new Intl.DateTimeFormat(this.lang.current === 'de' ? 'de-DE' : 'en-GB', {
       day: '2-digit', month: 'short', year: 'numeric',
       hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
     }).format(completedDate);
     // generated.textContent = `Refreshed ${formattedDate}`;
-    generated.textContent = `${this.isPinned ? 'Refreshed' : 'Completed'} ${formattedDate}`;
+    generated.textContent = this.t(this.isPinned ? 'REPORTS.VIEW.REFRESHED_AT' : 'REPORTS.VIEW.COMPLETED_AT', { date: formattedDate });
     generated.style.visibility = 'visible';
   }
   printReport(): void {
@@ -257,7 +271,7 @@ onFrameLoad(): void {
         this.pinnedReports.unpin(id);
         this.isPinned = false;
       },
-      error: () => this.toast.error('Unable to unpin report.'),
+      error: () => this.toast.error(this.t('REPORTS.VIEW.MESSAGES.UNPIN_FAILED')),
     });
     return;
   }
@@ -269,9 +283,9 @@ onFrameLoad(): void {
     next: () => {
       this.pinnedReports.pin(this.buildPinnedReport(doc));
       this.isPinned = true;
-      this.toast.info('Report in the dashboard will be refreshed overnight');
+      this.toast.info(this.t('REPORTS.VIEW.MESSAGES.PINNED_INFO'));
     },
-    error: () => this.toast.error('Unable to pin report.'),
+    error: () => this.toast.error(this.t('REPORTS.VIEW.MESSAGES.PIN_FAILED')),
   });
 }
 

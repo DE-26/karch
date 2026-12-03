@@ -13,6 +13,7 @@ import { CoreApiService, DocumentType } from '../../../../service/CoreApiService
 import { ToastService } from '../../../../service/ToastService/toast-service';
 import { ParsedFilter, FilterState, FilterControl } from '../../../interfaces/report-filter.interface';
 import { ReportingService } from '../../../../service/ReportingService/reporting-service';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 interface SummaryCard {
   title: string;
@@ -41,7 +42,8 @@ interface ReportConfig {
   selector: 'app-base-report',
   imports: [ CommonModule,
     FormsModule,
-    LucideAngularModule],
+    LucideAngularModule,
+    TranslateModule],
   templateUrl: './base-report.html',
   styleUrl: './base-report.scss',
 })
@@ -71,8 +73,14 @@ export class BaseReport implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private coreApi: CoreApiService,
     private repoSer: ReportingService,
-    private toast: ToastService
+    private toast: ToastService,
+    private translate: TranslateService
   ) {}
+
+  /** Shortcut for translate.instant — used for toasts built in code. */
+  private t(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params);
+  }
 
   ngOnInit(): void {
     this.route.params.pipe(takeUntil(this.destroy$)).subscribe(params => {
@@ -103,7 +111,7 @@ export class BaseReport implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error('Failed to load report config', err);
-        this.toast.error('Failed to load report configuration');
+        this.toast.error(this.t('REPORTS.BASE.MESSAGES.LOAD_CONFIG_FAILED'));
       }
     });
   }
@@ -139,7 +147,7 @@ export class BaseReport implements OnInit, OnDestroy {
               allowedDocTypeNames.some(name => name.toLowerCase() === documentType.name.trim().toLowerCase()))
           );
           const documentTypeOptions = [
-            ...(allowedDocTypeNames ? [] : [{ label: 'Any', value: 'All' }]),
+            ...(allowedDocTypeNames ? [] : [{ label: 'Any', labelKey: 'REPORTS.BASE.ANY', value: 'All' }]),
             ...filteredDocumentTypes.map((documentType: DocumentType) => ({
               label: documentType.name.trim(),
               value: String(documentType.id),
@@ -234,11 +242,11 @@ runReport(): void {
     )
     .subscribe({
       next: () => {
-        this.toast.success(`Report queued: ${filterSummary}`);
+        this.toast.success(this.t('REPORTS.BASE.MESSAGES.QUEUED', { filters: filterSummary }));
       },
       error: (err) => {
         console.error('Failed to submit report', err);
-        this.toast.error('Failed to queue report. Please try again.');
+        this.toast.error(this.t('REPORTS.BASE.MESSAGES.QUEUE_FAILED'));
       }
     });
 }

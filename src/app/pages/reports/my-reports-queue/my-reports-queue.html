@@ -1,23 +1,23 @@
 <div class="report-queue-page" data-testid="report-queue-page">
 
   <div class="queue-header" data-testid="report-queue-header">
-    <h2 data-testid="report-queue-title">Report Queue</h2>
-    <p class="subtitle" data-testid="report-queue-subtitle">Track submitted reports and open the ones that are ready.</p>
+    <h2 data-testid="report-queue-title">{{ 'REPORTS.QUEUE.TITLE' | translate }}</h2>
+    <p class="subtitle" data-testid="report-queue-subtitle">{{ 'REPORTS.QUEUE.SUBTITLE' | translate }}</p>
   </div>
 
   <div class="table-wrapper" data-testid="report-queue-table-wrapper">
     <table class="queue-table" data-testid="report-queue-table">
               <caption class="visually-hidden" data-testid="report-queue-table-caption">
-                My reports
+                {{ 'REPORTS.QUEUE.CAPTION' | translate }}
             </caption>
       <thead data-testid="report-queue-table-head">
         <tr>
-          <th data-testid="report-queue-col-id">ID</th>
-          <th class="name-th" data-testid="report-queue-col-name">Report Name</th>
-          <th data-testid="report-queue-col-submitted">Date Submitted</th>
-          <th class="status-cell" data-testid="report-queue-col-status">Status</th>
-          <th data-testid="report-queue-col-completed">Date Completed</th>
-          <th class="view-col" data-testid="report-queue-col-view">View</th>
+          <th data-testid="report-queue-col-id">{{ 'REPORTS.QUEUE.COLUMNS.ID' | translate }}</th>
+          <th class="name-th" data-testid="report-queue-col-name">{{ 'REPORTS.QUEUE.COLUMNS.NAME' | translate }}</th>
+          <th data-testid="report-queue-col-submitted">{{ 'REPORTS.QUEUE.COLUMNS.SUBMITTED' | translate }}</th>
+          <th class="status-cell" data-testid="report-queue-col-status">{{ 'REPORTS.QUEUE.COLUMNS.STATUS' | translate }}</th>
+          <th data-testid="report-queue-col-completed">{{ 'REPORTS.QUEUE.COLUMNS.COMPLETED' | translate }}</th>
+          <th class="view-col" data-testid="report-queue-col-view">{{ 'REPORTS.QUEUE.COLUMNS.VIEW' | translate }}</th>
         </tr>
       </thead>
 
@@ -36,20 +36,20 @@
               </span>
               <span class="rn">
                 <span class="rn-name" [attr.data-testid]="'report-queue-report-name-' + row.id">{{ row.reportName }}</span>
-                <small class="rn-id" [attr.data-testid]="'report-queue-report-id-' + row.id">ID: {{ row.id }}</small>
+                <small class="rn-id" [attr.data-testid]="'report-queue-report-id-' + row.id">{{ 'REPORTS.QUEUE.COLUMNS.ID' | translate }}: {{ row.id }}</small>
               </span>
             </div>
           </td>
 
-          <td class="q-submitted" [attr.data-testid]="'report-queue-submitted-' + row.id" data-label="Date Submitted">{{ row.submitted | date: 'dd/MM/yy HH:mm' }}</td>
+          <td class="q-submitted" [attr.data-testid]="'report-queue-submitted-' + row.id" [attr.data-label]="'REPORTS.QUEUE.COLUMNS.SUBMITTED' | translate">{{ row.submitted | date: 'dd/MM/yy HH:mm' }}</td>
 
           <td class="status-cell">
             <span class="status-badge" [attr.data-testid]="'report-queue-status-' + row.id" [class]="row.status.toLowerCase()">
-              {{ statusLabel(row.status) }}
+              {{ statusLabel(row.status) | translate }}
             </span>
           </td>
 
-          <td class="q-completed" [attr.data-testid]="'report-queue-completed-' + row.id" data-label="Date Completed">
+          <td class="q-completed" [attr.data-testid]="'report-queue-completed-' + row.id" [attr.data-label]="'REPORTS.QUEUE.COLUMNS.COMPLETED' | translate">
             @if (row.completed) {
             {{ row.completed | date: 'dd/MM/yy HH:mm' }} } 
             @else {
@@ -65,7 +65,7 @@
               [disabled]="!canViewReport(row.status)"
               [attr.aria-disabled]="!canViewReport(row.status)"
               (click)="canViewReport(row.status) && viewReport(row.id)"
-              aria-label="View report">
+              [attr.aria-label]="'REPORTS.QUEUE.VIEW_REPORT' | translate">
               <lucide-icon [img]="eyeIcon"></lucide-icon>
             </button>
           </td>
@@ -73,7 +73,7 @@
         } @empty {
         <tr data-testid="report-queue-empty-row">
           <td colspan="6" class="empty-row" data-testid="report-queue-empty-message">
-            No reports have been submitted yet.
+            {{ 'REPORTS.QUEUE.EMPTY' | translate }}
           </td>
         </tr>
         }

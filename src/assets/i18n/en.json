@@ -1303,5 +1303,58 @@
         }
       }
     }
+  },
+  "REPORTS": {
+    "ALL_REPORTS": "All reports",
+    "MY_REPORTS": {
+      "TITLE": "My Reports",
+      "SUBTITLE": "Pick a governed template, tune filters, then preview, export, or pin a slice to your dashboard.",
+      "USE_TEMPLATE": "Use Template"
+    },
+    "BASE": {
+      "DEFAULT_TITLE": "Report",
+      "ANY": "Any",
+      "RUN": "Run Report",
+      "RUNNING": "Running...",
+      "MESSAGES": {
+        "LOAD_CONFIG_FAILED": "Failed to load report configuration",
+        "QUEUED": "Report queued: {{filters}}",
+        "QUEUE_FAILED": "Failed to queue report. Please try again."
+      }
+    },
+    "QUEUE": {
+      "TITLE": "Report Queue",
+      "SUBTITLE": "Track submitted reports and open the ones that are ready.",
+      "CAPTION": "My reports",
+      "COLUMNS": {
+        "ID": "ID",
+        "NAME": "Report Name",
+        "SUBMITTED": "Date Submitted",
+        "STATUS": "Status",
+        "COMPLETED": "Date Completed",
+        "VIEW": "View"
+      },
+      "VIEW_REPORT": "View report",
+      "EMPTY": "No reports have been submitted yet.",
+      "STATUS": {
+        "COMPLETED": "Completed",
+        "IN_PROGRESS": "In progress",
+        "QUEUED": "Queued",
+        "ERROR": "Error"
+      }
+    },
+    "VIEW": {
+      "BACK_TO_DASHBOARD": "Back to dashboard",
+      "PIN": "Pin to dashboard",
+      "PRINT": "Print",
+      "FRAME_TITLE": "Report data",
+      "COMPLETED_AT": "Completed {{date}}",
+      "REFRESHED_AT": "Refreshed {{date}}",
+      "MESSAGES": {
+        "UNPIN_FAILED": "Unable to unpin report.",
+        "PIN_FAILED": "Unable to pin report.",
+        "PINNED_INFO": "Report in the dashboard will be refreshed overnight"
+      }
+    }
   }
 }

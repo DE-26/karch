@@ -2,19 +2,19 @@
 
   @if (reportMeta) {
     <div class="report-toolbar" data-testid="report-view-toolbar">
-      <button type="button" class="back-link" data-testid="report-view-back-btn" (click)="goBack()">{{ backLabel }}</button>
+      <button type="button" class="back-link" data-testid="report-view-back-btn" (click)="goBack()">← {{ backLabel | translate }}</button>
       
       <div class="toolbar-actions" data-testid="report-view-toolbar-actions">
         <button type="button" class="pinToDashboard-btn" data-testid="report-view-pin-btn" [class.pinned]="isPinned"
               (click)="pinToDashboardButton()" [disabled]="!isFrameLoaded">
             <lucide-icon [img]="isPinned ? PinOff : Pin" [size]="12"></lucide-icon>
-             {{ isPinned ? 'Unpin' : 'Pin to dashboard' }}
+             {{ (isPinned ? 'COMMON.UNPIN' : 'REPORTS.VIEW.PIN') | translate }}
         </button>
         <button type="button" class="csv-btn" data-testid="report-view-csv-btn" (click)="exportAsCsv()" [disabled]="!isFrameLoaded">
           <lucide-icon [img]="Download" [size]="16"></lucide-icon>
             CSV
         </button>
-        <button type="button" class="print-btn" data-testid="report-view-print-btn" (click)="printReport()" [disabled]="!isFrameLoaded">Print</button>
+        <button type="button" class="print-btn" data-testid="report-view-print-btn" (click)="printReport()" [disabled]="!isFrameLoaded">{{ 'REPORTS.VIEW.PRINT' | translate }}</button>
       </div>
     </div>
 
@@ -27,7 +27,7 @@
             class="report-iframe"
             data-testid="report-view-iframe"
             [src]="reportEndpointUrl"
-            title="Report data"
+            [title]="'REPORTS.VIEW.FRAME_TITLE' | translate"
             loading="lazy"
             (load)="onFrameLoad()">
           </iframe>

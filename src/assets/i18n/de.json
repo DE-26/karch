@@ -1303,5 +1303,58 @@
         }
       }
     }
+  },
+  "REPORTS": {
+    "ALL_REPORTS": "Alle Berichte",
+    "MY_REPORTS": {
+      "TITLE": "Meine Berichte",
+      "SUBTITLE": "Wählen Sie eine geprüfte Vorlage, passen Sie die Filter an und zeigen Sie dann eine Vorschau an, exportieren Sie oder heften Sie einen Ausschnitt an Ihr Dashboard.",
+      "USE_TEMPLATE": "Vorlage verwenden"
+    },
+    "BASE": {
+      "DEFAULT_TITLE": "Bericht",
+      "ANY": "Alle",
+      "RUN": "Bericht ausführen",
+      "RUNNING": "Wird ausgeführt...",
+      "MESSAGES": {
+        "LOAD_CONFIG_FAILED": "Die Berichtskonfiguration konnte nicht geladen werden",
+        "QUEUED": "Bericht in Warteschlange: {{filters}}",
+        "QUEUE_FAILED": "Der Bericht konnte nicht in die Warteschlange gestellt werden. Bitte versuchen Sie es erneut."
+      }
+    },
+    "QUEUE": {
+      "TITLE": "Berichtswarteschlange",
+      "SUBTITLE": "Verfolgen Sie eingereichte Berichte und öffnen Sie die fertigen.",
+      "CAPTION": "Meine Berichte",
+      "COLUMNS": {
+        "ID": "ID",
+        "NAME": "Berichtsname",
+        "SUBMITTED": "Eingereicht am",
+        "STATUS": "Status",
+        "COMPLETED": "Abgeschlossen am",
+        "VIEW": "Ansehen"
+      },
+      "VIEW_REPORT": "Bericht ansehen",
+      "EMPTY": "Es wurden noch keine Berichte eingereicht.",
+      "STATUS": {
+        "COMPLETED": "Abgeschlossen",
+        "IN_PROGRESS": "In Bearbeitung",
+        "QUEUED": "In Warteschlange",
+        "ERROR": "Fehler"
+      }
+    },
+    "VIEW": {
+      "BACK_TO_DASHBOARD": "Zurück zum Dashboard",
+      "PIN": "An Dashboard anheften",
+      "PRINT": "Drucken",
+      "FRAME_TITLE": "Berichtsdaten",
+      "COMPLETED_AT": "Abgeschlossen {{date}}",
+      "REFRESHED_AT": "Aktualisiert {{date}}",
+      "MESSAGES": {
+        "UNPIN_FAILED": "Der Bericht konnte nicht vom Dashboard gelöst werden.",
+        "PIN_FAILED": "Der Bericht konnte nicht angeheftet werden.",
+        "PINNED_INFO": "Der Bericht im Dashboard wird über Nacht aktualisiert"
+      }
+    }
   }
 }

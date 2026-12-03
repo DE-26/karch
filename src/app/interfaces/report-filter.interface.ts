@@ -18,5 +18,7 @@ export interface ParsedFilter {
 
 export interface ReportFilterOption {
   label: string;
+  /** Set only for our own options (e.g. "Any"); the HTML translates it. Server values use label as is. */
+  labelKey?: string;
   value: string;
 }
