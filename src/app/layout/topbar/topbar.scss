@@ -33,23 +33,6 @@
   margin-left: auto;
   order: 2;
 
-  .lang-select {
-    height: 40px;
-    padding: 0 10px;
-    border-radius: 12px;
-    border: 1px solid var(--color-topbar-bell-btn-border, var(--color-border));
-    background: var(--color-topbar-bell-btn-bg, var(--color-panel-light));
-    color: var(--color-topbar-icon, var(--color-text-secondary));
-    font: inherit;
-    font-size: 13px;
-    cursor: pointer;
-    flex-shrink: 0;
-
-    &:hover { background: var(--color-panel-muted); }
-
-    option { color: var(--color-text-primary); }
-  }
-
   .icon-btn {
     position: relative;
     background: var(--color-topbar-bell-btn-bg, var(--color-panel-light));
@@ -609,16 +592,6 @@
     order: 0;
     gap: 14px;
 
-    .lang-select {
-      height: 36px;
-      border: 0;
-      border-radius: 8px;
-      background: transparent;
-      color: #fff;
-
-      &:hover { background: rgb(255 255 255 / 12%); }
-    }
-
     .icon-btn {
       width: 36px;
       height: 36px;
@@ -748,5 +721,25 @@
 
   [data-tooltip]::after {
     display: none;
+  }
+}
+
+/* Language row in the profile menu: icon + "Language" on the left, EN/DE dropdown on the right */
+.profile-language-item {
+  cursor: default;
+
+  .lang-select {
+    margin-left: auto;
+    padding: 4px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-panel-light);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover { background: var(--color-panel-muted); }
   }
 }

@@ -7,15 +7,6 @@
     <img class="mobile-logo" data-testid="topbar-mobile-logo" [src]="logoUrl()" alt="Logo">
 
   <div class="topbar-actions" data-testid="topbar-actions">
-    <select class="lang-select"
-            data-testid="topbar-language-select"
-            [value]="lang.current"
-            (change)="onLanguageChange($any($event.target).value)"
-            [attr.aria-label]="'LANGUAGE.LABEL' | translate">
-      <option value="en">{{ 'LANGUAGE.EN' | translate }}</option>
-      <option value="de">{{ 'LANGUAGE.DE' | translate }}</option>
-    </select>
-
     <button class="icon-btn" type="button" (click)="goToMessages()" data-testid="topbar-messages-btn" [attr.data-tooltip]="'TOPBAR.MESSAGES' | translate">
       <lucide-icon [img]="Bell" [size]="18"></lucide-icon>
       @if (notificationCount() > 0) {
@@ -52,6 +43,19 @@
             <lucide-icon [img]="BookOpen" [size]="18"></lucide-icon>
             <span>User Manual</span>
           </button>
+
+          <label class="profile-menu-item profile-language-item" data-testid="topbar-language-menu-item" for="topbar-language-select">
+            <lucide-icon [img]="Languages" [size]="18"></lucide-icon>
+            <span>{{ 'LANGUAGE.LABEL' | translate }}</span>
+            <select id="topbar-language-select"
+                    class="lang-select"
+                    data-testid="topbar-language-select"
+                    [value]="lang.current"
+                    (change)="onLanguageChange($any($event.target).value)">
+              <option value="en">{{ 'LANGUAGE.EN' | translate }}</option>
+              <option value="de">{{ 'LANGUAGE.DE' | translate }}</option>
+            </select>
+          </label>
 
           <button class="profile-menu-item mobile-only" type="button" data-testid="topbar-mobile-sign-out-menu-item" (click)="isProfileOpen = false; onLogout()">
             <lucide-icon [img]="LogOut" [size]="18"></lucide-icon>

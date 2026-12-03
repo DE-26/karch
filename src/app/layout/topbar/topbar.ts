@@ -2,7 +2,7 @@ import { Component, OnInit, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
-import { LucideAngularModule, Menu, ChevronDown, Sparkles, Bell, LogOut, Search ,Settings, Eye, EyeOff, RotateCcwKey, Info, BookOpen} from 'lucide-angular';
+import { LucideAngularModule, Menu, ChevronDown, Sparkles, Bell, LogOut, Search ,Settings, Eye, EyeOff, RotateCcwKey, Info, BookOpen, Languages} from 'lucide-angular';
 import { LayoutService } from '../layout.service';
 import { SearchService } from '../../../service/SearchService/search-service';
 import { CoreApiService } from '../../../service/CoreApiService/core-api-service';
@@ -34,6 +34,7 @@ export class Topbar implements OnInit {
   readonly Settings = Settings;
   readonly RotateCcwKey = RotateCcwKey;
   readonly BookOpen = BookOpen;
+  readonly Languages = Languages;
   readonly Eye = Eye;
   readonly EyeOff = EyeOff;
  
