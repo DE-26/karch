@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LucideAngularModule, Plus } from 'lucide-angular';
 import { ToastService } from '../../../service/ToastService/toast-service';
 import {
@@ -25,7 +26,7 @@ interface GroupRow {
 @Component({
   selector: 'app-collection-group-management',
   standalone: true,
-  imports: [FormsModule, LucideAngularModule],
+  imports: [FormsModule, LucideAngularModule, TranslateModule],
   templateUrl: './collection-group-management.html',
   styleUrl: './collection-group-management.scss'
 })
@@ -35,6 +36,7 @@ export class CollectionGroupManagement implements OnInit {
   private readonly api = inject(CollectionAdminService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly translate = inject(TranslateService);
   private readonly groupDraftStore = inject(CollectionGroupDraftStore);
 
   private draft: CollectionGroupDraft | null = null;
@@ -64,7 +66,7 @@ export class CollectionGroupManagement implements OnInit {
       ?? window.history.state?.collectionDraft
       ?? this.groupDraftStore.take();
     if (!isCollectionGroupDraft(stateDraft)) {
-      this.toast.error('Unable to open group management without a collection draft.');
+      this.toast.error(this.translate.instant('COLLECTION_GROUP.ERRORS.NO_DRAFT'));
       this.router.navigate(['/collections-designer']);
       return;
     }
@@ -162,7 +164,7 @@ export class CollectionGroupManagement implements OnInit {
       },
       error: () => {
         this.loadingFields.set(false);
-        this.toast.error('Unable to load grouping fields.');
+        this.toast.error(this.translate.instant('COLLECTION_GROUP.ERRORS.FIELDS_LOAD_FAILED'));
       }
     });
   }

@@ -12,6 +12,7 @@ import { MatRippleModule } from '@angular/material/core';
 import { MatListModule } from '@angular/material/list';
 import { BehaviorSubject} from 'rxjs';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 // AG Grid modules
 
 import { MatDialogRef } from '@angular/material/dialog';
@@ -27,7 +28,8 @@ import { LucideAngularModule, RefreshCw, Save, Upload, X,ArrowLeft } from 'lucid
 
 
 interface ThemeVar {
-  label: string;
+  /** translation KEY of the label shown next to the colour picker */
+  labelKey: string;
   cssVar: string;
   default: string;
   current: string;
@@ -41,16 +43,19 @@ interface ThemeVar {
 }
 
 interface ThemeGroup {
+  /** Internal name used by the code (NOT shown to the user, do not translate) */
   group: string;
+  /** translation KEY of the group title shown to the user */
+  titleKey: string;
   /** Advanced only: group key inside pp-im-color.advanced (e.g. 'sidebar') */
   key?: string;
   variables: ThemeVar[];
 }
 
 /** Builds an advanced ThemeVar; the css variable comes from BRAND_ADVANCED_MAP. */
-function advVar(group: string, jsonKey: string, label: string, fallback: string): ThemeVar {
+function advVar(group: string, jsonKey: string, labelKey: string, fallback: string): ThemeVar {
   const cssKey = BRAND_ADVANCED_MAP[group][jsonKey];
-  return { label, jsonKey, cssVar: `--${cssKey}`, default: fallback, current: fallback };
+  return { labelKey, jsonKey, cssVar: `--${cssKey}`, default: fallback, current: fallback };
 }
 
 
@@ -67,7 +72,8 @@ function advVar(group: string, jsonKey: string, label: string, fallback: string)
     MatListModule,
     MatCardModule,
     MatRippleModule,
-    LucideAngularModule
+    LucideAngularModule,
+    TranslateModule
   ],
   templateUrl: './branding-settings.component.html',
   styleUrls: ['./branding-settings.component.scss']
@@ -106,11 +112,12 @@ export class BrandingSettingsComponent {
   themeGroups: ThemeGroup[] = [
     {
       group: 'Basic',
+      titleKey: 'BRANDING.GROUPS.BASIC',
       variables: [
-        { label: 'Primary Color', cssVar: '--color-primary', default: '#2f5ce0', current: '#2f5ce0' },
-        { label: 'Primary Hover Color', cssVar: '--color-primary-hover', default: '#2748b8', current: '#2748b8', optional: true },
-        { label: 'Secondary Color', cssVar: '--color-secondary-button-text', default: '#0f172a', current: '#0f172a', optional: true },
-        { label: 'Sidebar Background', cssVar: '--color-navigation-drawer-bg', default: '#ffffff', current: '#ffffff' },
+        { labelKey: 'BRANDING.COLORS.BASIC.PRIMARY_COLOR', cssVar: '--color-primary', default: '#2f5ce0', current: '#2f5ce0' },
+        { labelKey: 'BRANDING.COLORS.BASIC.PRIMARY_HOVER_COLOR', cssVar: '--color-primary-hover', default: '#2748b8', current: '#2748b8', optional: true },
+        { labelKey: 'BRANDING.COLORS.BASIC.SECONDARY_COLOR', cssVar: '--color-secondary-button-text', default: '#0f172a', current: '#0f172a', optional: true },
+        { labelKey: 'BRANDING.COLORS.BASIC.SIDEBAR_BACKGROUND', cssVar: '--color-navigation-drawer-bg', default: '#ffffff', current: '#ffffff' },
       ]
     }
   ];
@@ -203,59 +210,64 @@ export class BrandingSettingsComponent {
   advancedGroups: ThemeGroup[] = [
     {
       group: 'Primary',
+      titleKey: 'BRANDING.GROUPS.PRIMARY',
       key: 'primary',
       variables: [
-        advVar('primary', 'primary-color', 'Primary Color', '#2f5ce0'),
-        advVar('primary', 'header-color', 'Header Color', '#0f172a'),
-        advVar('primary', 'subheader-color', 'Sub-header Color', '#6b7280'),
-        advVar('primary', 'page-bg-color', 'Page Background', '#f4f6fa'),
-        advVar('primary', 'card-bg-color', 'Card / Section Background', '#ffffff'),
+        advVar('primary', 'primary-color', 'BRANDING.COLORS.PRIMARY.PRIMARY_COLOR', '#2f5ce0'),
+        advVar('primary', 'header-color', 'BRANDING.COLORS.PRIMARY.HEADER_COLOR', '#0f172a'),
+        advVar('primary', 'subheader-color', 'BRANDING.COLORS.PRIMARY.SUBHEADER_COLOR', '#6b7280'),
+        advVar('primary', 'page-bg-color', 'BRANDING.COLORS.PRIMARY.PAGE_BACKGROUND', '#f4f6fa'),
+        advVar('primary', 'card-bg-color', 'BRANDING.COLORS.PRIMARY.CARD_BACKGROUND', '#ffffff'),
       ]
     },
     {
       group: 'Sidebar',
+      titleKey: 'BRANDING.GROUPS.SIDEBAR',
       key: 'sidebar',
       variables: [
-        advVar('sidebar', 'sidebar-bg-color', 'Background', '#ffffff'),
-        advVar('sidebar', 'sidebar-text-color', 'Menu Text', '#ffffff'),
-        advVar('sidebar', 'sidebar-hover-bg-color', 'Menu Hover Background', '#ffffff'),
-        advVar('sidebar', 'sidebar-hover-text-color', 'Menu Hover Text', '#225276'),
-        advVar('sidebar', 'sidebar-active-bg-color', 'Active Item Background', '#eef2ff'),
-        advVar('sidebar', 'sidebar-active-text-color', 'Active Item Text', '#225276'),
+        advVar('sidebar', 'sidebar-bg-color', 'BRANDING.COLORS.SIDEBAR.BACKGROUND', '#ffffff'),
+        advVar('sidebar', 'sidebar-text-color', 'BRANDING.COLORS.SIDEBAR.MENU_TEXT', '#ffffff'),
+        advVar('sidebar', 'sidebar-hover-bg-color', 'BRANDING.COLORS.SIDEBAR.MENU_HOVER_BACKGROUND', '#ffffff'),
+        advVar('sidebar', 'sidebar-hover-text-color', 'BRANDING.COLORS.SIDEBAR.MENU_HOVER_TEXT', '#225276'),
+        advVar('sidebar', 'sidebar-active-bg-color', 'BRANDING.COLORS.SIDEBAR.ACTIVE_ITEM_BACKGROUND', '#eef2ff'),
+        advVar('sidebar', 'sidebar-active-text-color', 'BRANDING.COLORS.SIDEBAR.ACTIVE_ITEM_TEXT', '#225276'),
       ]
     },
     {
       group: 'Login',
+      titleKey: 'BRANDING.GROUPS.LOGIN',
       key: 'login',
       variables: [
-        advVar('login', 'login-brand-panel-bg-color', 'Brand Panel Background', '#225276'),
+        advVar('login', 'login-brand-panel-bg-color', 'BRANDING.COLORS.LOGIN.BRAND_PANEL_BACKGROUND', '#225276'),
       ]
     },
     {
       group: 'Topbar',
+      titleKey: 'BRANDING.GROUPS.TOPBAR',
       key: 'topbar',
       variables: [
-        advVar('topbar', 'topbar-bg-color', 'Background', '#ffffff'),
-        advVar('topbar', 'topbar-border-color', 'Bottom Border', '#e5e7eb'),
-        advVar('topbar', 'topbar-icon-color', 'Icon Color', '#475569'),
-        advVar('topbar', 'topbar-icon-bg-color', 'Icon Button Background', '#ffffff'),
-        advVar('topbar', 'topbar-usercard-bg-color', 'User Card Background', '#ffffff'),
-        advVar('topbar', 'topbar-usercard-text-color', 'User Name Text', '#0f172a'),
-        advVar('topbar', 'topbar-avatar-bg-color', 'Avatar Background', '#2f5ce0'),
-        advVar('topbar', 'topbar-avatar-text-color', 'Avatar Text', '#ffffff'),
+        advVar('topbar', 'topbar-bg-color', 'BRANDING.COLORS.TOPBAR.BACKGROUND', '#ffffff'),
+        advVar('topbar', 'topbar-border-color', 'BRANDING.COLORS.TOPBAR.BOTTOM_BORDER', '#e5e7eb'),
+        advVar('topbar', 'topbar-icon-color', 'BRANDING.COLORS.TOPBAR.ICON_COLOR', '#475569'),
+        advVar('topbar', 'topbar-icon-bg-color', 'BRANDING.COLORS.TOPBAR.ICON_BUTTON_BACKGROUND', '#ffffff'),
+        advVar('topbar', 'topbar-usercard-bg-color', 'BRANDING.COLORS.TOPBAR.USER_CARD_BACKGROUND', '#ffffff'),
+        advVar('topbar', 'topbar-usercard-text-color', 'BRANDING.COLORS.TOPBAR.USER_NAME_TEXT', '#0f172a'),
+        advVar('topbar', 'topbar-avatar-bg-color', 'BRANDING.COLORS.TOPBAR.AVATAR_BACKGROUND', '#2f5ce0'),
+        advVar('topbar', 'topbar-avatar-text-color', 'BRANDING.COLORS.TOPBAR.AVATAR_TEXT', '#ffffff'),
       ]
     },
     {
       group: 'Table',
+      titleKey: 'BRANDING.GROUPS.TABLE',
       key: 'table',
       variables: [
-        advVar('table', 'table-title-color', 'Table Title', '#0f172a'),
-        advVar('table', 'table-header-bg-color', 'Header Background', '#f0f1f5'),
-        advVar('table', 'table-header-text-color', 'Header Text', '#6b7280'),
-        advVar('table', 'table-row-text-color', 'Row Text', '#0f172a'),
-        advVar('table', 'table-row-muted-text-color', 'Row Secondary Text', '#6b7280'),
-        advVar('table', 'table-row-border-color', 'Row Divider', '#e5e7eb'),
-        advVar('table', 'table-row-hover-bg-color', 'Row Hover Background', '#eef2ff'),
+        advVar('table', 'table-title-color', 'BRANDING.COLORS.TABLE.TITLE', '#0f172a'),
+        advVar('table', 'table-header-bg-color', 'BRANDING.COLORS.TABLE.HEADER_BACKGROUND', '#f0f1f5'),
+        advVar('table', 'table-header-text-color', 'BRANDING.COLORS.TABLE.HEADER_TEXT', '#6b7280'),
+        advVar('table', 'table-row-text-color', 'BRANDING.COLORS.TABLE.ROW_TEXT', '#0f172a'),
+        advVar('table', 'table-row-muted-text-color', 'BRANDING.COLORS.TABLE.ROW_SECONDARY_TEXT', '#6b7280'),
+        advVar('table', 'table-row-border-color', 'BRANDING.COLORS.TABLE.ROW_DIVIDER', '#e5e7eb'),
+        advVar('table', 'table-row-hover-bg-color', 'BRANDING.COLORS.TABLE.ROW_HOVER_BACKGROUND', '#eef2ff'),
       ]
     }
   ];
@@ -270,7 +282,8 @@ export class BrandingSettingsComponent {
     private themeService: ThemeService,
     private readonly dialogRef: MatDialogRef<BrandingSettingsComponent>,
     private readonly coreApiService: CoreApiService,
-    private readonly toast: ToastService
+    private readonly toast: ToastService,
+    private readonly translate: TranslateService
   ) {
     //this.brandingService.isOpen$.subscribe(open => this.isOpen = open);
     this.logoUrl = this.sanitizer.bypassSecurityTrustUrl(this.rawLogoUrl);
@@ -493,7 +506,7 @@ removeBranding(branding: any) {
   if (!file.type.startsWith('image/')) {
     this.logoFile = null;
     input.value = '';
-    this.toast.error('Please choose an image file for the logo.');
+    this.toast.error(this.translate.instant('BRANDING.MESSAGES.LOGO_NOT_IMAGE'));
     return;
   }
 
@@ -504,7 +517,7 @@ removeBranding(branding: any) {
     this.logoFile = null; 
     input.value = '';  
     this.logoUrlnew = '';
-    this.toast.error('Logo file must be 500 KB or smaller.');
+    this.toast.error(this.translate.instant('BRANDING.MESSAGES.LOGO_TOO_LARGE'));
     return;
   }
 
@@ -595,7 +608,7 @@ removeBranding(branding: any) {
   }
 
   saveAsNew() {
-    alert('Branding "' + this.brandingName + '" saved!');
+    alert(this.translate.instant('BRANDING.MESSAGES.SAVED_ALERT', { name: this.brandingName }));
   }
 
   convertImageUrlToBase64(url: string): Promise<string> {
@@ -625,14 +638,14 @@ async save() {
   try {
     // --- Validation ---
     if (!this.brandingName) {
-      this.toast.error('Please enter a branding name.');
+      this.toast.error(this.translate.instant('BRANDING.MESSAGES.NAME_REQUIRED'));
       return;
     }
 
     
 
     if (!this.productName) {
-      this.toast.error('Please enter a product name.');
+      this.toast.error(this.translate.instant('BRANDING.MESSAGES.PRODUCT_REQUIRED'));
       return;
     }
 
@@ -649,7 +662,7 @@ async save() {
           
         }
         else{
-          this.toast.error('Please upload a logo.');
+          this.toast.error(this.translate.instant('BRANDING.MESSAGES.LOGO_REQUIRED'));
           return;
 
         }
@@ -725,7 +738,7 @@ ${colorsXml}
           this.loadALLBranding();
           
         },
-        error: (err) => { this.saving = false; console.error('Failed to update branding', err); this.toast.error('Failed to update branding.'); }
+        error: (err) => { this.saving = false; console.error('Failed to update branding', err); this.toast.error(this.translate.instant('BRANDING.MESSAGES.UPDATE_FAILED')); }
       });
       return ;
     }
@@ -734,7 +747,7 @@ ${colorsXml}
     const exists = this.brandings.some(b => b.title === fileNamewithoutbranding);
 
     if (exists) {
-      this.toast.error(`Branding "${this.brandingName}" already exists.`);
+      this.toast.error(this.translate.instant('BRANDING.MESSAGES.ALREADY_EXISTS', { name: this.brandingName }));
       return;
     }
       
@@ -756,13 +769,13 @@ ${colorsXml}
         });
         this.selectedBranding = this.brandings[this.brandings.length - 1];
         this.resetForm();
-        this.toast.success(`Branding "${brandingName}" added.`);
+        this.toast.success(this.translate.instant('BRANDING.MESSAGES.ADDED', { name: brandingName }));
       },
-      error: (err) => { this.saving = false; console.error('Failed to create branding', err); this.toast.error('Failed to add branding.'); }
+      error: (err) => { this.saving = false; console.error('Failed to create branding', err); this.toast.error(this.translate.instant('BRANDING.MESSAGES.ADD_FAILED')); }
     });
   } catch (err) {
     console.error('Upload failed', err);
-    this.toast.error('Could not save the branding.');
+    this.toast.error(this.translate.instant('BRANDING.MESSAGES.SAVE_FAILED'));
   } finally {
     // Validation return / exception paths never reach a request callback
     if (!requestStarted) this.saving = false;

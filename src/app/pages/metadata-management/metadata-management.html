@@ -2,29 +2,29 @@
 
   <!-- ====================== header ====================== -->
   <div class="mm-header">
-    <a class="back-link" data-testid="metadata-back-link" (click)="goSettings()">← Back to Settings</a>
+    <a class="back-link" data-testid="metadata-back-link" (click)="goSettings()">{{ 'METADATA_MANAGEMENT.BACK' | translate }}</a>
     <div>
       @if (view() === 'refList' || view() === 'refConfig' || view() === 'dbLookup' || view() === 'lookup') {
-        <div class="crumb">Settings / <a class="" data-testid="metadata-crumb-reference-link" (click)="showRefList()">Reference Data</a></div>
+        <div class="crumb">{{ 'METADATA_MANAGEMENT.SETTINGS' | translate }} / <a class="" data-testid="metadata-crumb-reference-link" (click)="showRefList()">{{ 'METADATA_MANAGEMENT.REFERENCE_DATA' | translate }}</a></div>
       }
       <h2 data-testid="metadata-page-title">
         @switch (view()) {
-          @case ('docTypes') { Document Types }
-          @case ('docFields') { Metadata Fields }
-          @case ('refList') { Reference Data }
-          @case ('refConfig') { {{ selectedRef()?.sourceType === 'DATABASE' ? 'Database' : 'Excel' }} Reference Data }
-          @case ('dbLookup') { Database Lookup Editor }
-          @case ('lookup') { Lookup Selection }
+          @case ('docTypes') { {{ 'METADATA_MANAGEMENT.TITLE.DOC_TYPES' | translate }} }
+          @case ('docFields') { {{ 'METADATA_MANAGEMENT.TITLE.DOC_FIELDS' | translate }} }
+          @case ('refList') { {{ 'METADATA_MANAGEMENT.TITLE.REF_LIST' | translate }} }
+          @case ('refConfig') { {{ (selectedRef()?.sourceType === 'DATABASE' ? 'METADATA_MANAGEMENT.TITLE.REF_CONFIG_DATABASE' : 'METADATA_MANAGEMENT.TITLE.REF_CONFIG_EXCEL') | translate }} }
+          @case ('dbLookup') { {{ 'METADATA_MANAGEMENT.TITLE.DB_LOOKUP' | translate }} }
+          @case ('lookup') { {{ 'METADATA_MANAGEMENT.TITLE.LOOKUP' | translate }} }
         }
       </h2>
       <p class="subtitle" data-testid="metadata-page-subtitle">
         @switch (view()) {
-          @case ('docTypes') { {{ draft() ? 'Create a document type with all its metadata fields before saving.' : 'Select, create and edit document types and their fields.' }} }
-          @case ('docFields') { Manage metadata fields and lookup assignments. }
-          @case ('refList') { Manage database and Excel lookup definitions. }
-          @case ('refConfig') { Configure multi-column reference datasets. }
-          @case ('dbLookup') { Maintain reference keys and display values. }
-          @case ('lookup') { Search and select a reference value. }
+          @case ('docTypes') { {{ (draft() ? 'METADATA_MANAGEMENT.SUBTITLE.DOC_TYPES_DRAFT' : 'METADATA_MANAGEMENT.SUBTITLE.DOC_TYPES') | translate }} }
+          @case ('docFields') { {{ 'METADATA_MANAGEMENT.SUBTITLE.DOC_FIELDS' | translate }} }
+          @case ('refList') { {{ 'METADATA_MANAGEMENT.SUBTITLE.REF_LIST' | translate }} }
+          @case ('refConfig') { {{ 'METADATA_MANAGEMENT.SUBTITLE.REF_CONFIG' | translate }} }
+          @case ('dbLookup') { {{ 'METADATA_MANAGEMENT.SUBTITLE.DB_LOOKUP' | translate }} }
+          @case ('lookup') { {{ 'METADATA_MANAGEMENT.SUBTITLE.LOOKUP' | translate }} }
         }
       </p>
     </div>
@@ -34,10 +34,10 @@
   @if (view() === 'docTypes') {
     <div class="mm-split">
       <div class="mm-card">
-        <h3 data-testid="doctype-list-title">Document Types ({{ docTypes().length }})</h3>
-        <button class="btn btn-primary full" type="button" data-testid="doctype-new-btn" (click)="newDoc()">+ New Document Type</button>
+        <h3 data-testid="doctype-list-title">{{ 'METADATA_MANAGEMENT.DOC_TYPES.LIST_TITLE' | translate: { count: docTypes().length } }}</h3>
+        <button class="btn btn-primary full" type="button" data-testid="doctype-new-btn" (click)="newDoc()">{{ 'METADATA_MANAGEMENT.DOC_TYPES.NEW' | translate }}</button>
         <ul class="nav-list" data-testid="doctype-list">
-          @if (draft()) { <li class="active" data-testid="doctype-draft-item">+ New (Unsaved)</li> }
+          @if (draft()) { <li class="active" data-testid="doctype-draft-item">{{ 'METADATA_MANAGEMENT.DOC_TYPES.DRAFT_ITEM' | translate }}</li> }
           @for (d of docTypes(); track d.formName) {
             <li [attr.data-testid]="'doctype-item-' + d.formName" [class.active]="!draft() && selectedDoc()?.formName === d.formName" (click)="selectDoc(d)">{{ d.name }}</li>
           }
@@ -48,35 +48,35 @@
         <!-- create draft -->
         @if (draft(); as d) {
           <div class="card-head">
-            <h3 data-testid="doctype-create-title">Create Document Type</h3>
-            <span class="draft-badge" data-testid="doctype-draft-badge">UNSAVED DRAFT</span>
+            <h3 data-testid="doctype-create-title">{{ 'METADATA_MANAGEMENT.DOC_TYPES.CREATE_TITLE' | translate }}</h3>
+            <span class="draft-badge" data-testid="doctype-draft-badge">{{ 'METADATA_MANAGEMENT.DOC_TYPES.DRAFT_BADGE' | translate }}</span>
           </div>
-          <label class="lbl">Document Type Name
+          <label class="lbl">{{ 'METADATA_MANAGEMENT.DOC_TYPES.NAME_LABEL' | translate }}
             <input class="inp" data-testid="doctype-create-name-input" maxlength="32" [ngModel]="d.formName" (ngModelChange)="updateDraftFormName(d, $event)" placeholder="Employee_Records" />
-            <span class="field-error" data-testid="doctype-create-name-hint">Each word must start with a capital letter. Separate words with underscores, for example Employee_Records.</span>
-            @if (hasDuplicateNameInput(d.formName)) { <span class="field-error" data-testid="doctype-create-name-duplicate-error">A document type with this name already exists.</span> }
+            <span class="field-error" data-testid="doctype-create-name-hint">{{ 'METADATA_MANAGEMENT.DOC_TYPES.NAME_HINT_CREATE' | translate }}</span>
+            @if (hasDuplicateNameInput(d.formName)) { <span class="field-error" data-testid="doctype-create-name-duplicate-error">{{ 'METADATA_MANAGEMENT.DOC_TYPES.NAME_DUPLICATE' | translate }}</span> }
           </label>
 
           <div class="card-head sub">
             <div>
-              <h3>Metadata Fields</h3>
-              <p class="hint">Add all fields before saving the document type.</p>
+              <h3>{{ 'METADATA_MANAGEMENT.DOC_TYPES.FIELDS_TITLE' | translate }}</h3>
+              <p class="hint">{{ 'METADATA_MANAGEMENT.DOC_TYPES.FIELDS_HINT' | translate }}</p>
             </div>
-            <button class="btn btn-primary" type="button" data-testid="doctype-create-add-field-btn" (click)="openField('draft')">+ Add Field</button>
+            <button class="btn btn-primary" type="button" data-testid="doctype-create-add-field-btn" (click)="openField('draft')">{{ 'METADATA_MANAGEMENT.DOC_TYPES.ADD_FIELD' | translate }}</button>
           </div>
 
           <ng-container *ngTemplateOutlet="fieldTable; context: { target: 'draft', refCol: false }"></ng-container>
 
           @if (!d.fields.length) {
-            <span class="field-error" role="alert" data-testid="doctype-create-no-fields-error">Add at least one metadata field to enable Save Document Type &amp; Fields.</span>
+            <span class="field-error" role="alert" data-testid="doctype-create-no-fields-error">{{ 'METADATA_MANAGEMENT.DOC_TYPES.NO_FIELDS_ERROR' | translate }}</span>
           }
           <div class="btn-row">
-            <button class="btn btn-primary" type="button" [disabled]="!canSaveDraft()" data-testid="doctype-create-save-btn" (click)="saveDraft()">Save Document Type &amp; Fields</button>
-            <button class="btn btn-outline" type="button" data-testid="doctype-create-cancel-btn" (click)="cancelDraft()">Cancel</button>
+            <button class="btn btn-primary" type="button" [disabled]="!canSaveDraft()" data-testid="doctype-create-save-btn" (click)="saveDraft()">{{ 'METADATA_MANAGEMENT.DOC_TYPES.SAVE_CREATE' | translate }}</button>
+            <button class="btn btn-outline" type="button" data-testid="doctype-create-cancel-btn" (click)="cancelDraft()">{{ 'COMMON.CANCEL' | translate }}</button>
           </div>
         }
 
-        @else { <div class="placeholder" data-testid="doctype-placeholder">Select a document type, or create a new one.</div> }
+        @else { <div class="placeholder" data-testid="doctype-placeholder">{{ 'METADATA_MANAGEMENT.DOC_TYPES.PLACEHOLDER' | translate }}</div> }
       </div>
     </div>
   }
@@ -88,22 +88,22 @@
         <div class="card-head">
           <div>
             <h3 data-testid="fields-doctype-title">{{ d.name }}</h3>
-            <p class="hint" data-testid="fields-count">{{ d.fields.length }} metadata fields</p>
+            <p class="hint" data-testid="fields-count">{{ 'METADATA_MANAGEMENT.DOC_TYPES.FIELDS_COUNT' | translate: { count: d.fields.length } }}</p>
           </div>
           <div class="metadata-field-actions">
-            <button class="btn btn-outline back-btn" type="button" data-testid="fields-back-btn" (click)="backToDocTypes()">Back to Document Types</button>
-            <button class="btn btn-outline" type="button" data-testid="fields-deactivate-btn" (click)="deactivateDoc()">Deactivate</button>
+            <button class="btn btn-outline back-btn" type="button" data-testid="fields-back-btn" (click)="backToDocTypes()">{{ 'METADATA_MANAGEMENT.DOC_TYPES.BACK' | translate }}</button>
+            <button class="btn btn-outline" type="button" data-testid="fields-deactivate-btn" (click)="deactivateDoc()">{{ 'METADATA_MANAGEMENT.DOC_TYPES.DEACTIVATE' | translate }}</button>
             @if (hasDocChanges()) {
-              <button class="btn btn-outline" type="button" data-testid="fields-discard-btn" (click)="discardDocChanges()">Discard Changes</button>
+              <button class="btn btn-outline" type="button" data-testid="fields-discard-btn" (click)="discardDocChanges()">{{ 'METADATA_MANAGEMENT.DOC_TYPES.DISCARD' | translate }}</button>
             }
-            <button class="btn btn-primary" type="button" [disabled]="!canSaveDocName()" data-testid="fields-save-btn" (click)="saveDocName()">Save Document Type</button>
-            <button class="btn btn-primary" type="button" data-testid="fields-add-btn" (click)="openField('doc')">+ Add Field</button>
+            <button class="btn btn-primary" type="button" [disabled]="!canSaveDocName()" data-testid="fields-save-btn" (click)="saveDocName()">{{ 'METADATA_MANAGEMENT.DOC_TYPES.SAVE' | translate }}</button>
+            <button class="btn btn-primary" type="button" data-testid="fields-add-btn" (click)="openField('doc')">{{ 'METADATA_MANAGEMENT.DOC_TYPES.ADD_FIELD' | translate }}</button>
           </div>
         </div>
-        <label class="lbl fields-name-lbl">Document Type Name
+        <label class="lbl fields-name-lbl">{{ 'METADATA_MANAGEMENT.DOC_TYPES.NAME_LABEL' | translate }}
           <input class="inp" data-testid="fields-name-input" maxlength="32" [(ngModel)]="editName" placeholder="Employee_Records" />
-          <span class="field-error" data-testid="fields-name-hint">Each word must start with a capital letter; separate words with underscores. Example: Employee_Records.</span>
-          @if (hasDuplicateNameInput(editName, d.formName)) { <span class="field-error" data-testid="fields-name-duplicate-error">A document type with this name already exists.</span> }
+          <span class="field-error" data-testid="fields-name-hint">{{ 'METADATA_MANAGEMENT.DOC_TYPES.NAME_HINT_EDIT' | translate }}</span>
+          @if (hasDuplicateNameInput(editName, d.formName)) { <span class="field-error" data-testid="fields-name-duplicate-error">{{ 'METADATA_MANAGEMENT.DOC_TYPES.NAME_DUPLICATE' | translate }}</span> }
         </label>
         <ng-container *ngTemplateOutlet="fieldTable; context: { target: 'doc', refCol: true }"></ng-container>
       </div>
@@ -114,23 +114,23 @@
   @if (view() === 'refList') {
     <div class="mm-card">
       <div class="card-head">
-        <h3 data-testid="ref-list-title">Reference Data</h3>
-        <button class="btn btn-primary" type="button" data-testid="ref-new-btn" (click)="newRef()">+ New Reference Data</button>
+        <h3 data-testid="ref-list-title">{{ 'METADATA_MANAGEMENT.REFERENCE.LIST_TITLE' | translate }}</h3>
+        <button class="btn btn-primary" type="button" data-testid="ref-new-btn" (click)="newRef()">{{ 'METADATA_MANAGEMENT.REFERENCE.NEW' | translate }}</button>
       </div>
       <div class="table-wrap">
         <table class="mm-table" data-testid="ref-table">
-          <caption class="sr-only">Reference data list</caption>
-          <thead><tr><th>Reference Name</th><th>Source</th><th>Records</th><th>Action</th></tr></thead>
+          <caption class="sr-only">{{ 'METADATA_MANAGEMENT.REFERENCE.CAPTION' | translate }}</caption>
+          <thead><tr><th>{{ 'METADATA_MANAGEMENT.REFERENCE.NAME' | translate }}</th><th>{{ 'METADATA_MANAGEMENT.REFERENCE.SOURCE' | translate }}</th><th>{{ 'METADATA_MANAGEMENT.REFERENCE.RECORDS' | translate }}</th><th>{{ 'METADATA_MANAGEMENT.REFERENCE.ACTION' | translate }}</th></tr></thead>
           <tbody>
             @for (r of refList(); track r.id) {
               <tr [attr.data-testid]="'ref-row-' + r.name">
                 <td class="strong" data-testid="ref-name-cell">{{ r.name }}</td>
-                <td data-testid="ref-source-cell">{{ r.sourceType === 'EXCEL' ? 'Excel' : 'Database' }}</td>
+                <td data-testid="ref-source-cell">{{ (r.sourceType === 'EXCEL' ? 'METADATA_MANAGEMENT.REFERENCE.EXCEL' : 'METADATA_MANAGEMENT.REFERENCE.DATABASE') | translate }}</td>
                 <td data-testid="ref-records-cell">{{ refCounts()[r.id!] ?? '–' }}</td>
-                <td><a class="link" [attr.data-testid]="'ref-manage-link-' + r.name" (click)="openRef(r)">Manage &gt;</a></td>
+                <td><a class="link" [attr.data-testid]="'ref-manage-link-' + r.name" (click)="openRef(r)">{{ 'METADATA_MANAGEMENT.REFERENCE.MANAGE' | translate }}</a></td>
               </tr>
             } @empty {
-              <tr><td colspan="4" class="empty" data-testid="ref-table-empty">No reference data yet</td></tr>
+              <tr><td colspan="4" class="empty" data-testid="ref-table-empty">{{ 'METADATA_MANAGEMENT.REFERENCE.EMPTY' | translate }}</td></tr>
             }
           </tbody>
         </table>
@@ -145,8 +145,8 @@
         <div class="card-head">
           <h3 data-testid="refconfig-title">{{ r.name }}</h3>
           <div class="ref-config-actions">
-            <button class="btn btn-outline back-btn btn-reference-back" type="button" data-testid="refconfig-back-btn" (click)="showRefList()">Back to Reference Data</button>
-            <button class="btn btn-delete" type="button" data-testid="refconfig-delete-btn" (click)="deleteRef()">Delete</button>
+            <button class="btn btn-outline back-btn btn-reference-back" type="button" data-testid="refconfig-back-btn" (click)="showRefList()">{{ 'METADATA_MANAGEMENT.REFERENCE.BACK' | translate }}</button>
+            <button class="btn btn-delete" type="button" data-testid="refconfig-delete-btn" (click)="deleteRef()">{{ 'COMMON.DELETE' | translate }}</button>
           </div>
         </div>
 
@@ -155,21 +155,21 @@
           @if (r.sourceType === 'EXCEL') {
             <label class="btn btn-primary upload-btn" data-testid="refconfig-upload-btn" [class.disabled]="uploading()">
               <lucide-icon [img]="Upload" [size]="15"></lucide-icon>
-              {{ uploading() ? 'Uploading…' : 'Upload / Replace' }}
+              {{ (uploading() ? 'METADATA_MANAGEMENT.REFERENCE.UPLOADING' : 'METADATA_MANAGEMENT.REFERENCE.UPLOAD') | translate }}
               <input type="file" accept=".xlsx,.xls" hidden data-testid="refconfig-upload-input" [disabled]="uploading()" (change)="onFileSelected($event)" />
             </label>
           }
         </div>
 
         <div class="row2">
-          <label class="lbl">Key Column
+          <label class="lbl">{{ 'METADATA_MANAGEMENT.REFERENCE.KEY_COLUMN' | translate }}
             @if (columns().length) {
               <select class="inp" data-testid="refconfig-key-select" [(ngModel)]="cfgKey">
                 @for (c of columns(); track c.columnName) { <option [value]="c.columnName">{{ c.columnLabel || c.columnName }}</option> }
               </select>
             } @else { <input class="inp" data-testid="refconfig-key-input" [(ngModel)]="cfgKey" placeholder="DepartmentCode" /> }
           </label>
-          <label class="lbl">Display Column
+          <label class="lbl">{{ 'METADATA_MANAGEMENT.REFERENCE.DISPLAY_COLUMN' | translate }}
             @if (columns().length) {
               <select class="inp" data-testid="refconfig-display-select" [(ngModel)]="cfgDisplay">
                 @for (c of columns(); track c.columnName) { <option [value]="c.columnName">{{ c.columnLabel || c.columnName }}</option> }
@@ -179,7 +179,7 @@
         </div>
 
         @if (columns().length) {
-          <div class="lbl">Searchable Columns
+          <div class="lbl">{{ 'METADATA_MANAGEMENT.REFERENCE.SEARCHABLE' | translate }}
             <div class="check-row">
               @for (c of columns(); track c.columnName) {
                 <label class="check"><input type="checkbox" [attr.data-testid]="'refconfig-searchable-' + c.columnName" [(ngModel)]="c.searchable" /> {{ c.columnLabel || c.columnName }}</label>
@@ -187,27 +187,27 @@
             </div>
           </div>
 
-          <div class="lbl">Data Preview</div>
+          <div class="lbl">{{ 'METADATA_MANAGEMENT.REFERENCE.PREVIEW' | translate }}</div>
           <div class="table-wrap ref-preview-wrap">
             <table class="mm-table" data-testid="refconfig-preview-table">
-              <caption class="sr-only">Reference data preview</caption>
+              <caption class="sr-only">{{ 'METADATA_MANAGEMENT.REFERENCE.PREVIEW_CAPTION' | translate }}</caption>
               <thead><tr>@for (c of columns(); track c.columnName) { <th [attr.data-testid]="'refconfig-preview-header-' + c.columnName">{{ c.columnLabel || c.columnName }}</th> }</tr></thead>
               <tbody>
                 @for (v of previewRows(); track v.id) {
                   <tr data-testid="refconfig-preview-row">@for (c of columns(); track c.columnName; let first = $first) { <td [class.strong]="first" [attr.data-testid]="'refconfig-preview-cell-' + c.columnName">{{ cell(v, c.columnName) }}</td> }</tr>
                 } @empty {
-                  <tr><td [attr.colspan]="columns().length" class="empty" data-testid="refconfig-preview-empty">No rows</td></tr>
+                  <tr><td [attr.colspan]="columns().length" class="empty" data-testid="refconfig-preview-empty">{{ 'METADATA_MANAGEMENT.REFERENCE.NO_ROWS' | translate }}</td></tr>
                 }
               </tbody>
             </table>
           </div>
         } @else {
-          <p class="hint" data-testid="refconfig-no-columns-hint">No columns yet. Upload an Excel file to populate the columns and rows.</p>
+          <p class="hint" data-testid="refconfig-no-columns-hint">{{ 'METADATA_MANAGEMENT.REFERENCE.NO_COLUMNS' | translate }}</p>
         }
 
         <div class="btn-row">
-          <button class="btn btn-outline" type="button" data-testid="refconfig-preview-lookup-btn" (click)="openLookup()">Preview Lookup Selection</button>
-          <button class="btn btn-primary" type="button" data-testid="refconfig-save-btn" (click)="saveConfig()">Save Configuration</button>
+          <button class="btn btn-outline" type="button" data-testid="refconfig-preview-lookup-btn" (click)="openLookup()">{{ 'METADATA_MANAGEMENT.REFERENCE.PREVIEW_LOOKUP' | translate }}</button>
+          <button class="btn btn-primary" type="button" data-testid="refconfig-save-btn" (click)="saveConfig()">{{ 'METADATA_MANAGEMENT.REFERENCE.SAVE_CONFIG' | translate }}</button>
         </div>
       </div>
     }
@@ -217,8 +217,8 @@
   @if (view() === 'dbLookup') {
     <div class="mm-split">
       <div class="mm-card">
-        <h3 data-testid="dblookup-heading">Database Lookups</h3>
-        <label class="lbl">Reference Type
+        <h3 data-testid="dblookup-heading">{{ 'METADATA_MANAGEMENT.DB_LOOKUP.HEADING' | translate }}</h3>
+        <label class="lbl">{{ 'METADATA_MANAGEMENT.DB_LOOKUP.REFERENCE_TYPE' | translate }}
           <select class="inp" data-testid="dblookup-reference-select" [ngModel]="selectedRef()?.id" (ngModelChange)="selectDbRef($event)">
             @for (r of dbRefs(); track r.id) { <option [ngValue]="r.id">{{ r.name }}</option> }
           </select>
@@ -230,27 +230,27 @@
           <div class="card-head">
             <h3 data-testid="dblookup-ref-title">{{ r.name }}</h3>
             <div class="ref-config-actions">
-              <button class="btn btn-outline back-btn btn-reference-back" type="button" data-testid="dblookup-back-btn" (click)="showRefList()">Back to Reference Data</button>
-              <button class="btn btn-delete" type="button" data-testid="dblookup-delete-btn" (click)="deleteRef()">Delete</button>
-              <button class="btn btn-primary" type="button" data-testid="dblookup-add-value-btn" (click)="newValue()">+ Add Value</button>
+              <button class="btn btn-outline back-btn btn-reference-back" type="button" data-testid="dblookup-back-btn" (click)="showRefList()">{{ 'METADATA_MANAGEMENT.REFERENCE.BACK' | translate }}</button>
+              <button class="btn btn-delete" type="button" data-testid="dblookup-delete-btn" (click)="deleteRef()">{{ 'COMMON.DELETE' | translate }}</button>
+              <button class="btn btn-primary" type="button" data-testid="dblookup-add-value-btn" (click)="newValue()">{{ 'METADATA_MANAGEMENT.DB_LOOKUP.ADD_VALUE' | translate }}</button>
             </div>
           </div>
           <div class="table-wrap">
             <table class="mm-table" data-testid="dblookup-table">
-              <caption class="sr-only">Database lookup keys and display values</caption>
-              <thead><tr><th>Key</th><th>Display Value</th><th>Action</th></tr></thead>
+              <caption class="sr-only">{{ 'METADATA_MANAGEMENT.DB_LOOKUP.CAPTION' | translate }}</caption>
+              <thead><tr><th>{{ 'METADATA_MANAGEMENT.DB_LOOKUP.KEY' | translate }}</th><th>{{ 'METADATA_MANAGEMENT.DB_LOOKUP.DISPLAY_VALUE' | translate }}</th><th>{{ 'METADATA_MANAGEMENT.DB_LOOKUP.ACTION' | translate }}</th></tr></thead>
               <tbody>
                 @for (v of values(); track v.id) {
                   <tr [attr.data-testid]="'dblookup-row-' + v.lookupKey">
                     <td class="strong" data-testid="dblookup-key-cell">{{ v.lookupKey }}</td>
                     <td data-testid="dblookup-display-cell">{{ v.displayValue }}</td>
                     <td class="actions">
-                      <a class="link plain" [attr.data-testid]="'dblookup-edit-link-' + v.lookupKey" (click)="editValue(v)">Edit</a>
+                      <a class="link plain" [attr.data-testid]="'dblookup-edit-link-' + v.lookupKey" (click)="editValue(v)">{{ 'METADATA_MANAGEMENT.DB_LOOKUP.EDIT' | translate }}</a>
                       <a class="link plain" [attr.data-testid]="'dblookup-delete-link-' + v.lookupKey" (click)="deleteValue(v)">X</a>
                     </td>
                   </tr>
                 } @empty {
-                  <tr><td colspan="3" class="empty" data-testid="dblookup-table-empty">No values yet. Click "+ Add Value".</td></tr>
+                  <tr><td colspan="3" class="empty" data-testid="dblookup-table-empty">{{ 'METADATA_MANAGEMENT.DB_LOOKUP.EMPTY' | translate }}</td></tr>
                 }
               </tbody>
             </table>
@@ -265,31 +265,31 @@
     @if (selectedRef(); as r) {
       <div class="mm-card lookup-selection-card">
         <div class="card-head">
-          <h3 data-testid="lookup-title">Select {{ r.name }}</h3>
-          <button class="btn btn-outline back-btn" type="button" data-testid="lookup-back-btn" (click)="backToConfig()">Back to {{ r.sourceType === 'EXCEL' ? 'Excel' : 'Config' }}</button>
+          <h3 data-testid="lookup-title">{{ 'METADATA_MANAGEMENT.LOOKUP.TITLE' | translate: { name: r.name } }}</h3>
+          <button class="btn btn-outline back-btn" type="button" data-testid="lookup-back-btn" (click)="backToConfig()">{{ (r.sourceType === 'EXCEL' ? 'METADATA_MANAGEMENT.LOOKUP.BACK_TO_EXCEL' : 'METADATA_MANAGEMENT.LOOKUP.BACK_TO_CONFIG') | translate }}</button>
         </div>
 
-        <label class="lbl">Search Reference Data
-          <input class="inp" data-testid="lookup-search-input" [ngModel]="lookupSearch()" (ngModelChange)="lookupSearch.set($event)" placeholder="Search…" />
+        <label class="lbl">{{ 'METADATA_MANAGEMENT.LOOKUP.SEARCH_LABEL' | translate }}
+          <input class="inp" data-testid="lookup-search-input" [ngModel]="lookupSearch()" (ngModelChange)="lookupSearch.set($event)" [attr.placeholder]="'METADATA_MANAGEMENT.LOOKUP.SEARCH_PLACEHOLDER' | translate" />
         </label>
 
         <div class="table-wrap lookup-results-wrap">
           <table class="mm-table" data-testid="lookup-table">
-            <caption class="sr-only">Lookup selection values</caption>
+            <caption class="sr-only">{{ 'METADATA_MANAGEMENT.LOOKUP.CAPTION' | translate }}</caption>
             <thead>
               <tr>
                 @for (c of columns(); track c.columnName) { <th [attr.data-testid]="'lookup-header-' + c.columnName">{{ c.columnLabel || c.columnName }}</th> }
-                <th>Action</th>
+                <th>{{ 'METADATA_MANAGEMENT.LOOKUP.ACTION' | translate }}</th>
               </tr>
             </thead>
             <tbody>
               @for (v of lookupRows(); track v.id) {
                 <tr [attr.data-testid]="'lookup-row-' + v.lookupKey" [class.picked]="picked()?.id === v.id">
                   @for (c of columns(); track c.columnName; let first = $first) { <td [class.strong]="first" [attr.data-testid]="'lookup-cell-' + c.columnName">{{ cell(v, c.columnName) }}</td> }
-                  <td><a class="link plain" [attr.data-testid]="'lookup-select-link-' + v.lookupKey" (click)="pick(v)">Select</a></td>
+                  <td><a class="link plain" [attr.data-testid]="'lookup-select-link-' + v.lookupKey" (click)="pick(v)">{{ 'METADATA_MANAGEMENT.LOOKUP.SELECT' | translate }}</a></td>
                 </tr>
               } @empty {
-                <tr><td [attr.colspan]="columns().length + 1" class="empty" data-testid="lookup-table-empty">No matching values</td></tr>
+                <tr><td [attr.colspan]="columns().length + 1" class="empty" data-testid="lookup-table-empty">{{ 'METADATA_MANAGEMENT.LOOKUP.EMPTY' | translate }}</td></tr>
               }
             </tbody>
           </table>
@@ -297,8 +297,8 @@
 
         @if (picked(); as p) {
           <div class="chip-box">
-            <h4 data-testid="lookup-selected-title">Selected: {{ p.displayValue }}</h4>
-            <p class="hint" data-testid="lookup-selected-key">Stored metadata key: {{ p.lookupKey }}</p>
+            <h4 data-testid="lookup-selected-title">{{ 'METADATA_MANAGEMENT.LOOKUP.SELECTED' | translate: { value: p.displayValue } }}</h4>
+            <p class="hint" data-testid="lookup-selected-key">{{ 'METADATA_MANAGEMENT.LOOKUP.STORED_KEY' | translate: { key: p.lookupKey } }}</p>
           </div>
         }
       </div>
@@ -310,13 +310,13 @@
 <ng-template #fieldTable let-target="target" let-refCol="refCol">
   <div class="table-wrap">
     <table class="mm-table" [attr.data-testid]="'field-table-' + target">
-      <caption class="sr-only">Metadata fields</caption>
+      <caption class="sr-only">{{ 'METADATA_MANAGEMENT.FIELD_TABLE.CAPTION' | translate }}</caption>
       <thead>
         <tr>
-          <th>Field Label</th><th>Field Name</th><th>Type</th>
-          @if (refCol) { <th>Reference</th> }
-          <th>Regex</th>
-          <th>Actions</th>
+          <th>{{ 'METADATA_MANAGEMENT.FIELD_TABLE.LABEL' | translate }}</th><th>{{ 'METADATA_MANAGEMENT.FIELD_TABLE.NAME' | translate }}</th><th>{{ 'METADATA_MANAGEMENT.FIELD_TABLE.TYPE' | translate }}</th>
+          @if (refCol) { <th>{{ 'METADATA_MANAGEMENT.FIELD_TABLE.REFERENCE' | translate }}</th> }
+          <th>{{ 'METADATA_MANAGEMENT.FIELD_TABLE.REGEX' | translate }}</th>
+          <th>{{ 'METADATA_MANAGEMENT.FIELD_TABLE.ACTIONS' | translate }}</th>
         </tr>
       </thead>
       <tbody>
@@ -328,24 +328,24 @@
             @if (refCol) { <td data-testid="field-reference-cell">{{ f.lookupType || '-' }}</td> }
             <td class="regex-cell" data-testid="field-regex-cell" [title]="f.regex || ''">{{ f.regex || '-' }}</td>
                        <td class="actions">
-              <button type="button" class="icon-action edit" title="Edit field" aria-label="Edit field"
+              <button type="button" class="icon-action edit" [attr.title]="'METADATA_MANAGEMENT.FIELD_TABLE.EDIT' | translate" [attr.aria-label]="'METADATA_MANAGEMENT.FIELD_TABLE.EDIT' | translate"
                       [attr.data-testid]="'field-edit-link-' + target + '-' + f.fieldName"
                       (click)="openField(target, i)">
                 <lucide-icon [img]="Pencil" [size]="16"></lucide-icon>
               </button>
-              <button type="button" class="icon-action move" title="Move up" aria-label="Move up"
+              <button type="button" class="icon-action move" [attr.title]="'METADATA_MANAGEMENT.FIELD_TABLE.MOVE_UP' | translate" [attr.aria-label]="'METADATA_MANAGEMENT.FIELD_TABLE.MOVE_UP' | translate"
                       [disabled]="isFirst"
                       [attr.data-testid]="'field-up-link-' + target + '-' + f.fieldName"
                       (click)="moveField(target, i, -1)">
                 <lucide-icon [img]="ArrowUp" [size]="16"></lucide-icon>
               </button>
-              <button type="button" class="icon-action move" title="Move down" aria-label="Move down"
+              <button type="button" class="icon-action move" [attr.title]="'METADATA_MANAGEMENT.FIELD_TABLE.MOVE_DOWN' | translate" [attr.aria-label]="'METADATA_MANAGEMENT.FIELD_TABLE.MOVE_DOWN' | translate"
                       [disabled]="isLast"
                       [attr.data-testid]="'field-down-link-' + target + '-' + f.fieldName"
                       (click)="moveField(target, i, 1)">
                 <lucide-icon [img]="ArrowDown" [size]="16"></lucide-icon>
               </button>
-              <button type="button" class="icon-action danger" title="Remove field" aria-label="Remove field"
+              <button type="button" class="icon-action danger" [attr.title]="'METADATA_MANAGEMENT.FIELD_TABLE.REMOVE' | translate" [attr.aria-label]="'METADATA_MANAGEMENT.FIELD_TABLE.REMOVE' | translate"
                       [attr.data-testid]="'field-remove-link-' + target + '-' + f.fieldName"
                       (click)="removeField(target, i)">
                 <lucide-icon [img]="Trash2" [size]="16"></lucide-icon>
@@ -353,7 +353,7 @@
             </td>
           </tr>
         } @empty {
-          <tr><td [attr.colspan]="refCol ? 6 : 5" class="empty" [attr.data-testid]="'field-table-empty-' + target">No fields yet</td></tr>
+          <tr><td [attr.colspan]="refCol ? 6 : 5" class="empty" [attr.data-testid]="'field-table-empty-' + target">{{ 'METADATA_MANAGEMENT.FIELD_TABLE.EMPTY' | translate }}</td></tr>
         }
       </tbody>
     </table>
@@ -366,47 +366,47 @@
     <div class="modal" data-testid="field-modal" [class.modal-wide]="fieldStep() === 2 && advancedOpen()" (click)="$event.stopPropagation()">
       <div class="modal-head modal-head-row">
         <div>
-          <h3 data-testid="field-modal-title">{{ e.index >= 0 ? 'Edit Field' : 'Add Field' }}</h3>
-          <p class="hint" data-testid="field-modal-step">Step {{ fieldStep() }} of 2 · {{ fieldStep() === 1 ? 'Field details' : 'Validation rules' }}</p>
+          <h3 data-testid="field-modal-title">{{ (e.index >= 0 ? 'METADATA_MANAGEMENT.FIELD_MODAL.TITLE_EDIT' : 'METADATA_MANAGEMENT.FIELD_MODAL.TITLE_ADD') | translate }}</h3>
+          <p class="hint" data-testid="field-modal-step">{{ (fieldStep() === 1 ? 'METADATA_MANAGEMENT.FIELD_MODAL.STEP_DETAILS' : 'METADATA_MANAGEMENT.FIELD_MODAL.STEP_RULES') | translate }}</p>
         </div>
         @if (e.index < 0 && fieldStep() === 1) {
-          <button class="btn btn-primary dictionary-btn" type="button" data-testid="field-modal-dictionary-btn" title="Browse and filter all metadata fields" aria-label="Browse and filter all metadata fields" (click)="openDictionary()">
+          <button class="btn btn-primary dictionary-btn" type="button" data-testid="field-modal-dictionary-btn" [attr.title]="'METADATA_MANAGEMENT.FIELD_MODAL.DICTIONARY_TITLE' | translate" [attr.aria-label]="'METADATA_MANAGEMENT.FIELD_MODAL.DICTIONARY_TITLE' | translate" (click)="openDictionary()">
             <lucide-icon [img]="BookText" [size]="15"></lucide-icon>
-            Metadata Dictionary
+            {{ 'METADATA_MANAGEMENT.FIELD_MODAL.DICTIONARY' | translate }}
           </button>
         }
       </div>
 
       <div class="modal-body">
         @if (fieldStep() === 1) {
-          <label class="lbl"><span>Field Label<span class="req" aria-hidden="true">*</span></span>
+          <label class="lbl"><span>{{ 'METADATA_MANAGEMENT.FIELD_MODAL.LABEL' | translate }}<span class="req" aria-hidden="true">*</span></span>
             <input class="inp" data-testid="field-modal-label-input" [(ngModel)]="e.f.fieldLabel" placeholder="Contract No." />
-            @if (hasDuplicateField('fieldLabel')) { <span class="field-error" data-testid="field-modal-label-error">This field label already exists.</span> }
+            @if (hasDuplicateField('fieldLabel')) { <span class="field-error" data-testid="field-modal-label-error">{{ 'METADATA_MANAGEMENT.FIELD_MODAL.LABEL_DUPLICATE' | translate }}</span> }
           </label>
-          <label class="lbl"><span>Field Name<span class="req" aria-hidden="true">*</span></span>
+          <label class="lbl"><span>{{ 'METADATA_MANAGEMENT.FIELD_MODAL.NAME' | translate }}<span class="req" aria-hidden="true">*</span></span>
             <input class="inp" data-testid="field-modal-name-input" [(ngModel)]="e.f.fieldName" placeholder="ER_Contract_Number" />
-            <span class="field-error" data-testid="field-modal-name-hint">Each word must start with a capital letter. Separate words with underscores. You can add a short prefix for the document type at the start (optional).</span>
-            @if (hasDuplicateField('fieldName')) { <span class="field-error" data-testid="field-modal-name-error">This field name already exists.</span> }
+            <span class="field-error" data-testid="field-modal-name-hint">{{ 'METADATA_MANAGEMENT.FIELD_MODAL.NAME_HINT' | translate }}</span>
+            @if (hasDuplicateField('fieldName')) { <span class="field-error" data-testid="field-modal-name-error">{{ 'METADATA_MANAGEMENT.FIELD_MODAL.NAME_DUPLICATE' | translate }}</span> }
           </label>
-          <label class="lbl"><span>Type<span class="req" aria-hidden="true">*</span></span>
+          <label class="lbl"><span>{{ 'METADATA_MANAGEMENT.FIELD_MODAL.TYPE' | translate }}<span class="req" aria-hidden="true">*</span></span>
             <select class="inp" data-testid="field-modal-type-select" [(ngModel)]="e.f.fieldType" (ngModelChange)="onFieldTypeChange(e.f)">
               @for (t of fieldTypes; track t) { <option [value]="t">{{ t }}</option> }
             </select>
           </label>
           @if (e.f.fieldType === 'toggle') {
-            <label class="lbl"><span>ON label<span class="req" aria-hidden="true">*</span></span>
+            <label class="lbl"><span>{{ 'METADATA_MANAGEMENT.FIELD_MODAL.ON_LABEL' | translate }}<span class="req" aria-hidden="true">*</span></span>
               <input class="inp" data-testid="field-modal-on-label-input" [(ngModel)]="e.f.onLabel" placeholder="On-excluded from destruction" />
             </label>
-            <label class="lbl"><span>OFF label<span class="req" aria-hidden="true">*</span></span>
+            <label class="lbl"><span>{{ 'METADATA_MANAGEMENT.FIELD_MODAL.OFF_LABEL' | translate }}<span class="req" aria-hidden="true">*</span></span>
               <input class="inp" data-testid="field-modal-off-label-input" [(ngModel)]="e.f.offLabel" placeholder="off" />
             </label>
           }
           @if (e.f.fieldType === 'lookup') {
-            <label class="lbl"><span>Reference<span class="req" aria-hidden="true">*</span></span>
+            <label class="lbl"><span>{{ 'METADATA_MANAGEMENT.FIELD_MODAL.REFERENCE' | translate }}<span class="req" aria-hidden="true">*</span></span>
               <select class="inp" data-testid="field-modal-reference-select" [(ngModel)]="e.f.lookupType" (ngModelChange)="onReferenceChange(e.f)">
-                <option value="" disabled>Select reference…</option>
+                <option value="" disabled>{{ 'METADATA_MANAGEMENT.FIELD_MODAL.SELECT_REFERENCE' | translate }}</option>
                 @for (n of refNames(); track n) { <option [value]="n">{{ n }}</option> }
-                @if (e.f.lookupType && !refNames().includes(e.f.lookupType)) { <option [value]="e.f.lookupType">{{ e.f.lookupType }} (not found)</option> }
+                @if (e.f.lookupType && !refNames().includes(e.f.lookupType)) { <option [value]="e.f.lookupType">{{ 'METADATA_MANAGEMENT.FIELD_MODAL.NOT_FOUND' | translate: { name: e.f.lookupType } }}</option> }
               </select>
             </label>
             @if (e.f.lookupType) {
@@ -414,18 +414,18 @@
                 <input type="checkbox" data-testid="field-modal-has-child-check"
                        [checked]="childEnabled()"
                        (change)="onChildToggle(e, $any($event.target).checked)" />
-                This field has a child field
+                {{ 'METADATA_MANAGEMENT.FIELD_MODAL.HAS_CHILD' | translate }}
               </label>
               @if (childEnabled()) {
-                <label class="lbl"><span>Select the child field<span class="req" aria-hidden="true">*</span></span>
+                <label class="lbl"><span>{{ 'METADATA_MANAGEMENT.FIELD_MODAL.CHILD_FIELD' | translate }}<span class="req" aria-hidden="true">*</span></span>
                   <select class="inp" data-testid="field-modal-child-select" [(ngModel)]="e.f.childFieldName">
-                    <option [ngValue]="undefined" disabled>Select child field…</option>
+                    <option [ngValue]="undefined" disabled>{{ 'METADATA_MANAGEMENT.FIELD_MODAL.SELECT_CHILD' | translate }}</option>
                     @for (c of childCandidates(); track c.fieldName) {
                       <option [value]="c.fieldName">{{ c.fieldLabel }}</option>
                     }
                   </select>
                   @if (childCandidates().length === 0) {
-                    <span class="field-error">No other lookup field uses this reference yet. Create the child field first.</span>
+                    <span class="field-error">{{ 'METADATA_MANAGEMENT.FIELD_MODAL.NO_CHILD_CANDIDATES' | translate }}</span>
                   }
                 </label>
               }
@@ -439,67 +439,67 @@
         
           <label class="check-row">
             <input type="checkbox" data-testid="field-modal-required-check" [(ngModel)]="e.f.required" />
-            <span>Required field</span>
+            <span>{{ 'METADATA_MANAGEMENT.FIELD_MODAL.REQUIRED' | translate }}</span>
           </label>
                   
 
           @if (e.f.fieldType === 'string') {
             <div class="len-row">
-              <label class="lbl"><span>Minimum length@if (!lengthsLocked(e.f)) {<span class="req" aria-hidden="true">*</span>}</span>
-                <input class="inp" data-testid="field-modal-minlen-input" type="number" min="0" [(ngModel)]="e.f.minLen" [disabled]="lengthsLocked(e.f)" placeholder="e.g. 2" />
+              <label class="lbl"><span>{{ 'METADATA_MANAGEMENT.FIELD_MODAL.MIN_LENGTH' | translate }}@if (!lengthsLocked(e.f)) {<span class="req" aria-hidden="true">*</span>}</span>
+                <input class="inp" data-testid="field-modal-minlen-input" type="number" min="0" [(ngModel)]="e.f.minLen" [disabled]="lengthsLocked(e.f)" [attr.placeholder]="'METADATA_MANAGEMENT.FIELD_MODAL.EXAMPLE' | translate: { value: '2' }" />
               </label>
-              <label class="lbl"><span>Maximum length@if (!lengthsLocked(e.f)) {<span class="req" aria-hidden="true">*</span>}</span>
-                <input class="inp" data-testid="field-modal-maxlen-input" type="number" min="1" [(ngModel)]="e.f.maxLen" [disabled]="lengthsLocked(e.f)" placeholder="e.g. 30" />
+              <label class="lbl"><span>{{ 'METADATA_MANAGEMENT.FIELD_MODAL.MAX_LENGTH' | translate }}@if (!lengthsLocked(e.f)) {<span class="req" aria-hidden="true">*</span>}</span>
+                <input class="inp" data-testid="field-modal-maxlen-input" type="number" min="1" [(ngModel)]="e.f.maxLen" [disabled]="lengthsLocked(e.f)" [attr.placeholder]="'METADATA_MANAGEMENT.FIELD_MODAL.EXAMPLE' | translate: { value: '30' }" />
               </label>
             </div>
-            <span class="hint">{{ lengthsLocked(e.f) ? 'The custom regex decides the length, so these two boxes are not used.' : 'Minimum and maximum length are both required.' }}</span>
+            <span class="hint">{{ (lengthsLocked(e.f) ? 'METADATA_MANAGEMENT.FIELD_MODAL.LENGTHS_LOCKED' : 'METADATA_MANAGEMENT.FIELD_MODAL.LENGTHS_REQUIRED') | translate }}</span>
 
             <button type="button" class="adv-toggle" data-testid="field-modal-advanced-toggle" (click)="advancedOpen.set(!advancedOpen())">
-              <span>{{ advancedOpen() ? '▾' : '▸' }}</span> Advanced (regex)
+              <span>{{ advancedOpen() ? '▾' : '▸' }}</span> {{ 'METADATA_MANAGEMENT.FIELD_MODAL.ADVANCED' | translate }}
             </button>
 
             @if (advancedOpen()) {
               <div class="adv-panel" data-testid="field-modal-advanced-panel">
                 <label class="check-row">
                   <input type="checkbox" data-testid="field-modal-regex-enabled-check" [(ngModel)]="e.f.rules!.enabled" />
-                  <span>Restrict allowed characters with a regex</span>
+                  <span>{{ 'METADATA_MANAGEMENT.FIELD_MODAL.REGEX_ENABLED' | translate }}</span>
                 </label>
 
                 @if (e.f.rules!.enabled) {
                   <div class="seg">
-                    <button type="button" data-testid="field-modal-mode-visual" [class.on]="e.f.rules!.mode === 'visual'" (click)="e.f.rules!.mode = 'visual'">Visual builder</button>
-                    <button type="button" data-testid="field-modal-mode-custom" [class.on]="e.f.rules!.mode === 'custom'" (click)="e.f.rules!.mode = 'custom'">Custom regex</button>
+                    <button type="button" data-testid="field-modal-mode-visual" [class.on]="e.f.rules!.mode === 'visual'" (click)="e.f.rules!.mode = 'visual'">{{ 'METADATA_MANAGEMENT.FIELD_MODAL.VISUAL' | translate }}</button>
+                    <button type="button" data-testid="field-modal-mode-custom" [class.on]="e.f.rules!.mode === 'custom'" (click)="e.f.rules!.mode = 'custom'">{{ 'METADATA_MANAGEMENT.FIELD_MODAL.CUSTOM' | translate }}</button>
                   </div>
 
                   @if (e.f.rules!.mode === 'visual') {
-                    <div class="lbl">What kind of value is allowed?
-                      <label class="radio-row"><input type="radio" name="ck" value="numbers" [(ngModel)]="e.f.rules!.charKind" /> Numbers only (0–9)</label>
-                      <label class="radio-row"><input type="radio" name="ck" value="letters" [(ngModel)]="e.f.rules!.charKind" /> Letters only (A–Z)</label>
-                      <label class="radio-row"><input type="radio" name="ck" value="alphanumeric" [(ngModel)]="e.f.rules!.charKind" /> Letters and numbers</label>
+                    <div class="lbl">{{ 'METADATA_MANAGEMENT.FIELD_MODAL.KIND_QUESTION' | translate }}
+                      <label class="radio-row"><input type="radio" name="ck" value="numbers" [(ngModel)]="e.f.rules!.charKind" /> {{ 'METADATA_MANAGEMENT.FIELD_MODAL.NUMBERS_ONLY' | translate }}</label>
+                      <label class="radio-row"><input type="radio" name="ck" value="letters" [(ngModel)]="e.f.rules!.charKind" /> {{ 'METADATA_MANAGEMENT.FIELD_MODAL.LETTERS_ONLY' | translate }}</label>
+                      <label class="radio-row"><input type="radio" name="ck" value="alphanumeric" [(ngModel)]="e.f.rules!.charKind" /> {{ 'METADATA_MANAGEMENT.FIELD_MODAL.ALPHANUMERIC' | translate }}</label>
                     </div>
 
                     @if (e.f.rules!.charKind !== 'numbers') {
-                      <div class="lbl">Letter case
-                        <label class="radio-row"><input type="radio" name="lc" value="upper" [(ngModel)]="e.f.rules!.letterCase" /> Uppercase only (A–Z)</label>
-                        <label class="radio-row"><input type="radio" name="lc" value="lower" [(ngModel)]="e.f.rules!.letterCase" /> Lowercase only (a–z)</label>
-                        <label class="radio-row"><input type="radio" name="lc" value="mixed" [(ngModel)]="e.f.rules!.letterCase" /> Mixed case (A–Z, a–z)</label>
+                      <div class="lbl">{{ 'METADATA_MANAGEMENT.FIELD_MODAL.LETTER_CASE' | translate }}
+                        <label class="radio-row"><input type="radio" name="lc" value="upper" [(ngModel)]="e.f.rules!.letterCase" /> {{ 'METADATA_MANAGEMENT.FIELD_MODAL.UPPER' | translate }}</label>
+                        <label class="radio-row"><input type="radio" name="lc" value="lower" [(ngModel)]="e.f.rules!.letterCase" /> {{ 'METADATA_MANAGEMENT.FIELD_MODAL.LOWER' | translate }}</label>
+                        <label class="radio-row"><input type="radio" name="lc" value="mixed" [(ngModel)]="e.f.rules!.letterCase" /> {{ 'METADATA_MANAGEMENT.FIELD_MODAL.MIXED' | translate }}</label>
                       </div>
                     }
 
-                    <div class="lbl">Allowed special characters
-                      <span class="hint">Select any characters that users can include in this field.</span>
+                    <div class="lbl">{{ 'METADATA_MANAGEMENT.FIELD_MODAL.SPECIALS' | translate }}
+                      <span class="hint">{{ 'METADATA_MANAGEMENT.FIELD_MODAL.SPECIALS_HINT' | translate }}</span>
                       <div class="sp-grid">
                         @for (c of specialChars; track c.v) {
-                          <button type="button" class="sp-btn" [class.on]="e.f.rules!.specials.includes(c.v)" (click)="toggleSpecial(e.f, c.v)">{{ c.label ?? c.v }}</button>
+                          <button type="button" class="sp-btn" [class.on]="e.f.rules!.specials.includes(c.v)" (click)="toggleSpecial(e.f, c.v)">{{ c.labelKey ? (c.labelKey | translate) : c.v }}</button>
                         }
                       </div>
                     </div>
 
-                    <label class="lbl">Other allowed characters (optional)
-                      <input class="inp" [(ngModel)]="e.f.rules!.other" placeholder="e.g. ! $ % *" />
+                    <label class="lbl">{{ 'METADATA_MANAGEMENT.FIELD_MODAL.OTHER_CHARS' | translate }}
+                      <input class="inp" [(ngModel)]="e.f.rules!.other" [attr.placeholder]="'METADATA_MANAGEMENT.FIELD_MODAL.EXAMPLE' | translate: { value: '! $ % *' }" />
                     </label>
                   } @else {
-                    <label class="lbl">Regular expression
+                    <label class="lbl">{{ 'METADATA_MANAGEMENT.FIELD_MODAL.REGEX_LABEL' | translate }}
                       <input class="inp mono" data-testid="field-modal-custom-regex-input" [(ngModel)]="e.f.rules!.custom" placeholder="^[A-Z]{3}-[0-9]{4}$" />
                     </label>
                   }
@@ -508,17 +508,17 @@
 
                   @if (buildRegex(e.f)) {
                     <div class="regex-box">
-                      <div class="regex-head"><b>Generated regex</b>
-                        <button type="button" class="btn btn-outline btn-sm" data-testid="field-modal-copy-regex-btn" (click)="copyRegex(e.f)">Copy</button>
+                      <div class="regex-head"><b>{{ 'METADATA_MANAGEMENT.FIELD_MODAL.GENERATED' | translate }}</b>
+                        <button type="button" class="btn btn-outline btn-sm" data-testid="field-modal-copy-regex-btn" (click)="copyRegex(e.f)">{{ 'METADATA_MANAGEMENT.FIELD_MODAL.COPY' | translate }}</button>
                       </div>
                       <code data-testid="field-modal-generated-regex">{{ buildRegex(e.f) }}</code>
                     </div>
 
                     <div class="regex-box">
-                      <div class="regex-head"><b>Test validation</b>
-                        @if (testResult(e.f); as t) { <span class="badge" [class.ok]="t.ok" [class.bad]="!t.ok">{{ t.ok ? 'Valid' : 'Invalid' }}</span> }
+                      <div class="regex-head"><b>{{ 'METADATA_MANAGEMENT.FIELD_MODAL.TEST' | translate }}</b>
+                        @if (testResult(e.f); as t) { <span class="badge" [class.ok]="t.ok" [class.bad]="!t.ok">{{ (t.ok ? 'METADATA_MANAGEMENT.FIELD_MODAL.VALID' : 'METADATA_MANAGEMENT.FIELD_MODAL.INVALID') | translate }}</span> }
                       </div>
-                      <input class="inp" data-testid="field-modal-test-input" [(ngModel)]="testInput" placeholder="Type a sample value…" />
+                      <input class="inp" data-testid="field-modal-test-input" [(ngModel)]="testInput" [attr.placeholder]="'METADATA_MANAGEMENT.FIELD_MODAL.TEST_PLACEHOLDER' | translate" />
                       @if (testResult(e.f); as t) {
                         <span [class.test-ok]="t.ok" [class.field-error]="!t.ok">{{ t.msg }}</span>
                       }
@@ -535,12 +535,12 @@
 
       <div class="modal-foot">
         @if (fieldStep() === 1) {
-          <button class="btn btn-primary" type="button" [disabled]="!canGoNext()" data-testid="field-modal-next-btn" (click)="nextFieldStep()">Next</button>
-          <button class="btn btn-outline" type="button" data-testid="field-modal-cancel-btn" (click)="fieldEdit.set(null)">Cancel</button>
+          <button class="btn btn-primary" type="button" [disabled]="!canGoNext()" data-testid="field-modal-next-btn" (click)="nextFieldStep()">{{ 'METADATA_MANAGEMENT.FIELD_MODAL.NEXT' | translate }}</button>
+          <button class="btn btn-outline" type="button" data-testid="field-modal-cancel-btn" (click)="fieldEdit.set(null)">{{ 'COMMON.CANCEL' | translate }}</button>
         } @else {
-          <button class="btn btn-primary" type="button" [disabled]="!canSaveField()" data-testid="field-modal-save-btn" (click)="saveField()">Save</button>
-          <button class="btn btn-outline" type="button" data-testid="field-modal-back-btn" (click)="fieldStep.set(1)">Back</button>
-          <button class="btn btn-outline" type="button" data-testid="field-modal-cancel-btn" (click)="fieldEdit.set(null)">Cancel</button>
+          <button class="btn btn-primary" type="button" [disabled]="!canSaveField()" data-testid="field-modal-save-btn" (click)="saveField()">{{ 'COMMON.SAVE' | translate }}</button>
+          <button class="btn btn-outline" type="button" data-testid="field-modal-back-btn" (click)="fieldStep.set(1)">{{ 'METADATA_MANAGEMENT.FIELD_MODAL.BACK' | translate }}</button>
+          <button class="btn btn-outline" type="button" data-testid="field-modal-cancel-btn" (click)="fieldEdit.set(null)">{{ 'COMMON.CANCEL' | translate }}</button>
         }
       </div>
     </div>
@@ -551,14 +551,14 @@
 @if (dictionaryOpen()) {
   <div class="modal-backdrop dictionary-backdrop" (click)="dictionaryOpen.set(false)">
     <div class="modal dictionary-modal" data-testid="dictionary-modal" (click)="$event.stopPropagation()">
-      <div class="modal-head"><h3 data-testid="dictionary-modal-title">Metadata Dictionary</h3><p class="hint">Select a field to add it to this document type.</p></div>
+      <div class="modal-head"><h3 data-testid="dictionary-modal-title">{{ 'METADATA_MANAGEMENT.DICTIONARY.TITLE' | translate }}</h3><p class="hint">{{ 'METADATA_MANAGEMENT.DICTIONARY.HINT' | translate }}</p></div>
       <div class="modal-body">
-        <input class="inp" data-testid="dictionary-search-input" placeholder="Search fields..." [ngModel]="dictionaryQuery()" (ngModelChange)="dictionaryQuery.set($event)" autofocus />
+        <input class="inp" data-testid="dictionary-search-input" [attr.placeholder]="'METADATA_MANAGEMENT.DICTIONARY.SEARCH' | translate" [ngModel]="dictionaryQuery()" (ngModelChange)="dictionaryQuery.set($event)" autofocus />
         <div class="table-wrap dictionary-wrap">
           <table class="mm-table" data-testid="dictionary-table">
-            <caption class="sr-only">Metadata dictionary fields</caption>
+            <caption class="sr-only">{{ 'METADATA_MANAGEMENT.DICTIONARY.CAPTION' | translate }}</caption>
             <thead>
-              <tr><th>Field Label</th><th>Field Name</th><th>Type</th><th>Reference</th><th>Document Types</th></tr>
+              <tr><th>{{ 'METADATA_MANAGEMENT.DICTIONARY.LABEL' | translate }}</th><th>{{ 'METADATA_MANAGEMENT.DICTIONARY.NAME' | translate }}</th><th>{{ 'METADATA_MANAGEMENT.DICTIONARY.TYPE' | translate }}</th><th>{{ 'METADATA_MANAGEMENT.DICTIONARY.REFERENCE' | translate }}</th><th>{{ 'METADATA_MANAGEMENT.DICTIONARY.DOC_TYPES' | translate }}</th></tr>
             </thead>
             <tbody>
               @for (f of dictionaryRows(); track f.fieldName) {
@@ -570,14 +570,14 @@
                   <td class="doc-types" data-testid="dictionary-doctypes-cell">{{ f.docTypeNames.join(', ') }}</td>
                 </tr>
               } @empty {
-                <tr><td colspan="5" class="empty" data-testid="dictionary-table-empty">No matching fields</td></tr>
+                <tr><td colspan="5" class="empty" data-testid="dictionary-table-empty">{{ 'METADATA_MANAGEMENT.DICTIONARY.EMPTY' | translate }}</td></tr>
               }
             </tbody>
           </table>
         </div>
       </div>
       <div class="modal-foot">
-        <button class="btn btn-outline" type="button" data-testid="dictionary-close-btn" (click)="dictionaryOpen.set(false)">Close</button>
+        <button class="btn btn-outline" type="button" data-testid="dictionary-close-btn" (click)="dictionaryOpen.set(false)">{{ 'METADATA_MANAGEMENT.DICTIONARY.CLOSE' | translate }}</button>
       </div>
     </div>
   </div>
@@ -587,32 +587,32 @@
 @if (refEditing(); as r) {
   <div class="modal-backdrop" (click)="refEditing.set(null)">
     <div class="modal" data-testid="ref-modal" (click)="$event.stopPropagation()">
-      <div class="modal-head"><h3 data-testid="ref-modal-title">New Reference Data</h3></div>
+      <div class="modal-head"><h3 data-testid="ref-modal-title">{{ 'METADATA_MANAGEMENT.REF_MODAL.TITLE' | translate }}</h3></div>
       <div class="modal-body">
-        <label class="lbl"><span>Source<span class="req" aria-hidden="true">*</span></span>
+        <label class="lbl"><span>{{ 'METADATA_MANAGEMENT.REF_MODAL.SOURCE' | translate }}<span class="req" aria-hidden="true">*</span></span>
           <select class="inp" data-testid="ref-modal-source-select" [(ngModel)]="r.sourceType">
-            @for (s of sourceTypes; track s) { <option [value]="s">{{ s === 'EXCEL' ? 'Excel' : 'Database' }}</option> }
+            @for (s of sourceTypes; track s) { <option [value]="s">{{ (s === 'EXCEL' ? 'METADATA_MANAGEMENT.REFERENCE.EXCEL' : 'METADATA_MANAGEMENT.REFERENCE.DATABASE') | translate }}</option> }
           </select>
         </label>
-        <label class="lbl"><span>Name<span class="req" aria-hidden="true">*</span></span> <input class="inp" data-testid="ref-modal-name-input" [(ngModel)]="r.name" placeholder="Departments" /></label>
-        <label class="lbl"><span>Description<span class="req" aria-hidden="true">*</span></span> <input class="inp" data-testid="ref-modal-description-input" [(ngModel)]="r.description" /></label>
+        <label class="lbl"><span>{{ 'METADATA_MANAGEMENT.REF_MODAL.NAME' | translate }}<span class="req" aria-hidden="true">*</span></span> <input class="inp" data-testid="ref-modal-name-input" [(ngModel)]="r.name" placeholder="Departments" /></label>
+        <label class="lbl"><span>{{ 'METADATA_MANAGEMENT.REF_MODAL.DESCRIPTION' | translate }}<span class="req" aria-hidden="true">*</span></span> <input class="inp" data-testid="ref-modal-description-input" [(ngModel)]="r.description" /></label>
         @if (r.sourceType === 'EXCEL') {
           <div class="row2">
-              <label class="lbl"><span>Key Column<span class="req" aria-hidden="true">*</span></span>
+              <label class="lbl"><span>{{ 'METADATA_MANAGEMENT.REF_MODAL.KEY_COLUMN' | translate }}<span class="req" aria-hidden="true">*</span></span>
               <input class="inp" data-testid="ref-modal-key-column-input" [(ngModel)]="r.keyColumn" placeholder="DepartmentCode" />
             </label>
-                        <label class="lbl"><span>Display Column<span class="req" aria-hidden="true">*</span></span>
+                        <label class="lbl"><span>{{ 'METADATA_MANAGEMENT.REF_MODAL.DISPLAY_COLUMN' | translate }}<span class="req" aria-hidden="true">*</span></span>
               <input class="inp" data-testid="ref-modal-display-column-input" [(ngModel)]="r.displayColumn" placeholder="DepartmentName" />
             </label>
           </div>
-          <p class="hint" data-testid="ref-modal-hint-excel">Type the column headers exactly as in your Excel file. After creating, upload the file and you can pick them from a dropdown.</p>
+          <p class="hint" data-testid="ref-modal-hint-excel">{{ 'METADATA_MANAGEMENT.REF_MODAL.HINT_EXCEL' | translate }}</p>
         } @else {
-          <p class="hint" data-testid="ref-modal-hint-database">After creating, you can add, edit and delete the keys and display values yourself.</p>
+          <p class="hint" data-testid="ref-modal-hint-database">{{ 'METADATA_MANAGEMENT.REF_MODAL.HINT_DATABASE' | translate }}</p>
         }
       </div>
       <div class="modal-foot">
-        <button class="btn btn-primary" type="button" data-testid="ref-modal-create-btn" [disabled]="!canCreateRef()" (click)="createRef()">Create</button>
-        <button class="btn btn-outline" type="button" data-testid="ref-modal-cancel-btn" (click)="refEditing.set(null)">Cancel</button>
+        <button class="btn btn-primary" type="button" data-testid="ref-modal-create-btn" [disabled]="!canCreateRef()" (click)="createRef()">{{ 'METADATA_MANAGEMENT.REF_MODAL.CREATE' | translate }}</button>
+        <button class="btn btn-outline" type="button" data-testid="ref-modal-cancel-btn" (click)="refEditing.set(null)">{{ 'COMMON.CANCEL' | translate }}</button>
       </div>
     </div>
   </div>
@@ -622,17 +622,17 @@
 @if (valueEditing(); as v) {
   <div class="modal-backdrop" (click)="valueEditing.set(null)">
     <div class="modal" data-testid="value-modal" (click)="$event.stopPropagation()">
-      <div class="modal-head"><h3 data-testid="value-modal-title">{{ v.id ? 'Edit Value' : 'Add Value' }}</h3></div>
+      <div class="modal-head"><h3 data-testid="value-modal-title">{{ (v.id ? 'METADATA_MANAGEMENT.VALUE_MODAL.TITLE_EDIT' : 'METADATA_MANAGEMENT.VALUE_MODAL.TITLE_ADD') | translate }}</h3></div>
       <div class="modal-body">
-        <label class="lbl">Key
+        <label class="lbl">{{ 'METADATA_MANAGEMENT.VALUE_MODAL.KEY' | translate }}
           <input class="inp" data-testid="value-modal-key-input" [(ngModel)]="v.lookupKey" placeholder="SYD" />
-          @if (hasDuplicateKey(v)) { <span class="field-error" data-testid="value-modal-key-error">This key already exists.</span> }
+          @if (hasDuplicateKey(v)) { <span class="field-error" data-testid="value-modal-key-error">{{ 'METADATA_MANAGEMENT.VALUE_MODAL.KEY_EXISTS' | translate }}</span> }
         </label>
-        <label class="lbl">Display Value <input class="inp" data-testid="value-modal-display-input" [(ngModel)]="v.displayValue" placeholder="Sydney" /></label>
+        <label class="lbl">{{ 'METADATA_MANAGEMENT.VALUE_MODAL.DISPLAY' | translate }} <input class="inp" data-testid="value-modal-display-input" [(ngModel)]="v.displayValue" placeholder="Sydney" /></label>
       </div>
       <div class="modal-foot">
-        <button class="btn btn-primary" type="button" [disabled]="hasDuplicateKey(v)" data-testid="value-modal-save-btn" (click)="saveValue()">Save</button>
-        <button class="btn btn-outline" type="button" data-testid="value-modal-cancel-btn" (click)="valueEditing.set(null)">Cancel</button>
+        <button class="btn btn-primary" type="button" [disabled]="hasDuplicateKey(v)" data-testid="value-modal-save-btn" (click)="saveValue()">{{ 'COMMON.SAVE' | translate }}</button>
+        <button class="btn btn-outline" type="button" data-testid="value-modal-cancel-btn" (click)="valueEditing.set(null)">{{ 'COMMON.CANCEL' | translate }}</button>
       </div>
     </div>
   </div>
@@ -646,7 +646,7 @@
       <div class="modal-body"><p class="confirm-text" data-testid="metadata-confirm-message">{{ c.message }}</p></div>
       <div class="modal-foot">
         <button class="btn btn-danger" type="button" data-testid="metadata-confirm-yes-btn" (click)="confirmYes()">{{ c.confirmLabel }}</button>
-        <button class="btn btn-outline" type="button" data-testid="metadata-confirm-cancel-btn" (click)="confirmNo()">Cancel</button>
+        <button class="btn btn-outline" type="button" data-testid="metadata-confirm-cancel-btn" (click)="confirmNo()">{{ 'COMMON.CANCEL' | translate }}</button>
       </div>
     </div>
   </div>

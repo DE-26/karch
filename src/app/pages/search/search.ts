@@ -2,6 +2,7 @@ import { CoreApiService, DocumentType, MetaDataType } from '../../../service/Cor
 import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { forkJoin, of, switchMap, tap } from 'rxjs';
 import { LucideAngularModule, SlidersHorizontal, ChevronDown, ChevronLeft, ChevronRight, Download } from 'lucide-angular';
 
@@ -19,6 +20,7 @@ export interface RecordRow {
   title: string;
   timeAgo: string;
   type: string;
+  // internal value ('AI Indexed' | 'Manual Index'), NOT shown directly: the template translates it
   status: string ; 
   filedByInitials: string;
   filedByName: string;
@@ -35,7 +37,7 @@ type SortDirection = 'asc' | 'desc';
 @Component({
   selector: 'app-search',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule,BrowseComponent],
+  imports: [CommonModule, FormsModule, LucideAngularModule,BrowseComponent, TranslateModule],
   templateUrl: './search.html',
   styleUrl: './search.scss'
 })
@@ -54,6 +56,7 @@ export class Search implements OnInit {
   private readonly bulkSelection = inject(BulkSelectionService);
   private readonly dynamicFieldsSvc = inject(DynamicFieldsService);
   private readonly toast = inject(ToastService);
+  private readonly translate = inject(TranslateService);
 
   records = signal<RecordRow[]>([]);
   totalRecords = signal(0);
@@ -272,7 +275,7 @@ onDynamicPopupSelected(field: DynamicField, item: Record<string, any>): void {
           return;
         }
 
-        this.searchService.setTopbarText(query); 
+        this.searchService.setTopbarText(query); 
 
         this.hasSearched.set(true);
         this.advancedOpen.set(false);
@@ -442,12 +445,13 @@ onDynamicPopupSelected(field: DynamicField, item: Record<string, any>): void {
 
     const rows = docs.map((doc: any, i: number) => ({
       id: doc.id ?? doc.Y_DOCUMENT_ID ?? String(i),
-      title: doc.Y_FILENAME ?? 'Untitled',
+      title: doc.Y_FILENAME ?? this.translate.instant('CLASSIFICATION.UNTITLED'),
       timeAgo: doc.Y_FILED_DATE ? formatTimeAgo(doc.Y_FILED_DATE) : '',
       type: formatDocTypeLabel(doc.Y_METADATA_FORM ?? ''),
+      // internal value; the template shows the translated label
       status: doc.Y_AIINDEX === true ? 'AI Indexed' : 'Manual Index',
       filedByInitials: this.initialsFrom(doc.Y_FILED_BY),
-      filedByName: doc.Y_FILED_BY ?? 'Unknown',
+      filedByName: doc.Y_FILED_BY ?? this.translate.instant('MY_BOOKMARK.HISTORY.UNKNOWN_USER'),
       filedByColor: this.colorFor(doc.Y_FILED_BY),
       filingDate: doc.Y_FILED_DATE ? formatToDDMMYYYY(doc.Y_FILED_DATE) : '',
       confidence: this.calculateConfidence(doc),
@@ -466,7 +470,7 @@ onDynamicPopupSelected(field: DynamicField, item: Record<string, any>): void {
     const documentId = Number(row.id);
 
     if (!row.id || Number.isNaN(documentId)) {
-      this.toast.show('This record cannot be downloaded right now.', 'error');
+      this.toast.show(this.translate.instant('RECORDS.MESSAGES.CANNOT_DOWNLOAD'), 'error');
       return;
     }
 
@@ -480,10 +484,10 @@ onDynamicPopupSelected(field: DynamicField, item: Record<string, any>): void {
         link.click();
         link.remove();
         URL.revokeObjectURL(url);
-        this.toast.success('Download started successfully.');
+        this.toast.success(this.translate.instant('RECORDS.MESSAGES.DOWNLOAD_STARTED'));
       },
       error: () => {
-        this.toast.error('Unable to download this document.');
+        this.toast.error(this.translate.instant('RECORDS.MESSAGES.DOWNLOAD_FAILED'));
       }
     });
   }

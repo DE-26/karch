@@ -1,7 +1,7 @@
 <div *ngIf="isOpen" class="overlay" cdkDrag>
   <div class="popup" data-testid="branding-popup">
         <div class="popup-header" cdkDragHandle>
-      <h3 data-testid="branding-popup-title">Branding Editor</h3>
+      <h3 data-testid="branding-popup-title">{{ 'BRANDING.TITLE' | translate }}</h3>
 
       <div class="header-actions">
         <!-- Only visible on the Update Branding screen -->
@@ -12,7 +12,7 @@
           data-testid="branding-all-brandings-btn"
           (click)="goToAllBrandings()">
           <lucide-icon [img]="ArrowLeft" [size]="16"></lucide-icon>
-          All Brandings
+          {{ 'BRANDING.ALL_BRANDINGS' | translate }}
         </button>
 
         <button mat-icon-button class="close-btn close-btn-for-showfullPreview" data-testid="branding-popup-close-btn" (click)="closePopup()">
@@ -24,12 +24,12 @@
     <!-- All Brandings (list) -->
     <ng-container *ngIf="showBrandingList && currentView === 'list'">
      <div class="loading-message" data-testid="branding-list-notice">
-      Adding new Branding takes some time, please refresh
+      {{ 'BRANDING.LIST_NOTICE' | translate }}
     </div>
   <div class="tab-content p-3 relative">
     <button mat-stroked-button color="primary" data-testid="branding-refresh-btn" (click)="loadALLBranding()" class="refresh-btn">
   <lucide-icon [img]="RefreshCw" [size]="16" class="refresh-icon"></lucide-icon>
-  Refresh
+  {{ 'BRANDING.REFRESH' | translate }}
 </button>
    <mat-list style="margin-top: 32px;">
   <mat-list-item *ngFor="let branding of brandings" class="branding-item" [class.selected]="branding === selectedBranding" 
@@ -43,8 +43,8 @@
 
       <!-- Action buttons aligned right -->
       <span class="branding-actions">
-        <button mat-stroked-button color="primary" [attr.data-testid]="'branding-update-btn-' + branding.title" (click)="updateBranding(branding)">Edit</button>
-        <button mat-stroked-button color="primary" [attr.data-testid]="'branding-set-btn-' + branding.title" (click)="onBrandingClick(branding)">Test</button>
+        <button mat-stroked-button color="primary" [attr.data-testid]="'branding-update-btn-' + branding.title" (click)="updateBranding(branding)">{{ 'BRANDING.EDIT' | translate }}</button>
+        <button mat-stroked-button color="primary" [attr.data-testid]="'branding-set-btn-' + branding.title" (click)="onBrandingClick(branding)">{{ 'BRANDING.TEST' | translate }}</button>
       </span>
     </div>
   </mat-list-item>
@@ -59,13 +59,13 @@
         <div class="tab-content">
           <!-- Branding Name -->
        <fieldset>
-            <legend>Branding Name</legend>
+            <legend>{{ 'BRANDING.BRANDING_NAME' | translate }}</legend>
            <input
   matInput
   [(ngModel)]="brandingName"
   name="brandingName"
   data-testid="branding-add-name-input"
-  placeholder="Enter branding name"
+  [placeholder]="'BRANDING.BRANDING_NAME_PLACEHOLDER' | translate"
   class="branding-input"
   required
   #brandingNameCtrl="ngModel"
@@ -73,19 +73,19 @@
 
 <!-- Optional error text -->
 <div *ngIf="brandingNameCtrl.invalid && brandingNameCtrl.touched" class="error-text" data-testid="branding-add-name-error">
-  Branding name is required
+  {{ 'BRANDING.BRANDING_NAME_REQUIRED' | translate }}
 </div>
 
            </fieldset> 
 
            <fieldset>
-            <legend>Product Name</legend>
+            <legend>{{ 'BRANDING.PRODUCT_NAME' | translate }}</legend>
            <input
               matInput
               [(ngModel)]="productName"
               name="productName"
               data-testid="branding-add-product-name-input"
-              placeholder="Enter product name"
+              [placeholder]="'BRANDING.PRODUCT_NAME_PLACEHOLDER' | translate"
               class="branding-input"
               required
               #productNameCtrl="ngModel"
@@ -95,7 +95,7 @@
 
             <!-- Optional error text -->
             <div *ngIf="productNameCtrl.invalid && productNameCtrl.touched" class="error-text" data-testid="branding-add-product-name-error">
-              Product name is required
+              {{ 'BRANDING.PRODUCT_NAME_REQUIRED' | translate }}
             </div>
 
            </fieldset> 
@@ -103,13 +103,13 @@
           <!-- Logo Upload -->
 
           <fieldset>
-  <legend>Upload Logo:</legend>
+  <legend>{{ 'BRANDING.UPLOAD_LOGO' | translate }}</legend>
 
   <div class="logo-container">
     <!-- Left side: Logo preview -->
     <div class="logo-preview" *ngIf="logoUrlnew">
       
-        <img [src]="logoUrlnew" alt="Logo" data-testid="branding-add-logo-preview" class="logo-img"  #logoInput />
+        <img [src]="logoUrlnew" [alt]="'BRANDING.LOGO_ALT' | translate" data-testid="branding-add-logo-preview" class="logo-img"  #logoInput />
      
     </div>
 
@@ -117,7 +117,7 @@
     <div class="logo-actions">
       <label for="logo" class="upload-btn">
         <lucide-icon [img]="Upload" [size]="16"></lucide-icon>
-        Choose logo
+        {{ 'BRANDING.CHOOSE_LOGO' | translate }}
       </label>
       <input type="file" id="logo" data-testid="branding-add-logo-input" accept="image/*" (change)="onLogoUpload($event)" />
       
@@ -135,7 +135,7 @@
           <div class="popup-footer">
             <button mat-raised-button color="primary" data-testid="branding-add-save-btn" (click)="save()">
               <lucide-icon [img]="Save" [size]="16"></lucide-icon>
-              Save
+              {{ 'COMMON.SAVE' | translate }}
             </button>
           </div>
         </div>
@@ -149,13 +149,13 @@
         <div class="tab-content">
           <!-- Branding Name -->
        <fieldset>
-            <legend>Branding Name</legend>
+            <legend>{{ 'BRANDING.BRANDING_NAME' | translate }}</legend>
            <input
   matInput
   [(ngModel)]="brandingName"
   name="brandingName"
   data-testid="branding-update-name-input"
-  placeholder="Enter branding name"
+  [placeholder]="'BRANDING.BRANDING_NAME_PLACEHOLDER' | translate"
   class="branding-input"
   required
   #brandingNameCtrl="ngModel"
@@ -163,19 +163,19 @@
 
 <!-- Optional error text -->
 <div *ngIf="brandingNameCtrl.invalid && brandingNameCtrl.touched" class="error-text" data-testid="branding-update-name-error">
-  Branding name is required
+  {{ 'BRANDING.BRANDING_NAME_REQUIRED' | translate }}
 </div>
 
            </fieldset> 
 
            <fieldset>
-            <legend>Product Name</legend>
+            <legend>{{ 'BRANDING.PRODUCT_NAME' | translate }}</legend>
            <input
               matInput
               [(ngModel)]="productName"
               name="productName"
               data-testid="branding-update-product-name-input"
-              placeholder="Enter product name"
+              [placeholder]="'BRANDING.PRODUCT_NAME_PLACEHOLDER' | translate"
               class="branding-input"
               required
               #productNameCtrl="ngModel"
@@ -185,7 +185,7 @@
 
             <!-- Optional error text -->
             <div *ngIf="productNameCtrl.invalid && productNameCtrl.touched" class="error-text" data-testid="branding-update-product-name-error">
-              Product name is required
+              {{ 'BRANDING.PRODUCT_NAME_REQUIRED' | translate }}
             </div>
 
            </fieldset> 
@@ -193,13 +193,13 @@
           <!-- Logo Upload -->
 
           <fieldset>
-  <legend>Upload Logo:</legend>
+  <legend>{{ 'BRANDING.UPLOAD_LOGO' | translate }}</legend>
 
   <div class="logo-container">
     <!-- Left side: Logo preview -->
     <div class="logo-preview" *ngIf="logoUrlnew">
       
-        <img [src]="logoUrlnew" alt="Logo" data-testid="branding-update-logo-preview" class="logo-img"  #logoInput />
+        <img [src]="logoUrlnew" [alt]="'BRANDING.LOGO_ALT' | translate" data-testid="branding-update-logo-preview" class="logo-img"  #logoInput />
      
     </div>
 
@@ -207,7 +207,7 @@
     <div class="logo-actions">
       <label for="logo-update" class="upload-btn">
         <lucide-icon [img]="Upload" [size]="16"></lucide-icon>
-        Choose logo
+        {{ 'BRANDING.CHOOSE_LOGO' | translate }}
       </label>
       <input type="file" id="logo-update" data-testid="branding-update-logo-input" accept="image/*" (change)="onLogoUpload($event)" />
       
@@ -225,7 +225,7 @@
           <div class="popup-footer">
             <button mat-raised-button color="primary" data-testid="branding-update-save-btn" (click)="save()">
               <lucide-icon [img]="Save" [size]="16"></lucide-icon>
-              Update
+              {{ 'BRANDING.UPDATE' | translate }}
             </button>
           </div>
         </div>
@@ -236,21 +236,21 @@
     <!-- Shared Favicon editor (used by Add and Update) -->
     <ng-template #faviconEditor let-prefix="prefix">
       <fieldset>
-        <legend>Favicon:</legend>
+        <legend>{{ 'BRANDING.FAVICON' | translate }}</legend>
 
         <div class="favicon-row">
           <div class="favicon-preview" [style.background]="faviconBgColor" [style.color]="faviconTextColor"
-               [attr.data-testid]="'branding-' + prefix + '-favicon-preview'" title="Browser tab icon preview">{{ faviconLetter }}</div>
+               [attr.data-testid]="'branding-' + prefix + '-favicon-preview'" [attr.title]="'BRANDING.FAVICON_PREVIEW' | translate">{{ faviconLetter }}</div>
 
           <div class="favicon-fields">
             <div class="theme-form-group">
-              <label class="theme-label">Title (letter):</label>
+              <label class="theme-label">{{ 'BRANDING.FAVICON_TITLE' | translate }}</label>
               <div class="theme-controls">
                 <input
                   type="text"
                   class="branding-input favicon-title-input"
                   maxlength="1"
-                  placeholder="Auto"
+                  [placeholder]="'BRANDING.FAVICON_AUTO' | translate"
                   [attr.data-testid]="'branding-' + prefix + '-favicon-title-input'"
                   [(ngModel)]="faviconTitle"
                   [ngModelOptions]="{ standalone: true }"
@@ -263,7 +263,7 @@
             </div>
 
             <div class="theme-form-group">
-              <label class="theme-label">Background Color:</label>
+              <label class="theme-label">{{ 'BRANDING.BACKGROUND_COLOR' | translate }}</label>
               <div class="theme-controls">
                 <input
                   type="color"
@@ -279,7 +279,7 @@
             </div>
 
             <div class="theme-form-group">
-              <label class="theme-label">Text Color:</label>
+              <label class="theme-label">{{ 'BRANDING.TEXT_COLOR' | translate }}</label>
               <div class="theme-controls">
                 <input
                   type="color"
@@ -302,17 +302,17 @@
     <ng-template #colorEditor let-prefix="prefix">
       <div class="color-tabs" role="tablist">
         <button type="button" role="tab" class="color-tab" [class.active]="colorTab === 'basic'"
-                [attr.data-testid]="'branding-' + prefix + '-tab-basic'" (click)="colorTab = 'basic'">Basic</button>
+                [attr.data-testid]="'branding-' + prefix + '-tab-basic'" (click)="colorTab = 'basic'">{{ 'BRANDING.TAB_BASIC' | translate }}</button>
         <button type="button" role="tab" class="color-tab" [class.active]="colorTab === 'advanced'"
-                [attr.data-testid]="'branding-' + prefix + '-tab-advanced'" (click)="colorTab = 'advanced'">Advanced</button>
+                [attr.data-testid]="'branding-' + prefix + '-tab-advanced'" (click)="colorTab = 'advanced'">{{ 'BRANDING.TAB_ADVANCED' | translate }}</button>
       </div>
 
       <div *ngFor="let group of (colorTab === 'basic' ? themeGroups : advancedGroups)" class="theme-group">
         <fieldset>
-          <legend>{{ group.group }}</legend>
+          <legend>{{ group.titleKey | translate }}</legend>
 
           <div *ngFor="let themeVar of group.variables" class="theme-form-group">
-            <label class="theme-label" [attr.data-testid]="'branding-' + prefix + '-color-' + themeVar.cssVar.replace('--color-', '') + '-label'">{{ themeVar.label }}:</label>
+            <label class="theme-label" [attr.data-testid]="'branding-' + prefix + '-color-' + themeVar.cssVar.replace('--color-', '') + '-label'">{{ themeVar.labelKey | translate }}:</label>
 
             <div class="theme-controls">
               <input
@@ -339,5 +339,5 @@
   <div class="loader-wrapper">
     <span class="loader"></span>
   </div>
-  <p class="upload-status-text">Saving branding…</p>
+  <p class="upload-status-text">{{ 'BRANDING.SAVING' | translate }}</p>
 </div>
