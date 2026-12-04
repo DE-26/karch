@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   LucideAngularModule, ArrowLeft, Plus
 } from 'lucide-angular';
@@ -23,7 +24,7 @@ interface GroupRow { key: number; name: string; groupField: string; }
 @Component({
   selector: 'app-collections-designer',
   standalone: true,
-  imports: [FormsModule, LucideAngularModule],
+  imports: [FormsModule, LucideAngularModule, TranslateModule],
   templateUrl: './collections-designer.html',
   styleUrl: './collections-designer.scss'
 })
@@ -35,6 +36,12 @@ export class CollectionsDesigner implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly groupDraftStore = inject(CollectionGroupDraftStore);
+  private readonly translate = inject(TranslateService);
+
+  /** Shortcut for translate.instant (used for toasts and formError). */
+  private t(key: string): string {
+    return this.translate.instant(key);
+  }
 
   private keySeq = 0;
   private sortOrder = 10; // collection-level sortOrder (kept from server, default 10 for new)
@@ -75,7 +82,10 @@ export class CollectionsDesigner implements OnInit {
   });
 
   // messages
+  // Client-side validation errors hold translation KEYS (translated in the template with the pipe).
+  // Errors coming from the SERVER are stored as plain text and shown as they are.
   errors = signal<Record<string, string>>({});
+  // already-translated text (can also be a message coming from the server)
   formError = signal('');
 
   ngOnInit(): void {
@@ -130,14 +140,14 @@ export class CollectionsDesigner implements OnInit {
     this.listLoading.set(true);
     this.api.list().subscribe({
       next: list => { this.collections.set(list); this.listLoading.set(false); after?.(); },
-      error: e => { this.listLoading.set(false); this.httpError(e, 'Unable to load collections.'); }
+      error: e => { this.listLoading.set(false); this.httpError(e, this.t('COLLECTIONS_DESIGNER.MESSAGES.LIST_LOAD_FAILED')); }
     });
   }
 
   private loadFields(formName?: string): void {
     this.api.metadataFields(formName).subscribe({
       next: f => this.fields.set(f ?? []),
-      error: e => this.httpError(e, 'Unable to load metadata fields.')
+      error: e => this.httpError(e, this.t('COLLECTIONS_DESIGNER.MESSAGES.FIELDS_LOAD_FAILED'))
     });
   }
 
@@ -149,7 +159,7 @@ export class CollectionsDesigner implements OnInit {
     this.savedSnapshot.set(null);
     this.api.get(c.id).subscribe({
       next: d => { this.apply(d); this.editorLoading.set(false); },
-      error: e => { this.editorLoading.set(false); this.httpError(e, 'Unable to load the collection.'); }
+      error: e => { this.editorLoading.set(false); this.httpError(e, this.t('COLLECTIONS_DESIGNER.MESSAGES.LOAD_FAILED')); }
     });
   }
 
@@ -231,7 +241,7 @@ export class CollectionsDesigner implements OnInit {
   // ---------- validation + save ----------
   private validate(): boolean {
     const e: Record<string, string> = {};
-    if (!this.name().trim()) e['name'] = 'Collection name is required.';
+    if (!this.name().trim()) e['name'] = 'COLLECTIONS_DESIGNER.VALIDATION.NAME_REQUIRED';
     const queryError = this.validateSolrQuery(this.solrQuery());
     if (queryError) e['solrQuery'] = queryError;
 
@@ -239,11 +249,11 @@ export class CollectionsDesigner implements OnInit {
     this.groups().forEach((group, index) => {
       const groupName = group.name.trim();
       const groupField = group.groupField.trim();
-      if (!groupName) e[`g${index}.name`] = 'Grouping level name is required.';
+      if (!groupName) e[`g${index}.name`] = 'COLLECTIONS_DESIGNER.VALIDATION.GROUP_NAME_REQUIRED';
       if (!groupField) {
-        e[`g${index}.field`] = 'Select a grouping field.';
+        e[`g${index}.field`] = 'COLLECTIONS_DESIGNER.VALIDATION.GROUP_FIELD_REQUIRED';
       } else if (seenGroupFields.has(groupField)) {
-        e[`g${index}.field`] = 'This grouping field is already used in another level.';
+        e[`g${index}.field`] = 'COLLECTIONS_DESIGNER.VALIDATION.GROUP_FIELD_DUPLICATE';
       } else {
         seenGroupFields.add(groupField);
       }
@@ -253,13 +263,13 @@ export class CollectionsDesigner implements OnInit {
     return Object.keys(e).length === 0;
   }
 
-  /** Client-side structural checks; the API remains the authority on Solr query validity. */
+  /** Client-side structural checks; the API remains the authority on Solr query validity. Returns a translation KEY (or '' when valid). */
   private validateSolrQuery(value: string): string {
     const query = value.trim();
-    if (!query) return 'Base Solr query is required.';
-    if (/[\r\n\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(query)) return 'Base Solr query contains invalid characters.';
+    if (!query) return 'COLLECTIONS_DESIGNER.VALIDATION.SOLR_REQUIRED';
+    if (/[\r\n\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(query)) return 'COLLECTIONS_DESIGNER.VALIDATION.SOLR_INVALID_CHARS';
     if (!/^Y_METADATA_FORM:"(?:\\.|[^"\\])+"$/.test(query)) {
-      return 'Use the format Y_METADATA_FORM:"Invoices".';
+      return 'COLLECTIONS_DESIGNER.VALIDATION.SOLR_FORMAT';
     }
     let quoted = false;
     let escaped = false;
@@ -270,11 +280,11 @@ export class CollectionsDesigner implements OnInit {
       if (char === '"') { quoted = !quoted; continue; }
       if (quoted) continue;
       if (char === '(') depth++;
-      if (char === ')' && --depth < 0) return 'Base Solr query has an unmatched closing parenthesis.';
+      if (char === ')' && --depth < 0) return 'COLLECTIONS_DESIGNER.VALIDATION.SOLR_UNMATCHED_CLOSE';
     }
-    if (quoted) return 'Base Solr query has an unmatched quote.';
-    if (depth !== 0) return 'Base Solr query has unmatched parentheses.';
-    if (/\b(?:AND|OR|NOT)\s*$/i.test(query) || /:\s*$/.test(query)) return 'Base Solr query appears incomplete.';
+    if (quoted) return 'COLLECTIONS_DESIGNER.VALIDATION.SOLR_UNMATCHED_QUOTE';
+    if (depth !== 0) return 'COLLECTIONS_DESIGNER.VALIDATION.SOLR_UNMATCHED_PARENS';
+    if (/\b(?:AND|OR|NOT)\s*$/i.test(query) || /:\s*$/.test(query)) return 'COLLECTIONS_DESIGNER.VALIDATION.SOLR_INCOMPLETE';
     return '';
   }
 
@@ -296,6 +306,7 @@ export class CollectionsDesigner implements OnInit {
       nodes: [
         ...groupNodes,
         {
+          // data sent to the server (not UI text), so it is NOT translated
           name: 'Documents',
           nodeType: 'DOCUMENTS',
           solrQuery: DEFAULT_NODE_SOLR_QUERY,
@@ -319,7 +330,7 @@ export class CollectionsDesigner implements OnInit {
     request$.subscribe({
       next: res => {
         this.saving.set(false);
-        this.toast.success('Collection saved.');
+        this.toast.success(this.t('COLLECTIONS_DESIGNER.MESSAGES.SAVED'));
         this.savedSnapshot.set(JSON.stringify(body));
         const savedId: number | null = creating ? (res?.id ?? res?.collection?.id ?? null) : id;
         this.isNew.set(false);
@@ -340,12 +351,12 @@ export class CollectionsDesigner implements OnInit {
     this.api.delete(id).subscribe({
       next: () => {
         this.confirmingDelete.set(false);
-        this.toast.success('Collection deleted.');
+        this.toast.success(this.t('COLLECTIONS_DESIGNER.MESSAGES.DELETED'));
         this.selectedId.set(null);
         this.isNew.set(false);
         this.loadList();
       },
-      error: e => { this.confirmingDelete.set(false); this.httpError(e, 'Failed to delete the collection.'); }
+      error: e => { this.confirmingDelete.set(false); this.httpError(e, this.t('COLLECTIONS_DESIGNER.MESSAGES.DELETE_FAILED')); }
     });
   }
 
@@ -358,7 +369,7 @@ export class CollectionsDesigner implements OnInit {
 
   private httpError(e: HttpErrorResponse, fallback: string): void {
     if (e.status === 401) return; // auth interceptor already shows "Session expired"
-    this.toast.error(e.status === 403 ? 'You do not have permission to do this.' : fallback);
+    this.toast.error(e.status === 403 ? this.t('COLLECTIONS_DESIGNER.MESSAGES.NO_PERMISSION') : fallback);
   }
 
   private saveError(e: HttpErrorResponse): void {
@@ -375,7 +386,7 @@ export class CollectionsDesigner implements OnInit {
       ? this.firstMessage(e.error['message']) ?? this.firstMessage(e.error['error'])
       : undefined;
     this.formError.set(
-      unassignedErrors.join(' ') || responseMessage || 'Failed to save the collection.'
+      unassignedErrors.join(' ') || responseMessage || this.t('COLLECTIONS_DESIGNER.MESSAGES.SAVE_FAILED')
     );
   }
 

@@ -2,6 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LucideAngularModule, Plus, Upload, Save, Trash2, X, BookText, Pencil, ArrowUp, ArrowDown } from 'lucide-angular';
 import { forkJoin } from 'rxjs';
 import { ToastService } from '../../../service/ToastService/toast-service';
@@ -31,7 +32,7 @@ interface DictionaryField {
 @Component({
   selector: 'app-metadata-management',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, TranslateModule, LucideAngularModule],
   templateUrl: './metadata-management.html',
   styleUrl: './metadata-management.scss'
 })
@@ -45,6 +46,12 @@ export class MetadataManagement implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly documentService = inject(DocumentService);
+  private readonly translate = inject(TranslateService);
+
+  /** Shortcut for translate.instant — used for toasts and messages built in code. */
+  private t(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params);
+  }
 
   readonly fieldTypes: MetaFieldType[] = ['string', 'date', 'lookup','toggle'];
   readonly sourceTypes: SourceType[] = ['EXCEL', 'DATABASE'];
@@ -60,9 +67,9 @@ export class MetadataManagement implements OnInit {
   fieldStep = signal<1 | 2>(1);
   advancedOpen = signal(false);
   testInput = '';
-  readonly specialChars = [
+  readonly specialChars: { v: string; labelKey?: string }[] = [
     { v: '-' }, { v: '_' }, { v: '?' }, { v: '.' },
-    { v: '@' }, { v: '/' }, { v: ' ', label: 'Space' }, { v: '#' },
+    { v: '@' }, { v: '/' }, { v: ' ', labelKey: 'METADATA_MANAGEMENT.FIELD_MODAL.SPACE' }, { v: '#' },
     { v: '&' }, { v: '+' }, { v: '(' }, { v: ')' }
   ];
 
@@ -143,7 +150,7 @@ export class MetadataManagement implements OnInit {
     this.confirmState.set({
       title: opts.title,
       message: opts.message,
-      confirmLabel: opts.confirmLabel ?? 'Delete',
+      confirmLabel: opts.confirmLabel ?? this.t('COMMON.DELETE'),
       onConfirm: opts.onConfirm
     });
   }
@@ -156,9 +163,10 @@ export class MetadataManagement implements OnInit {
 
   confirmNo(): void { this.confirmState.set(null); }
 
-  private fail(err: any, fallback: string): void {
+  /** `fallbackKey` is a translation key; the backend message is used when there is one. */
+  private fail(err: any, fallbackKey: string): void {
     // 404 / 500 already popped by authInterceptor
-    if (err?.status === 400 || err?.status === 409) this.toast.error(this.api.errorMessage(err, fallback));
+    if (err?.status === 400 || err?.status === 409) this.toast.error(this.api.errorMessage(err, this.t(fallbackKey)));
   }
 
   // =====================================================================
@@ -172,7 +180,7 @@ export class MetadataManagement implements OnInit {
         const found = (list ?? []).find(d => d.formName === keep);
         if (found) { this.selectedDoc.set(this.copyDoc(found)); this.editName = this.toNameInput(found.name); if (openFields) this.view.set('docFields'); }
       },
-      error: e => this.fail(e, 'Failed to load document types')
+      error: e => this.fail(e, 'METADATA_MANAGEMENT.MESSAGES.DOCTYPES_LOAD_FAILED')
     });
   }
 
@@ -248,16 +256,16 @@ export class MetadataManagement implements OnInit {
   saveDocName(): void {
     const d = this.selectedDoc(); if (!d) return;
     if (this.hasDuplicateNameInput(this.editName, d.formName)) {
-      this.toast.warning('A document type with this name already exists');
+      this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.DOCTYPE_EXISTS'));
       return;
     }
     if (!this.canSaveDocName()) {
-      this.toast.warning('Each word must start with a capital letter and words must be separated by underscores (example: Employee_Records)');
+      this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.NAME_FORMAT'));
       return;
     }
     this.api.updateDocumentType(d.formName, { ...d, name: this.toDisplayName(this.editName) }).subscribe({
-      next: () => {this.documentService.clearFieldsCache(); this.toast.success('Document type saved'); this.loadDocTypes(d.formName); },
-      error: e => this.fail(e, 'Failed to save document type')
+      next: () => {this.documentService.clearFieldsCache(); this.toast.success(this.t('METADATA_MANAGEMENT.MESSAGES.DOCTYPE_SAVED')); this.loadDocTypes(d.formName); },
+      error: e => this.fail(e, 'METADATA_MANAGEMENT.MESSAGES.DOCTYPE_SAVE_FAILED')
     });
   }
 
@@ -281,12 +289,12 @@ export class MetadataManagement implements OnInit {
   deactivateDoc(): void {
     const d = this.selectedDoc(); if (!d) return;
     this.askConfirm({
-      title: 'Deactivate document type?',
-      message: `"${d.name}" will be hidden from the list. Existing documents are not deleted.`,
-      confirmLabel: 'Deactivate',
+      title: this.t('METADATA_MANAGEMENT.CONFIRM.DEACTIVATE_TITLE'),
+      message: this.t('METADATA_MANAGEMENT.CONFIRM.DEACTIVATE_MESSAGE', { name: d.name }),
+      confirmLabel: this.t('METADATA_MANAGEMENT.CONFIRM.DEACTIVATE'),
       onConfirm: () => this.api.deactivateDocumentType(d.formName).subscribe({
-        next: r => { this.toast.success(r?.message || 'Deactivated'); this.selectedDoc.set(null); this.view.set('docTypes'); this.loadDocTypes(); },
-        error: e => this.fail(e, 'Failed to deactivate')
+        next: r => { this.toast.success(r?.message || this.t('METADATA_MANAGEMENT.MESSAGES.DEACTIVATED')); this.selectedDoc.set(null); this.view.set('docTypes'); this.loadDocTypes(); },
+        error: e => this.fail(e, 'METADATA_MANAGEMENT.MESSAGES.DEACTIVATE_FAILED')
       })
     });
   }
@@ -296,23 +304,23 @@ export class MetadataManagement implements OnInit {
     const formName = d.formName.trim();
     const name = d.name.trim();
     if (!/^[A-Z][A-Za-z0-9]*(?:_[A-Z][A-Za-z0-9]*)*$/.test(formName)) {
-      this.toast.warning('Each word in Form Name must start with a capital letter and words must be separated by underscores (example: Employee_Records)');
+      this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.FORM_NAME_FORMAT'));
       return;
     }
-    if (formName.length > 32) { this.toast.warning('Form Name must be 32 characters or fewer'); return; }
-    if (!name || name.length > 32) { this.toast.warning('Name is required (max 32 characters)'); return; }
+    if (formName.length > 32) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.FORM_NAME_MAX')); return; }
+    if (!name || name.length > 32) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.NAME_REQUIRED_MAX')); return; }
     if (this.hasDuplicateNameInput(formName)) {
-      this.toast.warning('A document type with this name already exists');
+      this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.DOCTYPE_EXISTS'));
       return;
     }
-    if (!d.fields.length) { this.toast.warning('Add at least one metadata field'); return; }
+    if (!d.fields.length) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.ADD_ONE_FIELD')); return; }
     this.api.createDocumentType({ ...d, formName, name }).subscribe({
       next: () => {this.documentService.clearFieldsCache();
-        this.toast.success('Document type created');
+        this.toast.success(this.t('METADATA_MANAGEMENT.MESSAGES.DOCTYPE_CREATED'));
         this.draft.set(null);
         this.loadDocTypes(formName, true);
       },
-      error: e => this.fail(e, 'Failed to create document type')
+      error: e => this.fail(e, 'METADATA_MANAGEMENT.MESSAGES.DOCTYPE_CREATE_FAILED')
     });
   }
 
@@ -401,12 +409,12 @@ export class MetadataManagement implements OnInit {
   nextFieldStep(): void {
     const e = this.fieldEdit(); if (!e) return;
     const f = e.f;
-    if (!f.fieldLabel.trim() || !f.fieldName.trim()) { this.toast.warning('Field label and field name are required'); return; }
-    if (!this.isValidFieldName(f.fieldName)) { this.toast.warning('Field name: each word must start with a capital letter and words must be separated by underscores (example: Contract_Number)'); return; }
+    if (!f.fieldLabel.trim() || !f.fieldName.trim()) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.FIELD_REQUIRED')); return; }
+    if (!this.isValidFieldName(f.fieldName)) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.FIELD_NAME_FORMAT')); return; }
     if (this.hasDuplicateField('fieldLabel') || this.hasDuplicateField('fieldName')) return;
-    if (f.fieldType === 'lookup' && !f.lookupType?.trim()) { this.toast.warning('Select a reference for the lookup field'); return; }
-    if (f.fieldType === 'lookup' && this.childEnabled() && !f.childFieldName) { this.toast.warning('Select the child field'); return; }
-    if (f.fieldType === 'toggle' && (!f.onLabel?.trim() || !f.offLabel?.trim())) { this.toast.warning('Enter the ON and OFF labels for the toggle'); return; }
+    if (f.fieldType === 'lookup' && !f.lookupType?.trim()) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.SELECT_REFERENCE')); return; }
+    if (f.fieldType === 'lookup' && this.childEnabled() && !f.childFieldName) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.SELECT_CHILD')); return; }
+    if (f.fieldType === 'toggle' && (!f.onLabel?.trim() || !f.offLabel?.trim())) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.TOGGLE_LABELS')); return; }
     this.fieldStep.set(2);
   }
 
@@ -447,29 +455,31 @@ export class MetadataManagement implements OnInit {
     return f.required ? `^${core}$` : `^(?:${core})?$`;
   }
 
+  // NOTE: regexError / step2Error / testResult are called from the template, so their
+  // translated messages update automatically when the language changes.
   regexError(f: MetaField): string {
     const rx = this.buildRegex(f);
-    if (!rx) return f.rules?.enabled && f.rules.mode === 'custom' ? 'Enter a regex pattern' : '';
-    try { new RegExp(rx); return ''; } catch { return 'Invalid regular expression'; }
+    if (!rx) return f.rules?.enabled && f.rules.mode === 'custom' ? this.t('METADATA_MANAGEMENT.VALIDATION.ENTER_REGEX') : '';
+    try { new RegExp(rx); return ''; } catch { return this.t('METADATA_MANAGEMENT.VALIDATION.INVALID_REGEX'); }
   }
 
   step2Error(f: MetaField): string {
     if (f.fieldType !== 'string') return '';
     if (!this.lengthsLocked(f)) {
       const min = this.num(f.minLen), max = this.num(f.maxLen);
-      if (min === null) return 'Minimum length is required';
-      if (max === null) return 'Maximum length is required';
-      if (min < 0) return 'Minimum cannot be negative';
-      if (max < 1) return 'Maximum must be at least 1';
-      if (min > max) return 'Minimum cannot be greater than maximum';
+      if (min === null) return this.t('METADATA_MANAGEMENT.VALIDATION.MIN_REQUIRED');
+      if (max === null) return this.t('METADATA_MANAGEMENT.VALIDATION.MAX_REQUIRED');
+      if (min < 0) return this.t('METADATA_MANAGEMENT.VALIDATION.MIN_NEGATIVE');
+      if (max < 1) return this.t('METADATA_MANAGEMENT.VALIDATION.MAX_AT_LEAST_ONE');
+      if (min > max) return this.t('METADATA_MANAGEMENT.VALIDATION.MIN_GT_MAX');
     }
     const regexErr = this.regexError(f);
     if (regexErr) return regexErr;
     const rx = this.buildRegex(f);
     if (rx) {
       const empty = this.acceptsEmpty(rx);
-      if (f.required && empty) return 'This regex accepts an empty value, but the field is required';
-      if (!f.required && !empty) return 'This regex needs a value, so the field is required. Tick "Required field" or allow empty with ^(?:...)?$';
+      if (f.required && empty) return this.t('METADATA_MANAGEMENT.VALIDATION.REGEX_EMPTY_REQUIRED');
+      if (!f.required && !empty) return this.t('METADATA_MANAGEMENT.VALIDATION.REGEX_NEEDS_VALUE');
     }
     return '';
   }
@@ -489,15 +499,15 @@ export class MetadataManagement implements OnInit {
     if (!v) return null;
     const rx = this.buildRegex(f);
     if (rx) {
-      try { if (!new RegExp(rx).test(v)) return { ok: false, msg: 'Value does not match the pattern' }; }
-      catch { return { ok: false, msg: 'Invalid regular expression' }; }
+      try { if (!new RegExp(rx).test(v)) return { ok: false, msg: this.t('METADATA_MANAGEMENT.VALIDATION.NO_MATCH') }; }
+      catch { return { ok: false, msg: this.t('METADATA_MANAGEMENT.VALIDATION.INVALID_REGEX') }; }
     }
-    return { ok: true, msg: 'Value matches your rules' };
+    return { ok: true, msg: this.t('METADATA_MANAGEMENT.VALIDATION.MATCHES') };
   }
 
   copyRegex(f: MetaField): void {
     const rx = this.buildRegex(f); if (!rx) return;
-    navigator.clipboard?.writeText(rx).then(() => this.toast.success('Regex copied'), () => {});
+    navigator.clipboard?.writeText(rx).then(() => this.toast.success(this.t('METADATA_MANAGEMENT.MESSAGES.REGEX_COPIED')), () => {});
   }
 
   // ----- "Metadata Dictionary" of the Add Field popup: reuse a field that already exists in another document type -----
@@ -595,11 +605,11 @@ export class MetadataManagement implements OnInit {
   saveField(): void {
     const e = this.fieldEdit(); if (!e) return;
     const f = e.f;
-    if (!f.fieldLabel.trim() || !f.fieldName.trim()) { this.toast.warning('Field label and field name are required'); return; }
-    if (!this.isValidFieldName(f.fieldName)) { this.toast.warning('Field name: each word must start with a capital letter and words must be separated by underscores (example: Contract_Number)'); return; }
+    if (!f.fieldLabel.trim() || !f.fieldName.trim()) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.FIELD_REQUIRED')); return; }
+    if (!this.isValidFieldName(f.fieldName)) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.FIELD_NAME_FORMAT')); return; }
     if (this.hasDuplicateField('fieldLabel') || this.hasDuplicateField('fieldName')) return;
-    if (f.fieldType === 'lookup' && !f.lookupType?.trim()) { this.toast.warning('Select a reference for the lookup field'); return; }
-    if (f.fieldType === 'lookup' && this.childEnabled() && !f.childFieldName) { this.toast.warning('Select the child field'); return; }
+    if (f.fieldType === 'lookup' && !f.lookupType?.trim()) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.SELECT_REFERENCE')); return; }
+    if (f.fieldType === 'lookup' && this.childEnabled() && !f.childFieldName) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.SELECT_CHILD')); return; }
     const err = this.step2Error(f);
     if (err) { this.toast.warning(err); return; }
 
@@ -647,11 +657,11 @@ export class MetadataManagement implements OnInit {
 
   removeField(t: FieldTarget, i: number): void {
     const list = this.fieldsOf(t);
-    if (t === 'doc' && list.length <= 1) { this.toast.warning('A document type needs at least one field'); return; }
+    if (t === 'doc' && list.length <= 1) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.ONE_FIELD_MIN')); return; }
     this.askConfirm({
-      title: 'Remove field?',
-      message: `"${list[i].fieldLabel}" will be removed from this document type.`,
-      confirmLabel: 'Remove',
+      title: this.t('METADATA_MANAGEMENT.CONFIRM.REMOVE_FIELD_TITLE'),
+      message: this.t('METADATA_MANAGEMENT.CONFIRM.REMOVE_FIELD_MESSAGE', { label: list[i].fieldLabel }),
+      confirmLabel: this.t('METADATA_MANAGEMENT.CONFIRM.REMOVE'),
       onConfirm: () => this.applyFields(t, this.renumber(list.filter((_, idx) => idx !== i).map(x => x.childFieldName === list[i].fieldName ? { ...x, childFieldName: undefined } : x)))
     });
   }
@@ -673,7 +683,7 @@ export class MetadataManagement implements OnInit {
           }
         });
       },
-      error: e => this.fail(e, 'Failed to load reference data')
+      error: e => this.fail(e, 'METADATA_MANAGEMENT.MESSAGES.REF_LOAD_FAILED')
     });
   }
 
@@ -700,12 +710,12 @@ export class MetadataManagement implements OnInit {
     const key = isDb ? 'key' : r.keyColumn.trim();
     const display = isDb ? 'value' : r.displayColumn.trim();
 
-    if (!name) { this.toast.warning('Reference name is required'); return; }
-    if (!r.description?.trim()) { this.toast.warning('Description is required'); return; }
-    if (!key) { this.toast.warning('Key column is required'); return; }
-    if (!display) { this.toast.warning('Display column is required'); return; }
+    if (!name) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.REF_NAME_REQUIRED')); return; }
+    if (!r.description?.trim()) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.DESCRIPTION_REQUIRED')); return; }
+    if (!key) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.KEY_COLUMN_REQUIRED')); return; }
+    if (!display) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.DISPLAY_COLUMN_REQUIRED')); return; }
     if (this.refList().some(x => x.name.toLowerCase() === name.toLowerCase())) {
-      this.toast.warning(`"${name}" already exists`); return;
+      this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.REF_EXISTS', { name })); return;
     }
 
     this.api.createReferenceData({
@@ -713,12 +723,12 @@ export class MetadataManagement implements OnInit {
       keyColumn: key, displayColumn: display
     }).subscribe({
       next: saved => {
-        this.toast.success('Reference data created');
+        this.toast.success(this.t('METADATA_MANAGEMENT.MESSAGES.REF_CREATED'));
         this.refEditing.set(null);
         this.loadRefList();
         this.openRef(saved);
       },
-      error: e => this.fail(e, 'Failed to create reference data')
+      error: e => this.fail(e, 'METADATA_MANAGEMENT.MESSAGES.REF_CREATE_FAILED')
     });
   }
 
@@ -743,11 +753,14 @@ export class MetadataManagement implements OnInit {
         this.columns.set((cols ?? []).sort((a, b) => a.displayOrder - b.displayOrder));
         this.values.set(vals ?? []);
       },
-      error: e => this.fail(e, 'Failed to load reference data details')
+      error: e => this.fail(e, 'METADATA_MANAGEMENT.MESSAGES.REF_DETAIL_FAILED')
     });
   }
 
-  fileInfo(): string { return `${this.columns().length} columns | ${this.values().length} rows`; }
+  // called from the template, so it updates automatically when the language changes
+  fileInfo(): string {
+    return this.t('METADATA_MANAGEMENT.REFERENCE.FILE_INFO', { columns: this.columns().length, rows: this.values().length });
+  }
 
   onFileSelected(ev: Event): void {
     const r = this.selectedRef();
@@ -755,46 +768,46 @@ export class MetadataManagement implements OnInit {
     const file = input.files?.[0];
     input.value = '';
     if (!r?.id || !file) return;
-    if (!/\.(xlsx|xls)$/i.test(file.name)) { this.toast.warning('Please choose an .xlsx or .xls file'); return; }
+    if (!/\.(xlsx|xls)$/i.test(file.name)) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.FILE_TYPE')); return; }
     this.uploading.set(true);
     this.api.uploadExcel(r.id, file).subscribe({
       next: res => {
         this.documentService.clearFieldsCache();
         this.uploading.set(false);
-        this.toast.success(`Imported ${res.imported} rows (${res.inserted} new, ${res.updated} updated)`);
+        this.toast.success(this.t('METADATA_MANAGEMENT.MESSAGES.IMPORTED', { imported: res.imported, inserted: res.inserted, updated: res.updated }));
         this.reloadRefDetail();
       },
-      error: e => { this.uploading.set(false); this.fail(e, 'Excel import failed'); }
+      error: e => { this.uploading.set(false); this.fail(e, 'METADATA_MANAGEMENT.MESSAGES.IMPORT_FAILED'); }
     });
   }
 
   saveConfig(): void {
     const r = this.selectedRef(); if (!r?.id) return;
-    if (!this.cfgKey.trim() || !this.cfgDisplay.trim()) { this.toast.warning('Key column and display column are required'); return; }
+    if (!this.cfgKey.trim() || !this.cfgDisplay.trim()) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.COLUMNS_REQUIRED')); return; }
     const body: ReferenceData = { ...r, keyColumn: this.cfgKey.trim(), displayColumn: this.cfgDisplay.trim() };
     this.api.updateReferenceData(r.id, body).subscribe({
       next: saved => {
         this.documentService.clearFieldsCache();
         this.selectedRef.set({ ...r, ...saved });
-        const done = () => { this.toast.success('Configuration saved'); this.loadRefList(); };
+        const done = () => { this.toast.success(this.t('METADATA_MANAGEMENT.MESSAGES.CONFIG_SAVED')); this.loadRefList(); };
         if (!this.columns().length) { done(); return; }
         this.api.saveColumns(r.id!, this.columns()).subscribe({
           next: () => { done(); this.reloadRefDetail(); },
-          error: e => this.fail(e, 'Failed to save columns')
+          error: e => this.fail(e, 'METADATA_MANAGEMENT.MESSAGES.COLUMNS_SAVE_FAILED')
         });
       },
-      error: e => this.fail(e, 'Failed to save configuration')
+      error: e => this.fail(e, 'METADATA_MANAGEMENT.MESSAGES.CONFIG_SAVE_FAILED')
     });
   }
 
   deleteRef(): void {
     const r = this.selectedRef(); if (!r?.id) return;
     this.askConfirm({
-      title: 'Delete reference data?',
-      message: `"${r.name}" and all its values will be permanently deleted.`,
+      title: this.t('METADATA_MANAGEMENT.CONFIRM.DELETE_REF_TITLE'),
+      message: this.t('METADATA_MANAGEMENT.CONFIRM.DELETE_REF_MESSAGE', { name: r.name }),
       onConfirm: () => this.api.deleteReferenceData(r.id!).subscribe({
-        next: res => {this.documentService.clearFieldsCache(); this.toast.success(res?.message || 'Deleted'); this.showRefList(); },
-        error: e => this.fail(e, 'Failed to delete')
+        next: res => {this.documentService.clearFieldsCache(); this.toast.success(res?.message || this.t('METADATA_MANAGEMENT.MESSAGES.DELETED')); this.showRefList(); },
+        error: e => this.fail(e, 'METADATA_MANAGEMENT.MESSAGES.DELETE_FAILED')
       })
     });
   }
@@ -821,8 +834,8 @@ export class MetadataManagement implements OnInit {
     if (!r?.id || !v) return;
     const key = v.lookupKey.trim();
     const display = v.displayValue.trim();
-    if (!key || !display) { this.toast.warning('Key and display value are required'); return; }
-    if (this.hasDuplicateKey(v)) { this.toast.warning(`Key "${key}" already exists`); return; }
+    if (!key || !display) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.VALUE_REQUIRED')); return; }
+    if (this.hasDuplicateKey(v)) { this.toast.warning(this.t('METADATA_MANAGEMENT.MESSAGES.KEY_EXISTS', { key })); return; }
 
     // rowData is a JSON STRING built from the reference's key/display columns
     const row = { ...this.api.parseRowData(v), [r.keyColumn]: key, [r.displayColumn]: display };
@@ -831,12 +844,12 @@ export class MetadataManagement implements OnInit {
     const req = v.id ? this.api.updateValue(r.id, v.id, body) : this.api.createValue(r.id, body);
     req.subscribe({
       next: () => {
-        this.toast.success('Value saved');
+        this.toast.success(this.t('METADATA_MANAGEMENT.MESSAGES.VALUE_SAVED'));
         this.valueEditing.set(null);
         this.reloadRefDetail();
         this.loadRefList();
       },
-      error: e => this.fail(e, 'Failed to save value')
+      error: e => this.fail(e, 'METADATA_MANAGEMENT.MESSAGES.VALUE_SAVE_FAILED')
     });
   }
 
@@ -844,11 +857,11 @@ export class MetadataManagement implements OnInit {
     const r = this.selectedRef();
     if (!r?.id || !v.id) return;
     this.askConfirm({
-      title: 'Delete value?',
-      message: `"${v.displayValue}" (${v.lookupKey}) will be permanently deleted.`,
+      title: this.t('METADATA_MANAGEMENT.CONFIRM.DELETE_VALUE_TITLE'),
+      message: this.t('METADATA_MANAGEMENT.CONFIRM.DELETE_VALUE_MESSAGE', { display: v.displayValue, key: v.lookupKey }),
       onConfirm: () => this.api.deleteValue(r.id!, v.id!).subscribe({
-        next: () => { this.toast.success('Value deleted'); this.reloadRefDetail(); this.loadRefList(); },
-        error: e => this.fail(e, 'Failed to delete value')
+        next: () => { this.toast.success(this.t('METADATA_MANAGEMENT.MESSAGES.VALUE_DELETED')); this.reloadRefDetail(); this.loadRefList(); },
+        error: e => this.fail(e, 'METADATA_MANAGEMENT.MESSAGES.VALUE_DELETE_FAILED')
       })
     });
   }

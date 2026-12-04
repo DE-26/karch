@@ -1,5 +1,4 @@
 
-
 <div class="search-container">
   <div class="search-page">
 
@@ -28,10 +27,10 @@
         </div>
 
         <div class="hero-links">
-          <span>Docs</span>
-          <span>Images</span>
-          <span>Users</span>
-          <span>Settings</span>
+          <span>{{ 'SEARCH_PAGE.HERO.DOCS' | translate }}</span>
+          <span>{{ 'SEARCH_PAGE.HERO.IMAGES' | translate }}</span>
+          <span>{{ 'SEARCH_PAGE.HERO.USERS' | translate }}</span>
+          <span>{{ 'TOPBAR.SETTINGS' | translate }}</span>
         </div>
 
       </div>
@@ -44,15 +43,15 @@
           type="text"
           [(ngModel)]="searchText"
           (keydown.enter)="runSmartSearch()"
-          placeholder="Search all documents, tags, or team members..."
+          [placeholder]="'SEARCH_PAGE.HERO.PLACEHOLDER' | translate"
           maxlength="256"
-          aria-label="Search all documents">
+          [attr.aria-label]="'SEARCH_PAGE.HERO.SEARCH_LABEL' | translate">
 
         <button
           type="button"
           class="hero-filter"
           (click)="toggleAdvanced()"
-          aria-label="Advanced search">
+          [attr.aria-label]="'RECORDS.ADVANCED.TITLE' | translate">
           <lucide-icon [img]="SlidersHorizontal" [size]="21"></lucide-icon>
         </button>
 
@@ -64,14 +63,14 @@
           type="button"
           class="hero-primary-btn"
           (click)="runSmartSearch()">
-          DMS Search
+          {{ 'SEARCH_PAGE.HERO.PRIMARY' | translate }}
         </button>
 
         <button
           type="button"
           class="hero-secondary-btn"
           (click)="searchText.set('')">
-          I'm Feeling Organized
+          {{ 'SEARCH_PAGE.HERO.SECONDARY' | translate }}
         </button>
 
       </div>
@@ -93,10 +92,10 @@
       <div class="advanced-panel-header">
 
         <div>
-          <span class="advanced-eyebrow">Filters</span>
-          <h3>Advanced search</h3>
+          <span class="advanced-eyebrow">{{ 'SEARCH_PAGE.ADVANCED.EYEBROW' | translate }}</span>
+          <h3>{{ 'RECORDS.ADVANCED.TITLE' | translate }}</h3>
           <p>
-            Refine your search using document metadata and content.
+            {{ 'SEARCH_PAGE.ADVANCED.SUBTITLE' | translate }}
           </p>
         </div>
 
@@ -104,7 +103,7 @@
           type="button"
           class="clear-all-btn"
           (click)="clearAll()">
-          Clear all
+          {{ 'RECORDS.ADVANCED.CLEAR_ALL' | translate }}
         </button>
 
       </div>
@@ -113,25 +112,25 @@
       <div class="advanced-grid">
 
         <div class="field">
-          <label>Doc name</label>
+          <label>{{ 'RECORDS.FILTERS.DOC_NAME' | translate }}</label>
 
           <input
             type="text"
             [(ngModel)]="docNameFilter"
-            placeholder="Search document name">
+            [placeholder]="'RECORDS.FILTERS.DOC_NAME_PLACEHOLDER' | translate">
         </div>
 
         <div class="field">
-          <label>Filed by</label>
+          <label>{{ 'RECORDS.FILTERS.FILED_BY' | translate }}</label>
 
           <input
             type="text"
             [(ngModel)]="filedByFilter"
-            placeholder="Search filer / assignee">
+            [placeholder]="'RECORDS.FILTERS.FILED_BY_PLACEHOLDER' | translate">
         </div>
 
         <div class="field">
-          <label>Date from</label>
+          <label>{{ 'RECORDS.FILTERS.DATE_FROM' | translate }}</label>
 
           <input
             type="date"
@@ -139,7 +138,7 @@
         </div>
 
         <div class="field">
-          <label>Date to</label>
+          <label>{{ 'RECORDS.FILTERS.DATE_TO' | translate }}</label>
 
           <input
             type="date"
@@ -149,20 +148,20 @@
       </div>
 
       <p class="hint">
-        Leave either side blank for an open date range.
+        {{ 'SEARCH_PAGE.ADVANCED.DATE_HINT' | translate }}
       </p>
 
 
       <div class="advanced-grid two-col">
 
         <div class="field">
-          <label>Document type</label>
+          <label>{{ 'RECORDS.FILTERS.DOC_TYPE' | translate }}</label>
 
           <select
             [ngModel]="selectedDocType()"
             (ngModelChange)="onDocTypeChange($event)">
 
-            <option value="">Any document type</option>
+            <option value="">{{ 'RECORDS.FILTERS.ANY_DOC_TYPE' | translate }}</option>
 
             @for (dt of documentTypes(); track dt.id) {
               <option [value]="dt.id">
@@ -175,18 +174,18 @@
 
 
         <div class="field">
-          <label>Document contents</label>
+          <label>{{ 'RECORDS.FILTERS.CONTENTS' | translate }}</label>
 
           <input
             type="text"
             [(ngModel)]="documentContents"
-            placeholder="Search OCR / document body text...">
+            [placeholder]="'RECORDS.FILTERS.CONTENTS_PLACEHOLDER' | translate">
         </div>
 
       </div>
 
       <p class="hint">
-        Select a document type to reveal its specific metadata fields.
+        {{ 'SEARCH_PAGE.ADVANCED.TYPE_HINT' | translate }}
       </p>
 
 
@@ -198,7 +197,7 @@
 
         <div class="doctype-fieldset">
           <p class="loading-fields">
-            Loading fields...
+            {{ 'RECORDS.FIELDS.LOADING' | translate }}
           </p>
         </div>
 
@@ -206,7 +205,7 @@
 
         <div class="doctype-fieldset">
 
-          <h4>Document type fields</h4>
+          <h4>{{ 'RECORDS.FILTERS.DOC_TYPE_FIELDS' | translate }}</h4>
 
           <div class="advanced-grid three-col">
 
@@ -227,7 +226,7 @@
                       [ngModel]="dynamicFieldValues[f.fieldName]"
                       (input)="onFieldInput(f.fieldName, $event)"
                       (focus)="onFieldFocus(f.fieldName)"
-                      [placeholder]="'Search ' + f.label"
+                      [placeholder]="'RECORDS.FILTERS.SEARCH_FIELD_PLACEHOLDER' | translate: { label: f.label }"
                       autocomplete="off">
 
                     @if (openFieldDropdown === f.fieldName) {
@@ -252,7 +251,7 @@
                         } @else {
 
                           <div class="combo-empty">
-                            No matches
+                            {{ 'RECORDS.FILTERS.NO_MATCHES' | translate }}
                           </div>
 
                         }
@@ -283,7 +282,7 @@
                   <input
                     type="text"
                     [(ngModel)]="dynamicFieldValues[f.fieldName]"
-                    [placeholder]="'Search ' + f.label">
+                    [placeholder]="'RECORDS.FILTERS.SEARCH_FIELD_PLACEHOLDER' | translate: { label: f.label }">
 
                 }
 
@@ -304,14 +303,14 @@
           type="button"
           class="btn-apply"
           (click)="applyFilters()">
-          Apply filters
+          {{ 'RECORDS.ADVANCED.APPLY' | translate }}
         </button>
 
         <button
           type="button"
           class="btn-reset"
           (click)="resetAdvanced()">
-          Reset
+          {{ 'SEARCH_PAGE.ADVANCED.RESET' | translate }}
         </button>
 
       </div>
@@ -333,24 +332,18 @@
 
         <div>
           @if (!advancedOpen()) {
-            <a class="back-link" (click)="goBack()">← Back to search</a>
+            <a class="back-link" (click)="goBack()">{{ 'SEARCH_PAGE.RESULTS.BACK' | translate }}</a>
           }
           
-          <h2 style="margin: 0; font-size: 20px; font-weight: 700;">Search results</h2>
-          <p class="results-count">
-            Showing
-            <strong>{{ records().length }}</strong>
-            of
-            <strong>{{ totalRecords() }}</strong>
-            records
-          </p>
+          <h2 style="margin: 0; font-size: 20px; font-weight: 700;">{{ 'SEARCH_PAGE.RESULTS.TITLE' | translate }}</h2>
+          <p class="results-count" [innerHTML]="'SEARCH_PAGE.RESULTS.COUNT' | translate: { shown: records().length, total: totalRecords() }"></p>
         </div>
 
         <button
           type="button"
           class="results-clear"
           (click)="resetAdvanced()">
-          New search
+          {{ 'SEARCH_PAGE.RESULTS.NEW_SEARCH' | translate }}
         </button>
 
       </div>
@@ -360,17 +353,17 @@
         <div class="table-scroll">
           <table class="records-table">
           <caption class="visually-hidden">
-              Search
+              {{ 'SEARCH_PAGE.RESULTS.CAPTION' | translate }}
           </caption>
             <thead>
               <tr>
-                <th><button type="button" class="table-sort" (click)="toggleSort('title')">Title {{ sortIndicator('title') }}</button></th>
-                <th><button type="button" class="table-sort" (click)="toggleSort('type')">Type {{ sortIndicator('type') }}</button></th>
-                <th><button type="button" class="table-sort" (click)="toggleSort('status')">Status {{ sortIndicator('status') }}</button></th>
-                <th><button type="button" class="table-sort" (click)="toggleSort('filedByName')">Filed by {{ sortIndicator('filedByName') }}</button></th>
-                <th><button type="button" class="table-sort" (click)="toggleSort('filingDate')">Filing date {{ sortIndicator('filingDate') }}</button></th>
-                <th><button type="button" class="table-sort" (click)="toggleSort('confidence')">Filing Health {{ sortIndicator('confidence') }}</button></th>
-                <th>Download</th>
+                <th><button type="button" class="table-sort" (click)="toggleSort('title')">{{ 'RECORDS.TABLE.TITLE' | translate }} {{ sortIndicator('title') }}</button></th>
+                <th><button type="button" class="table-sort" (click)="toggleSort('type')">{{ 'RECORDS.TABLE.TYPE' | translate }} {{ sortIndicator('type') }}</button></th>
+                <th><button type="button" class="table-sort" (click)="toggleSort('status')">{{ 'RECORDS.TABLE.STATUS' | translate }} {{ sortIndicator('status') }}</button></th>
+                <th><button type="button" class="table-sort" (click)="toggleSort('filedByName')">{{ 'RECORDS.TABLE.FILED_BY' | translate }} {{ sortIndicator('filedByName') }}</button></th>
+                <th><button type="button" class="table-sort" (click)="toggleSort('filingDate')">{{ 'RECORDS.TABLE.FILING_DATE' | translate }} {{ sortIndicator('filingDate') }}</button></th>
+                <th><button type="button" class="table-sort" (click)="toggleSort('confidence')">{{ 'RECORDS.TABLE.FILING_HEALTH' | translate }} {{ sortIndicator('confidence') }}</button></th>
+                <th>{{ 'RECORDS.TABLE.DOWNLOAD' | translate }}</th>
               </tr>
             </thead>
 
@@ -381,7 +374,7 @@
                 <tr>
                   <td colspan="7" class="loading-row">
                     <span class="loading-spinner"></span>
-                    Loading records...
+                    {{ 'RECORDS.TABLE.LOADING' | translate }}
                   </td>
                 </tr>
 
@@ -389,7 +382,7 @@
 
                 <tr>
                   <td colspan="7" class="empty-row">
-                    No records found.
+                    {{ 'RECORDS.TABLE.EMPTY' | translate }}
                   </td>
                 </tr>
 
@@ -430,7 +423,7 @@
                         class="status-pill pill-success"
                         [class.pill-ai-indexed]="row.status === 'AI Indexed'"
                       >
-                        {{ row.status }}
+                        {{ (row.status === 'AI Indexed' ? 'RECORDS.STATUS.AI_INDEXED' : 'RECORDS.STATUS.MANUAL_INDEX') | translate }}
                       </span>
 
                     </td>
@@ -471,7 +464,7 @@
                       <button
                         type="button"
                         class="download-btn"
-                        title="Download record"
+                        [title]="'RECORDS.TABLE.DOWNLOAD_RECORD' | translate"
                         (click)="$event.stopPropagation(); downloadRecord(row)">
                         <lucide-icon [img]="Download" [size]="20"></lucide-icon>
                       </button>
@@ -491,7 +484,7 @@
         <div class="table-footer">
 
           <span class="showing-text">
-            Showing {{ records().length }} of {{ totalRecords() }}
+            {{ 'SEARCH_PAGE.RESULTS.SHOWING' | translate: { shown: records().length, total: totalRecords() } }}
           </span>
 
           <div class="pagination">
@@ -507,7 +500,7 @@
                 [size]="14">
               </lucide-icon>
 
-              Prev
+              {{ 'RECORDS.RESULTS.PREV' | translate }}
 
             </button>
 
@@ -521,7 +514,7 @@
               [disabled]="currentPage() === totalPages"
               (click)="nextPage()">
 
-              Next
+              {{ 'COMMON.NEXT' | translate }}
 
               <lucide-icon
                 [img]="ChevronRight"

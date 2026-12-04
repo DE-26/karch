@@ -1,9 +1,9 @@
 <div class="designer-page" data-testid="collections-designer-page">
   <div class="designer-header" data-testid="collections-designer-header">
-    <a class="back-link" (click)="goBack()" data-testid="collections-designer-back-link">← Back to settings</a>
+    <a class="back-link" (click)="goBack()" data-testid="collections-designer-back-link">{{ 'COLLECTIONS_DESIGNER.BACK' | translate }}</a>
     <div>
-      <h2 data-testid="collections-designer-title">Collections Designer</h2>
-      <p class="subtitle" data-testid="collections-designer-subtitle">Create and manage virtual collections and hierarchies.</p>
+      <h2 data-testid="collections-designer-title">{{ 'COLLECTIONS_DESIGNER.TITLE' | translate }}</h2>
+      <p class="subtitle" data-testid="collections-designer-subtitle">{{ 'COLLECTIONS_DESIGNER.SUBTITLE' | translate }}</p>
     </div>
   </div>
 
@@ -12,9 +12,9 @@
     <!-- LEFT: collection selector -->
     <aside class="list-panel" data-testid="collections-designer-list-panel">
       <div class="panel-head">
-        <h3 data-testid="collections-designer-list-title">Virtual collections</h3>
+        <h3 data-testid="collections-designer-list-title">{{ 'COLLECTIONS_DESIGNER.LIST_TITLE' | translate }}</h3>
         <button class="btn btn-primary btn-sm" type="button" (click)="newCollection()" data-testid="collections-designer-new-btn">
-          <lucide-icon [img]="Plus" [size]="14"></lucide-icon> New
+          <lucide-icon [img]="Plus" [size]="14"></lucide-icon> {{ 'COLLECTIONS_DESIGNER.NEW' | translate }}
         </button>
       </div>
 
@@ -25,25 +25,25 @@
             @if (c.description) { <span class="li-desc" [attr.data-testid]="'collections-designer-list-item-desc-' + c.id">{{ c.description }}</span> }
           </button>
         } @empty {
-          @if (!listLoading()) { <p class="empty" data-testid="collections-designer-list-empty">No collections yet. Click “New”.</p> }
+          @if (!listLoading()) { <p class="empty" data-testid="collections-designer-list-empty">{{ 'COLLECTIONS_DESIGNER.EMPTY' | translate }}</p> }
         }
-        @if (listLoading()) { <p class="empty" data-testid="collections-designer-list-loading">Loading…</p> }
+        @if (listLoading()) { <p class="empty" data-testid="collections-designer-list-loading">{{ 'COLLECTIONS_DESIGNER.LOADING' | translate }}</p> }
       </div>
     </aside>
 
     <!-- RIGHT: editor -->
     <section class="editor-panel" data-testid="collections-designer-editor-panel">
       @if (!editorOpen()) {
-        <div class="placeholder" data-testid="collections-designer-placeholder">Select a collection, or click “New” to create one.</div>
+        <div class="placeholder" data-testid="collections-designer-placeholder">{{ 'COLLECTIONS_DESIGNER.PLACEHOLDER' | translate }}</div>
       } @else {
         <div class="editor-head" data-testid="collections-designer-editor-head">
-          <h3 data-testid="collections-designer-editor-title">{{ isNew() ? 'New collection' : 'Edit collection - ' + name() }}</h3>
+          <h3 data-testid="collections-designer-editor-title">{{ isNew() ? ('COLLECTIONS_DESIGNER.NEW_COLLECTION' | translate) : ('COLLECTIONS_DESIGNER.EDIT_COLLECTION' | translate: { name: name() }) }}</h3>
           <div class="head-actions" data-testid="collections-designer-head-actions">
             @if (!isNew()) {
-              <button class="btn btn-danger btn-sm" type="button" (click)="confirmingDelete.set(true)" data-testid="collections-designer-delete-btn">Delete</button>
+              <button class="btn btn-danger btn-sm" type="button" (click)="confirmingDelete.set(true)" data-testid="collections-designer-delete-btn">{{ 'COMMON.DELETE' | translate }}</button>
             }
             <button class="btn btn-primary btn-sm" type="button" data-testid="collections-designer-save-btn" [disabled]="saving() || editorLoading() || (!isNew() && !hasChanges())" (click)="save()">
-              {{ saving() ? 'Saving…' : (isNew() ? 'Save' : 'Save changes') }}
+              {{ (saving() ? 'COLLECTIONS_DESIGNER.SAVING' : (isNew() ? 'COMMON.SAVE' : 'COLLECTIONS_DESIGNER.SAVE_CHANGES')) | translate }}
             </button>
           </div>
         </div>
@@ -51,11 +51,11 @@
         @if (confirmingDelete()) {
           <div class="dialog-backdrop" data-testid="collections-designer-delete-dialog-backdrop" (click)="confirmingDelete.set(false)">
             <section class="delete-dialog" data-testid="collections-designer-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-dialog-title" (click)="$event.stopPropagation()">
-              <h3 id="delete-dialog-title" data-testid="collections-designer-delete-dialog-title">Delete collection?</h3>
-              <p data-testid="collections-designer-delete-dialog-message">Delete “{{ name() }}”? This cannot be undone.</p>
+              <h3 id="delete-dialog-title" data-testid="collections-designer-delete-dialog-title">{{ 'COLLECTIONS_DESIGNER.DELETE_DIALOG.TITLE' | translate }}</h3>
+              <p data-testid="collections-designer-delete-dialog-message">{{ 'COLLECTIONS_DESIGNER.DELETE_DIALOG.MESSAGE' | translate: { name: name() } }}</p>
               <div class="dialog-actions">
-              <button class="btn btn-outline btn-sm" type="button" (click)="confirmingDelete.set(false)" data-testid="collections-designer-delete-dialog-cancel-btn">Cancel</button>
-              <button class="btn btn-danger btn-sm" type="button" (click)="confirmDelete()" data-testid="collections-designer-delete-dialog-confirm-btn">Delete</button>
+              <button class="btn btn-outline btn-sm" type="button" (click)="confirmingDelete.set(false)" data-testid="collections-designer-delete-dialog-cancel-btn">{{ 'COMMON.CANCEL' | translate }}</button>
+              <button class="btn btn-danger btn-sm" type="button" (click)="confirmDelete()" data-testid="collections-designer-delete-dialog-confirm-btn">{{ 'COMMON.DELETE' | translate }}</button>
               </div>
             </section>
           </div>
@@ -66,41 +66,41 @@
         <div class="editor-scroll" data-testid="collections-designer-editor-scroll">
           <div class="field-grid" data-testid="collections-designer-field-grid">
             <div class="field">
-              <label for="cd-name" data-testid="collections-designer-name-label">Collection name<span class="required-asterisk" aria-hidden="true">*</span></label>
+              <label for="cd-name" data-testid="collections-designer-name-label">{{ 'COLLECTIONS_DESIGNER.FIELDS.NAME' | translate }}<span class="required-asterisk" aria-hidden="true">*</span></label>
               <input id="cd-name" type="text" data-testid="collections-designer-name-input" [class.invalid]="errors()['name']"
                      [ngModel]="name()" (ngModelChange)="name.set($event); clearEditorError('name')" />
-              @if (errors()['name']) { <small class="err" data-testid="collections-designer-name-error">{{ errors()['name'] }}</small> }
+              @if (errors()['name']) { <small class="err" data-testid="collections-designer-name-error">{{ errors()['name'] | translate }}</small> }
             </div>
 
             <div class="field field-switch">
               <label class="switch">
                 <input type="checkbox" data-testid="collections-designer-active-switch" [ngModel]="active()" (ngModelChange)="active.set($event)" />
                 <span class="switch-track" aria-hidden="true"></span>
-                <span data-testid="collections-designer-active-label">Active</span>
+                <span data-testid="collections-designer-active-label">{{ 'COLLECTIONS_DESIGNER.FIELDS.ACTIVE' | translate }}</span>
               </label>
             </div>
 
             <div class="field span-2">
-              <label for="cd-desc" data-testid="collections-designer-description-label">Description</label>
+              <label for="cd-desc" data-testid="collections-designer-description-label">{{ 'COLLECTIONS_DESIGNER.FIELDS.DESCRIPTION' | translate }}</label>
               <input id="cd-desc" type="text" data-testid="collections-designer-description-input" [ngModel]="description()" (ngModelChange)="description.set($event)" />
             </div>
 
             <div class="field span-2">
-              <label for="cd-solr" data-testid="collections-designer-solr-query-label">Base Solr query<span class="required-asterisk" aria-hidden="true">*</span></label>
+              <label for="cd-solr" data-testid="collections-designer-solr-query-label">{{ 'COLLECTIONS_DESIGNER.FIELDS.SOLR_QUERY' | translate }}<span class="required-asterisk" aria-hidden="true">*</span></label>
               <input id="cd-solr" type="text" class="mono" data-testid="collections-designer-solr-query-input" [class.invalid]="errors()['solrQuery']"
                      placeholder='Y_METADATA_FORM:"Invoices"'
                      [ngModel]="solrQuery()" (ngModelChange)="solrQuery.set($event); clearEditorError('solrQuery')" (blur)="onSolrBlur()" />
-              @if (errors()['solrQuery']) { <small class="err" data-testid="collections-designer-solr-query-error">{{ errors()['solrQuery'] }}</small> }
+              @if (errors()['solrQuery']) { <small class="err" data-testid="collections-designer-solr-query-error">{{ errors()['solrQuery'] | translate }}</small> }
             </div>
           </div>
 
           <section class="hierarchy-section" data-testid="collections-designer-hierarchy-section">
             <div class="hier-head">
-              <h4 data-testid="collections-designer-hierarchy-title">Group hierarchy</h4>
+              <h4 data-testid="collections-designer-hierarchy-title">{{ 'COLLECTIONS_DESIGNER.HIERARCHY.TITLE' | translate }}</h4>
               <div class="hier-actions">
-                <button class="btn btn-outline btn-sm" type="button" data-testid="collections-designer-manage-groups-btn" [disabled]="editorLoading()" (click)="manageGroups()">Manage Groups</button>
+                <button class="btn btn-outline btn-sm" type="button" data-testid="collections-designer-manage-groups-btn" [disabled]="editorLoading()" (click)="manageGroups()">{{ 'COLLECTIONS_DESIGNER.HIERARCHY.MANAGE_GROUPS' | translate }}</button>
                 <button class="btn btn-primary btn-sm" type="button" (click)="addGroup()" data-testid="collections-designer-add-group-btn">
-                  <lucide-icon [img]="Plus" [size]="14"></lucide-icon> Add Group
+                  <lucide-icon [img]="Plus" [size]="14"></lucide-icon> {{ 'COLLECTIONS_DESIGNER.HIERARCHY.ADD_GROUP' | translate }}
                 </button>
               </div>
             </div>
@@ -111,11 +111,11 @@
                   <span class="idx" [attr.data-testid]="'collections-designer-group-index-' + i">{{ i + 1 }}</span>
 
                   <div class="cell group-field-cell">
-                    <strong class="group-name" [attr.data-testid]="'collections-designer-group-name-' + i">{{ g.name || 'New group' }}</strong>
+                    <strong class="group-name" [attr.data-testid]="'collections-designer-group-name-' + i">{{ g.name || ('COLLECTIONS_DESIGNER.HIERARCHY.NEW_GROUP' | translate) }}</strong>
                     @if (!g.groupField) {
                       <select class="group-field-select" [attr.data-testid]="'collections-designer-group-field-select-' + i" [class.invalid]="errors()['g' + i + '.field']"
                               [ngModel]="g.groupField" (ngModelChange)="onFieldPicked(i, $event)">
-                        <option value="" disabled [attr.data-testid]="'collections-designer-group-field-placeholder-' + i">Select grouping field</option>
+                        <option value="" disabled [attr.data-testid]="'collections-designer-group-field-placeholder-' + i">{{ 'COLLECTIONS_DESIGNER.HIERARCHY.SELECT_FIELD' | translate }}</option>
                         @for (f of fieldOptions(); track f.fieldName) {
                           <option [value]="f.fieldName" [attr.data-testid]="'collections-designer-group-field-option-' + i + '-' + f.fieldName">{{ f.fieldLabel }}</option>
                         }
@@ -123,21 +123,21 @@
                     } @else {
                       <span class="group-field-value" [attr.data-testid]="'collections-designer-group-field-value-' + i" [class.invalid]="errors()['g' + i + '.field']">{{ g.groupField }}</span>
                     }
-                    @if (errors()['g' + i + '.name']) { <small class="err" [attr.data-testid]="'collections-designer-group-name-error-' + i">{{ errors()['g' + i + '.name'] }}</small> }
-                    @if (errors()['g' + i + '.field']) { <small class="err" [attr.data-testid]="'collections-designer-group-field-error-' + i">{{ errors()['g' + i + '.field'] }}</small> }
+                    @if (errors()['g' + i + '.name']) { <small class="err" [attr.data-testid]="'collections-designer-group-name-error-' + i">{{ errors()['g' + i + '.name'] | translate }}</small> }
+                    @if (errors()['g' + i + '.field']) { <small class="err" [attr.data-testid]="'collections-designer-group-field-error-' + i">{{ errors()['g' + i + '.field'] | translate }}</small> }
                   </div>
 
                   <div class="row-actions" [attr.data-testid]="'collections-designer-group-actions-' + i">
-                    <button type="button" class="row-action" [attr.data-testid]="'collections-designer-group-up-btn-' + i" [disabled]="first" (click)="move(i, -1)" aria-label="Move group up">Up</button>
-                    <button type="button" class="row-action" [attr.data-testid]="'collections-designer-group-down-btn-' + i" [disabled]="last" (click)="move(i, 1)" aria-label="Move group down">Down</button>
-                    <button type="button" class="row-action" [attr.data-testid]="'collections-designer-group-remove-btn-' + i" (click)="removeGroup(i)" aria-label="Remove group">X</button>
+                    <button type="button" class="row-action" [attr.data-testid]="'collections-designer-group-up-btn-' + i" [disabled]="first" (click)="move(i, -1)" [attr.aria-label]="'COLLECTIONS_DESIGNER.HIERARCHY.MOVE_UP_LABEL' | translate">{{ 'COLLECTIONS_DESIGNER.HIERARCHY.UP' | translate }}</button>
+                    <button type="button" class="row-action" [attr.data-testid]="'collections-designer-group-down-btn-' + i" [disabled]="last" (click)="move(i, 1)" [attr.aria-label]="'COLLECTIONS_DESIGNER.HIERARCHY.MOVE_DOWN_LABEL' | translate">{{ 'COLLECTIONS_DESIGNER.HIERARCHY.DOWN' | translate }}</button>
+                    <button type="button" class="row-action" [attr.data-testid]="'collections-designer-group-remove-btn-' + i" (click)="removeGroup(i)" [attr.aria-label]="'COLLECTIONS_DESIGNER.HIERARCHY.REMOVE_LABEL' | translate">X</button>
                   </div>
                 </div>
               }
 
             </div>
 
-            <p class="hint" data-testid="collections-designer-hierarchy-hint">Documents appear after the final grouping level.</p>
+            <p class="hint" data-testid="collections-designer-hierarchy-hint">{{ 'COLLECTIONS_DESIGNER.HIERARCHY.HINT' | translate }}</p>
           </section>
         </div>
       }
