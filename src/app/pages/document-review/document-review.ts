@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit, inject, signal, computed, ViewChild, ElementRef } from '@angular/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -83,7 +84,7 @@ type DocumentWorkflowType =
 @Component({
   selector: 'app-document-review',
   standalone: true,
-  imports: [CommonModule, FormsModule, NgxExtendedPdfViewerModule, BrowseComponent, LucideAngularModule, WorkflowDiagramComponent],
+  imports: [CommonModule, FormsModule, NgxExtendedPdfViewerModule, BrowseComponent, LucideAngularModule, WorkflowDiagramComponent, TranslateModule],
   templateUrl: './document-review.html',
   styleUrl: './document-review.scss'
 })
@@ -96,6 +97,12 @@ export class DocumentReview implements OnInit, OnDestroy {
   private readonly documentService = inject(DocumentService);
   private readonly userService = inject(UserService);
   private readonly toast = inject(ToastService);
+  private readonly translate = inject(TranslateService);
+
+  /** Shortcut for translate.instant — used for toasts, errors and labels built in code. */
+  private t(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params);
+  }
   private previewSubscription?: Subscription;
   private router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -343,7 +350,7 @@ selectRecord(record: SelectedRecord, tab: RightTab = 'metadata'): void {
 selectDocumentVersion(version: DocumentVersion): void {
   const versionId = Number(version.id);
   if (!Number.isSafeInteger(versionId) || versionId <= 0) {
-    this.toast.error('This version has an invalid document ID.');
+    this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.VERSION_INVALID_ID'));
     return;
   }
 
@@ -351,7 +358,7 @@ selectDocumentVersion(version: DocumentVersion): void {
   this.api.getDocumentById(versionId).subscribe({
     next: (doc: any) => {
       if (!doc) {
-        this.toast.error('Could not load this version’s document details.');
+        this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.VERSION_DETAILS'));
         return;
       }
 
@@ -374,14 +381,14 @@ selectDocumentVersion(version: DocumentVersion): void {
     },
     error: err => {
       console.error('[Versions] Failed to load selected version:', err);
-      this.toast.error('Could not load this version’s document details.');
+      this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.VERSION_DETAILS'));
     }
   });
 }
 
    readonly documentTitle = computed(() => {
     const rec = this.activeRecord();
-    return rec ? `${rec.fileName} ` : 'No document selected';
+    return rec ? `${rec.fileName} ` : this.t('DOCUMENT_REVIEW.NO_DOCUMENT_SELECTED_SHORT');
   });
 
   readonly docTypeLabel = computed(() => this.activeRecord()?.docType ?? '');
@@ -393,13 +400,13 @@ selectDocumentVersion(version: DocumentVersion): void {
   downloadActiveRecord(): void {
     const record = this.activeRecord();
     if (!record) {
-      this.toast.error('No document is selected to download.');
+      this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.DOWNLOAD_NO_DOCUMENT'));
       return;
     }
 
     const documentId = Number(record.id);
     if (!record.id || Number.isNaN(documentId)) {
-      this.toast.error('This document cannot be downloaded right now.');
+      this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.DOWNLOAD_NOT_AVAILABLE'));
       return;
     }
 
@@ -413,10 +420,10 @@ selectDocumentVersion(version: DocumentVersion): void {
         link.click();
         link.remove();
         URL.revokeObjectURL(url);
-        this.toast.success('Download started successfully.');
+        this.toast.success(this.t('DOCUMENT_REVIEW.MESSAGES.DOWNLOAD_STARTED'));
       },
       error: () => {
-        this.toast.error('Unable to download this document.');
+        this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.DOWNLOAD_FAILED'));
       }
     });
   }
@@ -482,7 +489,7 @@ confirmRestoreVersion(): void {
 
   if (!record || !Number.isSafeInteger(oldVersionId) || oldVersionId <= 0 ||
       !Number.isSafeInteger(currentId) || currentId <= 0) {
-    this.toast.error('Could not identify the current document. Please refresh the version history.');
+    this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.CURRENT_DOCUMENT'));
     this.versionToRestore.set(null);
     return;
   }
@@ -508,7 +515,7 @@ confirmRestoreVersion(): void {
           metadata: record.metadata,
           availableTypes: types
         });
-        this.toast.error('Could not resolve this document’s type.');
+        this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.DOCUMENT_TYPE'));
         return;
       }
       this.startRestoreVersionUpload(version, record, oldVersionId, currentId, resolvedTypeId);
@@ -517,7 +524,7 @@ confirmRestoreVersion(): void {
       console.error('[Versions] Failed to load document types for restore:', err);
       this.revertingVersionId.set(null);
       this.versionToRestore.set(null);
-      this.toast.error('Unable to load document types. Please try again.');
+      this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.LOAD_DOCUMENT_TYPES'));
     }
   });
 }
@@ -628,34 +635,34 @@ private startRestoreVersionUpload(
                 this.reloadReviewForDocument(newId);
               } else {
                 this.loadVersionsAgain();
-                this.toast.success('Previous version restored as a new version.');
+                this.toast.success(this.t('DOCUMENT_REVIEW.MESSAGES.VERSION_RESTORED'));
               }
             },
             error: err => {
               console.error('[Versions] Failed to restore version:', err);
               this.revertingVersionId.set(null);
-              this.toast.error(err?.error?.message || 'Unable to restore this version.');
+              this.toast.error(err?.error?.message || this.t('DOCUMENT_REVIEW.ERRORS.RESTORE_VERSION'));
             }
           });
         },
         error: err => {
           console.error('[Versions] Failed to download version for restore:', err);
           this.revertingVersionId.set(null);
-          this.toast.error('Unable to download the selected version.');
+          this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.DOWNLOAD_VERSION'));
         }
       });
     },
     error: err => {
       console.error('[Versions] Failed to load metadata fields for restore:', err);
       this.revertingVersionId.set(null);
-      this.toast.error('Unable to load document metadata for this version.');
+      this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.VERSION_METADATA'));
     }
   });
 }
 
 formatVersionSize(bytes: number | null): string {
   if (bytes === null || bytes === undefined || bytes < 0) {
-    return 'Unknown size';
+    return this.t('DOCUMENT_REVIEW.VERSIONS.UNKNOWN_SIZE');
   }
 
   if (bytes < 1024) {
@@ -678,7 +685,7 @@ private loadDocumentVersions(): void {
   const documentId = Number(record.id);
 
   if (!documentId || Number.isNaN(documentId)) {
-    this.versionsError.set('Invalid document ID.');
+    this.versionsError.set(this.t('DOCUMENT_REVIEW.ERRORS.INVALID_DOCUMENT_ID'));
     return;
   }
 
@@ -746,7 +753,7 @@ private fetchVersionHistory(
       if (this.activeRecordId() !== selectedDocumentId) return;
       console.error('[Versions] Failed to load versions:', err);
       this.documentVersions.set([]);
-      this.versionsError.set(err?.error?.message || 'Unable to load document versions.');
+      this.versionsError.set(err?.error?.message || this.t('DOCUMENT_REVIEW.ERRORS.LOAD_VERSIONS'));
       this.loadingVersions.set(false);
     }
   });
@@ -849,7 +856,7 @@ private loadPdf(record: SelectedRecord): void {
   this.previewSubscription?.unsubscribe();
 
   if (!documentId || Number.isNaN(documentId)) {
-    this.pdfError.set('No valid document id for this record.');
+    this.pdfError.set(this.t('DOCUMENT_REVIEW.ERRORS.NO_VALID_ID'));
     return;
   }
 
@@ -857,7 +864,7 @@ private loadPdf(record: SelectedRecord): void {
   const isPdf = record.fileName?.toLowerCase().endsWith('.pdf');
 
   if (!mimeType.startsWith('image/') && !isPdf) {
-    this.pdfError.set('This file is not a PDF and cannot be opened in the PDF viewer.');
+    this.pdfError.set(this.t('DOCUMENT_REVIEW.ERRORS.NOT_PDF'));
     this.loadingPdf.set(false);
     return;
   }
@@ -898,7 +905,7 @@ private loadPdf(record: SelectedRecord): void {
     },
     error: (err) => {
       console.error('Failed to stream document', err);
-      this.pdfError.set('Could not load this document.');
+      this.pdfError.set(this.t('DOCUMENT_REVIEW.ERRORS.LOAD_DOCUMENT'));
       this.loadingPdf.set(false);
     }
   });
@@ -1244,7 +1251,7 @@ toggleMagnifier(): void {
       };
     });
     return [
-      { label: 'Doc ID', value: this.documentInfoId(), verified: this.documentInfoId() !== '—' },
+      { label: this.t('DOCUMENT_REVIEW.METADATA.DOC_ID'), value: this.documentInfoId(), verified: this.documentInfoId() !== '—' },
       ...fields
     ];
   });
@@ -1563,7 +1570,7 @@ onEditPopupSelected(field: DynamicField, item: Record<string, any>): void {
       },
       error: (err) => {
         console.error('Failed to save metadata', err);
-        this.editSaveError.set('Failed to save changes. Please try again.');
+        this.editSaveError.set(this.t('DOCUMENT_REVIEW.ERRORS.SAVE_CHANGES'));
         this.savingEdit.set(false);
       }
     });
@@ -1731,10 +1738,10 @@ badgeClass(action: string): string {
 
   badgeLabel(action: string): string {
     switch (action) {
-      case 'injestDoc': return 'Ingested';
-      case 'updateMetaData': return 'Updated';
-      case 'readDoc': return 'Read';
-      case 'downloadDoc': return 'Download';
+      case 'injestDoc': return 'COMMON.HISTORY_ACTIONS.INGESTED';
+      case 'updateMetaData': return 'COMMON.HISTORY_ACTIONS.UPDATED';
+      case 'readDoc': return 'COMMON.HISTORY_ACTIONS.READ';
+      case 'downloadDoc': return 'DOCUMENT_REVIEW.HISTORY.DOWNLOAD';
       default: return action;
     }
   }
@@ -1896,7 +1903,7 @@ addComment(): void {
     // const day = 24 * hour;
 
     if (diffMs < 2 * minute) {
-      return 'Just now';
+      return this.t('DOCUMENT_REVIEW.COMMENTS.JUST_NOW');
     }
     // if (diffMs < hour) {
     //   const mins = Math.floor(diffMs / minute);
@@ -2133,12 +2140,12 @@ openWorkflowAction(): void {
   const record = this.activeRecord();
 
   if (!record) {
-    this.toast.error('No document is selected.');
+    this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.NO_DOCUMENT'));
     return;
   }
 
   if (!this.hasStartWorkflowPermission()) {
-    this.toast.error('You do not have permission to start a workflow for this document type.');
+    this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.NO_WORKFLOW_PERMISSION'));
     return;
   }
 
@@ -2174,13 +2181,13 @@ viewWorkflow(): void {
       if (instances.length === 1) {
         this.selectWorkflowForReview(instances[0]);
       } else if (instances.length === 0) {
-        this.workflowViewError.set('No workflows were found for this document.');
+        this.workflowViewError.set(this.t('DOCUMENT_REVIEW.ERRORS.NO_WORKFLOWS'));
       }
     },
     error: (error) => {
       console.error('Unable to load document workflows:', error);
       this.workflowViewLoading.set(false);
-      this.workflowViewError.set('Unable to load workflow information. Please try again.');
+      this.workflowViewError.set(this.t('DOCUMENT_REVIEW.ERRORS.LOAD_WORKFLOW'));
     }
   });
 }
@@ -2214,7 +2221,7 @@ private loadWorkflowInformation(documentId: string): void {
       console.error('Unable to check document workflows:', error);
       this.hasWorkflow.set(false);
   this.workflowLookupLoaded.set(false);
-  this.workflowLookupError.set('Unable to check existing workflows.');
+  this.workflowLookupError.set(this.t('DOCUMENT_REVIEW.ERRORS.CHECK_WORKFLOWS'));
       this.workflowLoading.set(false);
     }
   });
@@ -2239,7 +2246,7 @@ selectWorkflowForReview(workflow: WorkflowInstance): void {
     error: (error) => {
       console.error('Unable to load workflow definition:', error);
       this.workflowViewLoading.set(false);
-      this.workflowViewError.set('Unable to load the workflow definition.');
+      this.workflowViewError.set(this.t('DOCUMENT_REVIEW.ERRORS.LOAD_WORKFLOW_DEFINITION'));
     }
   });
 }
@@ -2692,7 +2699,7 @@ private async loadWorkflowGroups(): Promise<void> {
     this.workflowGroups.set([]);
 
     this.workflowGroupMessage.set(
-      'Unable to load workflow groups. Please try again.'
+      this.t('DOCUMENT_REVIEW.ERRORS.LOAD_WORKFLOW_GROUPS')
     );
 
   } finally {
@@ -2705,7 +2712,7 @@ async addWorkflowGroupApprovers(): Promise<void> {
 
   if (!groupId) {
     this.workflowGroupMessage.set(
-      'Please select a workflow group.'
+      this.t('DOCUMENT_REVIEW.ERRORS.SELECT_WORKFLOW_GROUP')
     );
     return;
   }
@@ -2718,7 +2725,7 @@ async addWorkflowGroupApprovers(): Promise<void> {
 
   if (!readableUsers) {
     this.workflowGroupMessage.set(
-      'User permissions are not loaded yet.'
+      this.t('DOCUMENT_REVIEW.ERRORS.PERMISSIONS_NOT_LOADED')
     );
     return;
   }
@@ -2771,7 +2778,7 @@ async addWorkflowGroupApprovers(): Promise<void> {
     if (eligibleMembers.length === 0) {
 
       this.workflowGroupMessage.set(
-        'This group has no new members with READ access to this document type.'
+        this.t('DOCUMENT_REVIEW.ERRORS.GROUP_NO_NEW_MEMBERS')
       );
 
       return;
@@ -2788,13 +2795,13 @@ async addWorkflowGroupApprovers(): Promise<void> {
     if (skippedCount > 0) {
 
       this.workflowGroupMessage.set(
-        `${eligibleMembers.length} approver(s) added. ${skippedCount} member(s) skipped because they do not have the required access or could not be found.`
+        this.t('DOCUMENT_REVIEW.MESSAGES.APPROVERS_ADDED_SKIPPED', { added: eligibleMembers.length, skipped: skippedCount })
       );
 
     } else {
 
       this.workflowGroupMessage.set(
-        `${eligibleMembers.length} approver(s) added successfully.`
+        this.t('DOCUMENT_REVIEW.MESSAGES.APPROVERS_ADDED', { added: eligibleMembers.length })
       );
 
     }
@@ -2812,7 +2819,7 @@ async addWorkflowGroupApprovers(): Promise<void> {
     );
 
     this.workflowGroupMessage.set(
-      'Unable to load the selected group members.'
+      this.t('DOCUMENT_REVIEW.ERRORS.LOAD_GROUP_MEMBERS')
     );
 
   } finally {
@@ -2870,13 +2877,13 @@ createWorkflowFromDocument(): void {
   const record = this.activeRecord();
 
   if (!record) {
-    this.workflowCreateError.set('No document is selected.');
+    this.workflowCreateError.set(this.t('DOCUMENT_REVIEW.ERRORS.NO_DOCUMENT'));
     return;
   }
 
   if (!this.hasStartWorkflowPermission()) {
     this.workflowCreateError.set(
-      'You do not have permission to start a workflow for this document type.'
+      this.t('DOCUMENT_REVIEW.ERRORS.NO_WORKFLOW_PERMISSION')
     );
     return;
   }
@@ -2886,7 +2893,7 @@ createWorkflowFromDocument(): void {
   // At least one approver is required
   if (approvers.length < 1) {
     this.workflowCreateError.set(
-      'Please select at least 1 approver.'
+      this.t('DOCUMENT_REVIEW.ERRORS.SELECT_APPROVER')
     );
     return;
   }
@@ -2899,7 +2906,7 @@ createWorkflowFromDocument(): void {
 
   if (!allowedUsers) {
     this.workflowCreateError.set(
-      'User permissions are still loading. Please wait and try again.'
+      this.t('DOCUMENT_REVIEW.ERRORS.PERMISSIONS_LOADING')
     );
     return;
   }
@@ -2910,7 +2917,7 @@ createWorkflowFromDocument(): void {
 
   if (invalidApprover) {
     this.workflowCreateError.set(
-      `${invalidApprover.name} does not have READ access to this document type.`
+      this.t('DOCUMENT_REVIEW.ERRORS.APPROVER_NO_ACCESS', { name: invalidApprover.name })
     );
     return;
   }
@@ -2923,7 +2930,7 @@ createWorkflowFromDocument(): void {
 
   if (!documentId || Number.isNaN(documentId)) {
     this.workflowCreateError.set(
-      'Invalid document ID.'
+      this.t('DOCUMENT_REVIEW.ERRORS.INVALID_DOCUMENT_ID')
     );
     return;
   }
@@ -2976,7 +2983,7 @@ const variables: Record<string, any> = {
          * Show success message
          */
         this.toast.success(
-          'Workflow added successfully.'
+          this.t('DOCUMENT_REVIEW.MESSAGES.WORKFLOW_ADDED')
         );
       },
 
@@ -2991,7 +2998,7 @@ const variables: Record<string, any> = {
 
         this.workflowCreateError.set(
           err?.error?.message ||
-          'Failed to add workflow. Please try again.'
+          this.t('DOCUMENT_REVIEW.ERRORS.ADD_WORKFLOW')
         );
       }
 
@@ -3001,7 +3008,7 @@ openVersioningPopup(): void {
   const record = this.activeRecord();
 
   if (!record) {
-    this.toast.error('Please select a document first.');
+    this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.SELECT_DOCUMENT_FIRST'));
     return;
   }
 
@@ -3015,7 +3022,7 @@ openVersioningPopup(): void {
   const rawTypeId = this.resolveDocTypeId(record) || record.docType;
 
   if (!rawTypeId) {
-    this.toast.error('Unable to identify the document type.');
+    this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.IDENTIFY_DOCUMENT_TYPE'));
     return;
   }
 
@@ -3032,7 +3039,7 @@ openVersioningPopup(): void {
     : matchedType?.id;
 
   if (!documentTypeId) {
-    this.toast.error('Could not find the original document type.');
+    this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.ORIGINAL_DOCUMENT_TYPE'));
     return;
   }
 
@@ -3059,7 +3066,7 @@ openVersioningPopup(): void {
       this.versioningValues.set({});
       this.versioningLoadingFields.set(false);
       this.versioningError.set(
-        'Unable to load metadata fields for this document type.'
+        this.t('DOCUMENT_REVIEW.ERRORS.LOAD_METADATA_FIELDS')
       );
     }
   });
@@ -3220,8 +3227,7 @@ private validateVersioningMetadata(): boolean {
 
   if (missingFields.length > 0) {
     this.versioningError.set(
-      'Please complete the required fields: ' +
-      missingFields.map(field => field.label).join(', ')
+      this.t('DOCUMENT_REVIEW.ERRORS.REQUIRED_FIELDS', { fields: missingFields.map(field => field.label).join(', ') })
     );
 
     return false;
@@ -3236,22 +3242,22 @@ uploadNewVersion(): void {
   const documentTypeId = this.versioningDocTypeId();
 
   if (!record) {
-    this.versioningError.set('No document selected.');
+    this.versioningError.set(this.t('DOCUMENT_REVIEW.NO_DOCUMENT_SELECTED'));
     return;
   }
 
   if (!file) {
-    this.versioningError.set('Please select a document to upload.');
+    this.versioningError.set(this.t('DOCUMENT_REVIEW.ERRORS.SELECT_FILE'));
     return;
   }
 
   if (!documentTypeId) {
-    this.versioningError.set('Document type is missing.');
+    this.versioningError.set(this.t('DOCUMENT_REVIEW.ERRORS.DOCUMENT_TYPE_MISSING'));
     return;
   }
 
   if (this.versioningLoadingFields()) {
-    this.versioningError.set('Please wait until metadata fields finish loading.');
+    this.versioningError.set(this.t('DOCUMENT_REVIEW.ERRORS.WAIT_FOR_FIELDS'));
     return;
   }
 
@@ -3282,7 +3288,7 @@ uploadNewVersion(): void {
 
       if (!currentDocumentId || Number.isNaN(currentDocumentId)) {
         this.versioningLoading.set(false);
-        this.versioningError.set('Invalid current document ID.');
+        this.versioningError.set(this.t('DOCUMENT_REVIEW.ERRORS.INVALID_CURRENT_ID'));
         return;
       }
 
@@ -3341,7 +3347,7 @@ uploadNewVersion(): void {
 
               if (!newCurrentVersion?.id) {
                 console.error('[Versioning] New current version not found:', versions);
-                this.toast.error('Uploaded, but could not identify the new current version.');
+                this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.UPLOADED_NO_CURRENT'));
                 return;
               }
 
@@ -3356,7 +3362,7 @@ uploadNewVersion(): void {
 
             error: (err) => {
               console.error('[Versioning] Failed to refresh version history:', err);
-              this.toast.error('Version uploaded, but could not refresh the document.');
+              this.toast.error(this.t('DOCUMENT_REVIEW.ERRORS.UPLOADED_NO_REFRESH'));
             }
           });
         },
@@ -3369,7 +3375,7 @@ uploadNewVersion(): void {
 
           this.versioningError.set(
             err?.error?.message ||
-            'Unable to upload the new document version.'
+            this.t('DOCUMENT_REVIEW.ERRORS.UPLOAD_VERSION')
           );
         }
       });
@@ -3404,7 +3410,7 @@ uploadNewVersion(): void {
 
           this.versioningLoading.set(false);
           this.versioningError.set(
-            'Could not find the current document. Please refresh and try again.'
+            this.t('DOCUMENT_REVIEW.ERRORS.FIND_CURRENT_DOCUMENT')
           );
           return;
         }
@@ -3434,7 +3440,7 @@ uploadNewVersion(): void {
 
               this.versioningLoading.set(false);
               this.versioningError.set(
-                'Could not identify the latest document version.'
+                this.t('DOCUMENT_REVIEW.ERRORS.IDENTIFY_LATEST_VERSION')
               );
               return;
             }
@@ -3451,7 +3457,7 @@ uploadNewVersion(): void {
 
             this.versioningLoading.set(false);
             this.versioningError.set(
-              'Unable to retrieve the latest document version.'
+              this.t('DOCUMENT_REVIEW.ERRORS.RETRIEVE_LATEST_VERSION')
             );
           }
         });
@@ -3465,7 +3471,7 @@ uploadNewVersion(): void {
 
         this.versioningLoading.set(false);
         this.versioningError.set(
-          'Unable to retrieve document version information.'
+          this.t('DOCUMENT_REVIEW.ERRORS.RETRIEVE_VERSION_INFO')
         );
       }
     });

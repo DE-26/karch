@@ -4,15 +4,15 @@
   <div class="user-management-intro">
 
     <a class="back-link" data-testid="user-back-link" (click)="goBack()">
-      ← Back to settings
+      ← {{ 'USER_MANAGEMENT.BACK_TO_SETTINGS' | translate }}
     </a>
 
     <div class="usermanagement-header">
 
       <div>
-        <h2>User / Group Management</h2>
+        <h2>{{ 'USER_MANAGEMENT.TITLE' | translate }}</h2>
         <p class="subtitle">
-          View, manage, and update user accounts, groups, and access across your organization.
+          {{ 'USER_MANAGEMENT.SUBTITLE' | translate }}
         </p>
       </div>
 
@@ -23,7 +23,7 @@
           class="btn-add-user"
           data-testid="user-add-btn"
           (click)="openPopup()">
-          + Add User
+          + {{ 'USER_MANAGEMENT.ADD_USER' | translate }}
         </button>
 
         <button
@@ -31,7 +31,7 @@
           class="btn-add-user"
           data-testid="group-add-btn"
           (click)="openGroupPopup()">
-          + Add Group
+          + {{ 'USER_MANAGEMENT.ADD_GROUP' | translate }}
         </button>
 
       </div>
@@ -49,7 +49,7 @@
       data-testid="management-users-switch"
       [class.active]="managementView === 'users'"
       (click)="setManagementView('users')">
-      Users
+      {{ 'USER_MANAGEMENT.USERS' | translate }}
     </button>
 
     <button
@@ -57,7 +57,7 @@
       data-testid="management-groups-switch"
       [class.active]="managementView === 'groups'"
       (click)="setManagementView('groups')">
-      Groups
+      {{ 'USER_MANAGEMENT.GROUPS' | translate }}
     </button>
 
   </div>
@@ -74,7 +74,7 @@
     <div class="filter-bar">
       <button type="button" class="filter-trigger" (click)="filtersOpen = true">
         <lucide-icon [img]="SlidersHorizontal" [size]="16"></lucide-icon>
-        Filters
+        {{ 'USER_MANAGEMENT.FILTERS.TITLE' | translate }}
         <span class="filter-badge" *ngIf="activeFilterCount()">{{ activeFilterCount() }}</span>
       </button>
     </div>
@@ -82,13 +82,13 @@
 
     <div class="search-filters" [class.sheet-open]="filtersOpen">
       <div class="sheet-header">
-        <h3>Filters</h3>
-        <button type="button" class="sheet-close" aria-label="Close filters" (click)="filtersOpen = false">×</button>
+        <h3>{{ 'USER_MANAGEMENT.FILTERS.TITLE' | translate }}</h3>
+        <button type="button" class="sheet-close" [attr.aria-label]="'USER_MANAGEMENT.FILTERS.CLOSE' | translate" (click)="filtersOpen = false">×</button>
       </div>
 
 
       <div class="filter-field">
-        <label for="filterFirstName">First Name</label>
+        <label for="filterFirstName">{{ 'USER_MANAGEMENT.FIELDS.FIRST_NAME' | translate }}</label>
 
         <input
           id="filterFirstName"
@@ -101,7 +101,7 @@
 
 
       <div class="filter-field">
-        <label for="filterLastName">Last Name</label>
+        <label for="filterLastName">{{ 'USER_MANAGEMENT.FIELDS.LAST_NAME' | translate }}</label>
 
         <input
           id="filterLastName"
@@ -114,7 +114,7 @@
 
 
       <div class="filter-field">
-        <label for="filterStatus">Status</label>
+        <label for="filterStatus">{{ 'USER_MANAGEMENT.FIELDS.STATUS' | translate }}</label>
 
         <select
           id="filterStatus"
@@ -125,7 +125,7 @@
           <option
             *ngFor="let opt of statusOptions"
             [value]="opt.value">
-            {{ opt.label }}
+            {{ opt.label | translate }}
           </option>
 
         </select>
@@ -133,7 +133,7 @@
 
 
       <div class="filter-field">
-        <label for="filterUserId">User Id</label>
+        <label for="filterUserId">{{ 'USER_MANAGEMENT.FIELDS.USER_ID' | translate }}</label>
 
         <input
           id="filterUserId"
@@ -152,7 +152,7 @@
           class="btn-submit btn-add-user"
           data-testid="user-search-btn"
           (click)="searchUsers(); filtersOpen = false">
-          Search
+          {{ 'USER_MANAGEMENT.FILTERS.SEARCH' | translate }}
         </button>
 
         <button
@@ -160,7 +160,7 @@
           class="btn-cancel"
           data-testid="user-cancel-btn"
           (click)="clearSearch()">
-          Clear
+          {{ 'USER_MANAGEMENT.FILTERS.CLEAR' | translate }}
         </button>
 
       </div>
@@ -178,11 +178,11 @@
         <thead>
 
           <tr>
-            <th>First Name</th>
-            <th>Last Name</th>
-            <th>Status</th>
-            <th>Email</th>
-            <th>User Id</th>
+            <th>{{ 'USER_MANAGEMENT.FIELDS.FIRST_NAME' | translate }}</th>
+            <th>{{ 'USER_MANAGEMENT.FIELDS.LAST_NAME' | translate }}</th>
+            <th>{{ 'USER_MANAGEMENT.FIELDS.STATUS' | translate }}</th>
+            <th>{{ 'USER_MANAGEMENT.FIELDS.EMAIL' | translate }}</th>
+            <th>{{ 'USER_MANAGEMENT.FIELDS.USER_ID' | translate }}</th>
             <th></th>
           </tr>
 
@@ -212,7 +212,7 @@
                   [style.background-color]="getStatusColor(user.status)">
                 </span>
 
-                {{ getStatusLabel(user.status) }}
+                {{ getStatusLabel(user.status) | translate }}
 
               </span>
 
@@ -235,8 +235,8 @@
                   class="btn-action btn-edit"
                   [attr.data-testid]="'user-edit-btn-' + user.userId"
                   (click)="editUser(user)"
-                  [attr.aria-label]="'Edit ' + user.firstName + ' ' + user.lastName"
-                  title="Edit user">
+                  [attr.aria-label]="'USER_MANAGEMENT.USERS_TABLE.EDIT_LABEL' | translate: { name: user.firstName + ' ' + user.lastName }"
+                  [title]="'USER_MANAGEMENT.USERS_TABLE.EDIT_USER' | translate">
 
                   <lucide-icon
                     [img]="Pencil"
@@ -252,8 +252,8 @@
                   [attr.data-testid]="'user-lock-btn-' + user.userId"
                   [style.background-color]="getStatusBgColor(user.status)"
                   (click)="requestDeleteUser(user)"
-                  [attr.aria-label]="'Delete ' + user.firstName + ' ' + user.lastName"
-                  [title]="user.status === 'A' ? 'Lock' : 'Unlock'">
+                  [attr.aria-label]="'USER_MANAGEMENT.USERS_TABLE.DELETE_LABEL' | translate: { name: user.firstName + ' ' + user.lastName }"
+                  [title]="(user.status === 'A' ? 'USER_MANAGEMENT.LOCK' : 'USER_MANAGEMENT.UNLOCK') | translate">
 
                   <lucide-icon
                     [img]="getStatusIcon(user.status)"
@@ -276,7 +276,7 @@
               colspan="7"
               data-testid="user-table-empty"
               class="empty-row">
-              No users added yet
+              {{ 'USER_MANAGEMENT.USERS_TABLE.EMPTY' | translate }}
             </td>
 
           </tr>
@@ -290,7 +290,7 @@
       <div class="table-footer">
 
         <span class="showing-text" data-testid="user-pagination-summary">
-          Showing {{ users.length }} of {{ totalRecords() }}
+          {{ 'USER_MANAGEMENT.PAGINATION.SHOWING' | translate: { shown: users.length, total: totalRecords() } }}
         </span>
 
         <div class="pagination">
@@ -307,7 +307,7 @@
               [size]="14">
             </lucide-icon>
 
-            Prev
+            {{ 'USER_MANAGEMENT.PAGINATION.PREV' | translate }}
 
           </button>
 
@@ -324,7 +324,7 @@
             [disabled]="currentPage() === totalPages"
             (click)="nextPage()">
 
-            Next
+            {{ 'COMMON.NEXT' | translate }}
 
             <lucide-icon
               [img]="ChevronRight"
@@ -354,7 +354,7 @@
     <div class="filter-bar">
       <button type="button" class="filter-trigger" (click)="filtersOpen = true">
         <lucide-icon [img]="SlidersHorizontal" [size]="16"></lucide-icon>
-        Filters
+        {{ 'USER_MANAGEMENT.FILTERS.TITLE' | translate }}
         <span class="filter-badge" *ngIf="activeFilterCount()">{{ activeFilterCount() }}</span>
       </button>
     </div>
@@ -362,14 +362,14 @@
 
     <div class="search-filters" [class.sheet-open]="filtersOpen">
       <div class="sheet-header">
-        <h3>Filters</h3>
-        <button type="button" class="sheet-close" aria-label="Close filters" (click)="filtersOpen = false">×</button>
+        <h3>{{ 'USER_MANAGEMENT.FILTERS.TITLE' | translate }}</h3>
+        <button type="button" class="sheet-close" [attr.aria-label]="'USER_MANAGEMENT.FILTERS.CLOSE' | translate" (click)="filtersOpen = false">×</button>
       </div>
 
 
     <div class="filter-field">
       <label for="groupFilter">
-        Group Name
+        {{ 'USER_MANAGEMENT.FIELDS.GROUP_NAME' | translate }}
       </label>
 
       <input
@@ -378,13 +378,13 @@
         type="text"
         [(ngModel)]="groupFilterText"
         [ngModelOptions]="{standalone: true}"
-        placeholder="Search groups..."
+        [placeholder]="'USER_MANAGEMENT.PLACEHOLDERS.SEARCH_GROUPS' | translate"
       />
     </div>
 
     <div class="filter-field">
       <label for="groupUserFilter">
-        User Name
+        {{ 'USER_MANAGEMENT.FIELDS.USER_NAME' | translate }}
       </label>
 
       <input
@@ -393,7 +393,7 @@
         type="text"
         [(ngModel)]="groupUserSearchText"
         [ngModelOptions]="{standalone: true}"
-        placeholder="Search by user name..."
+        [placeholder]="'USER_MANAGEMENT.PLACEHOLDERS.SEARCH_USER_NAME' | translate"
       />
     </div>
 
@@ -404,7 +404,7 @@
         class="btn-submit btn-add-user"
         data-testid="group-search-btn"
         (click)="searchGroups(); filtersOpen = false">
-        Search
+        {{ 'USER_MANAGEMENT.FILTERS.SEARCH' | translate }}
       </button>
 
       <button
@@ -412,7 +412,7 @@
         class="btn-cancel"
         data-testid="group-clear-btn"
         (click)="clearGroupSearch()">
-        Clear
+        {{ 'USER_MANAGEMENT.FILTERS.CLEAR' | translate }}
       </button>
 
     </div>
@@ -429,10 +429,10 @@
         <thead>
 
           <tr>
-            <th>Group Name</th>
-            <th>Description</th>
-            <th>Users</th>
-            <th>Actions</th>
+            <th>{{ 'USER_MANAGEMENT.FIELDS.GROUP_NAME' | translate }}</th>
+            <th>{{ 'USER_MANAGEMENT.FIELDS.DESCRIPTION' | translate }}</th>
+            <th>{{ 'USER_MANAGEMENT.USERS' | translate }}</th>
+            <th>{{ 'USER_MANAGEMENT.FIELDS.ACTIONS' | translate }}</th>
           </tr>
 
         </thead>
@@ -464,7 +464,7 @@
                 (click)="openGroupUsers(group)">
 
                 {{ getUsersForGroup(group.id).length }}
-                {{ getUsersForGroup(group.id).length === 1 ? 'User' : 'Users' }}
+                {{ (getUsersForGroup(group.id).length === 1 ? 'USER_MANAGEMENT.USER' : 'USER_MANAGEMENT.USERS') | translate }}
 
               </button>
             </td>           
@@ -477,7 +477,7 @@
                   class="btn-action btn-edit"
                   [attr.data-testid]="'group-edit-btn-' + group.group_name"
                   (click)="editGroup(group)"
-                  title="Edit Group">
+                  [title]="'USER_MANAGEMENT.GROUPS_TABLE.EDIT' | translate">
 
                   <lucide-icon
                     [img]="Pencil"
@@ -490,7 +490,7 @@
                   class="btn-action btn-delete"
                   [attr.data-testid]="'group-delete-btn-' + group.group_name"
                   (click)="deleteGroup(group)"
-                  title="Delete Group">
+                  [title]="'USER_MANAGEMENT.GROUPS_TABLE.DELETE' | translate">
 
                   <lucide-icon
                     [img]="Trash2"
@@ -511,7 +511,7 @@
             colspan="4"
             data-testid="group-table-empty"
             class="empty-row">
-            No groups found
+            {{ 'USER_MANAGEMENT.GROUPS_TABLE.EMPTY' | translate }}
           </td>
 
         </tr>
@@ -523,10 +523,7 @@
       <div class="table-footer">
 
         <span class="showing-text" data-testid="group-pagination-summary">
-          Showing
-          {{ pagedGroups().length }}
-          of
-          {{ filteredGroups().length }}
+          {{ 'USER_MANAGEMENT.PAGINATION.SHOWING' | translate: { shown: pagedGroups().length, total: filteredGroups().length } }}
         </span>
 
 
@@ -544,7 +541,7 @@
               [size]="14">
             </lucide-icon>
 
-            Prev
+            {{ 'USER_MANAGEMENT.PAGINATION.PREV' | translate }}
 
           </button>
 
@@ -561,7 +558,7 @@
             [disabled]="groupCurrentPage() === groupTotalPages"
             (click)="nextGroupPage()">
 
-            Next
+            {{ 'COMMON.NEXT' | translate }}
 
             <lucide-icon
               [img]="ChevronRight"
@@ -595,7 +592,7 @@
       <div class="modal-header">
 
         <h2 data-testid="user-popup-title">
-          {{ editingUserId ? 'Edit User' : 'Add User' }}
+          {{ (editingUserId ? 'USER_MANAGEMENT.USER_FORM.EDIT_TITLE' : 'USER_MANAGEMENT.ADD_USER') | translate }}
         </h2>
 
         <button
@@ -612,7 +609,7 @@
       <div
         class="popup-tabs"
         role="tablist"
-        aria-label="User details">
+        [attr.aria-label]="'USER_MANAGEMENT.USER_FORM.DETAILS_LABEL' | translate">
 
         <button
           type="button"
@@ -622,7 +619,7 @@
           role="tab"
           [attr.aria-selected]="activeTab === 'personal'"
           (click)="setActiveTab('personal')">
-          Personal
+          {{ 'USER_MANAGEMENT.USER_FORM.TABS.PERSONAL' | translate }}
         </button>
 
 
@@ -634,7 +631,7 @@
           role="tab"
           [attr.aria-selected]="activeTab === 'access'"
           (click)="setActiveTab('access')">
-          Permission Groups
+          {{ 'USER_MANAGEMENT.USER_FORM.TABS.PERMISSION_GROUPS' | translate }}
         </button>
 
 
@@ -648,7 +645,7 @@
           role="tab"
           [attr.aria-selected]="activeTab === 'advanced'"
           (click)="setActiveTab('advanced')">
-          Individual Permissions
+          {{ 'USER_MANAGEMENT.USER_FORM.TABS.INDIVIDUAL_PERMISSIONS' | translate }}
         </button>
 
       </div>
@@ -669,7 +666,7 @@
           <div class="form-group">
 
             <label for="firstName">
-              First Name
+              {{ 'USER_MANAGEMENT.FIELDS.FIRST_NAME' | translate }}
               <span class="required">*</span>
             </label>
 
@@ -685,7 +682,7 @@
               class="error-msg"
               data-testid="user-popup-first-name-error"
               *ngIf="f['firstName'].invalid && f['firstName'].touched">
-              First name is required
+              {{ 'USER_MANAGEMENT.VALIDATION.FIRST_NAME_REQUIRED' | translate }}
             </span>
 
           </div>
@@ -694,7 +691,7 @@
           <div class="form-group">
 
             <label for="lastName">
-              Last Name
+              {{ 'USER_MANAGEMENT.FIELDS.LAST_NAME' | translate }}
               <span class="required">*</span>
             </label>
 
@@ -710,7 +707,7 @@
               class="error-msg"
               data-testid="user-popup-last-name-error"
               *ngIf="f['lastName'].invalid && f['lastName'].touched">
-              Last name is required
+              {{ 'USER_MANAGEMENT.VALIDATION.LAST_NAME_REQUIRED' | translate }}
             </span>
 
           </div>
@@ -719,7 +716,7 @@
           <div class="form-group">
 
             <label for="email">
-              Email
+              {{ 'USER_MANAGEMENT.FIELDS.EMAIL' | translate }}
               <span class="required">*</span>
             </label>
 
@@ -737,11 +734,11 @@
               *ngIf="f['email'].invalid && f['email'].touched">
 
               <span *ngIf="f['email'].errors?.['required']">
-                Email is required
+                {{ 'USER_MANAGEMENT.VALIDATION.EMAIL_REQUIRED' | translate }}
               </span>
 
               <span *ngIf="f['email'].errors?.['email']">
-                Enter a valid email
+                {{ 'USER_MANAGEMENT.VALIDATION.EMAIL_INVALID' | translate }}
               </span>
 
             </span>
@@ -752,7 +749,7 @@
           <div class="form-group">
 
             <label for="userId">
-              User Id
+              {{ 'USER_MANAGEMENT.FIELDS.USER_ID' | translate }}
               <span class="required">*</span>
             </label>
 
@@ -769,7 +766,7 @@
               class="error-msg"
               data-testid="user-popup-user-id-error"
               *ngIf="f['userId'].invalid && f['userId'].touched">
-              User Id is required
+              {{ 'USER_MANAGEMENT.VALIDATION.USER_ID_REQUIRED' | translate }}
             </span>
 
           </div>
@@ -781,7 +778,7 @@
             *ngIf="!editingUserId">
 
             <label for="password">
-              Password
+              {{ 'USER_MANAGEMENT.PASSWORD.LABEL' | translate }}
               <span class="required">*</span>
             </label>
 
@@ -802,7 +799,7 @@
                 class="password-toggle-btn"
                 data-testid="user-popup-password-toggle-btn"
                 (click)="togglePasswordVisibility()"
-                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                [attr.aria-label]="(showPassword ? 'USER_MANAGEMENT.PASSWORD.HIDE' : 'USER_MANAGEMENT.PASSWORD.SHOW') | translate">
 
                 <lucide-icon
                   [img]="showPassword ? eye : eyeOff"
@@ -819,13 +816,13 @@
             *ngIf="f['password'].value">
 
             <div class="password-strength-header">
-              <span>Password strength</span>
+              <span>{{ 'USER_MANAGEMENT.PASSWORD.STRENGTH_LABEL' | translate }}</span>
               <strong
               data-testid="user-popup-password-strength"
                 [class.weak]="passwordStrengthLabel === 'Weak'"
                 [class.medium]="passwordStrengthLabel === 'Medium'"
                 [class.strong]="passwordStrengthLabel === 'Strong'">
-                {{ passwordStrengthLabel }}
+                {{ passwordStrengthLabel ? (('USER_MANAGEMENT.PASSWORD.STRENGTH.' + passwordStrengthLabel.toUpperCase()) | translate) : '' }}
               </strong>
             </div>
 
@@ -850,7 +847,7 @@
                   class="password-requirement-invalid">
 
                   <span>○</span>
-                  At least 8 characters
+                  {{ 'USER_MANAGEMENT.PASSWORD.RULES.MIN_LENGTH' | translate }}
 
                 </div>
 
@@ -859,7 +856,7 @@
                   class="password-requirement-invalid">
 
                   <span>○</span>
-                  One uppercase letter
+                  {{ 'USER_MANAGEMENT.PASSWORD.RULES.UPPERCASE' | translate }}
 
                 </div>
 
@@ -868,7 +865,7 @@
                   class="password-requirement-invalid">
 
                   <span>○</span>
-                  One lowercase letter
+                  {{ 'USER_MANAGEMENT.PASSWORD.RULES.LOWERCASE' | translate }}
 
                 </div>
 
@@ -877,7 +874,7 @@
                   class="password-requirement-invalid">
 
                   <span>○</span>
-                  One number
+                  {{ 'USER_MANAGEMENT.PASSWORD.RULES.NUMBER' | translate }}
 
                 </div>
 
@@ -886,7 +883,7 @@
                   class="password-requirement-invalid">
 
                   <span>○</span>
-                  One special character
+                  {{ 'USER_MANAGEMENT.PASSWORD.RULES.SPECIAL' | translate }}
 
                 </div>
 
@@ -904,7 +901,7 @@
                   class="password-info-btn"
                   data-testid="user-popup-password-info-btn"
                   (click)="togglePasswordConditions($event)"
-                  aria-label="Show password requirements">
+                  [attr.aria-label]="'USER_MANAGEMENT.PASSWORD.SHOW_REQUIREMENTS' | translate">
 
                 <lucide-icon
                   [img]="Info"
@@ -920,7 +917,7 @@
                   *ngIf="showAllPasswordConditions">
 
                   <div class="password-tooltip-title">
-                    Password requirements
+                    {{ 'USER_MANAGEMENT.PASSWORD.REQUIREMENTS' | translate }}
                   </div>
 
                   <div
@@ -931,7 +928,7 @@
                       {{ passwordStrengthChecks.minLength ? '✓' : '○' }}
                     </span>
 
-                    At least 8 characters
+                    {{ 'USER_MANAGEMENT.PASSWORD.RULES.MIN_LENGTH' | translate }}
 
                   </div>
 
@@ -944,7 +941,7 @@
                       {{ passwordStrengthChecks.uppercase ? '✓' : '○' }}
                     </span>
 
-                    One uppercase letter
+                    {{ 'USER_MANAGEMENT.PASSWORD.RULES.UPPERCASE' | translate }}
 
                   </div>
 
@@ -957,7 +954,7 @@
                       {{ passwordStrengthChecks.lowercase ? '✓' : '○' }}
                     </span>
 
-                    One lowercase letter
+                    {{ 'USER_MANAGEMENT.PASSWORD.RULES.LOWERCASE' | translate }}
 
                   </div>
 
@@ -970,7 +967,7 @@
                       {{ passwordStrengthChecks.number ? '✓' : '○' }}
                     </span>
 
-                    One number
+                    {{ 'USER_MANAGEMENT.PASSWORD.RULES.NUMBER' | translate }}
 
                   </div>
 
@@ -983,7 +980,7 @@
                       {{ passwordStrengthChecks.special ? '✓' : '○' }}
                     </span>
 
-                    One special character
+                    {{ 'USER_MANAGEMENT.PASSWORD.RULES.SPECIAL' | translate }}
 
                   </div>
 
@@ -1013,11 +1010,11 @@
               *ngIf="f['password'].invalid && f['password'].touched">
 
               <span *ngIf="f['password'].errors?.['required']">
-                Password is required
+                {{ 'USER_MANAGEMENT.VALIDATION.PASSWORD_REQUIRED' | translate }}
               </span>
 
               <span *ngIf="f['password'].errors?.['minlength']">
-                Min 6 characters
+                {{ 'USER_MANAGEMENT.VALIDATION.PASSWORD_MIN' | translate }}
               </span>
 
             </span>
@@ -1029,7 +1026,7 @@
             *ngIf="!editingUserId">
 
             <label for="confirmPassword">
-              Confirm Password
+              {{ 'USER_MANAGEMENT.PASSWORD.CONFIRM' | translate }}
               <span class="required">*</span>
             </label>
 
@@ -1053,7 +1050,7 @@
                 class="password-toggle-btn"
                 data-testid="user-popup-confirm-password-toggle-btn"
                 (click)="togglePasswordVisibility()"
-                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                [attr.aria-label]="(showPassword ? 'USER_MANAGEMENT.PASSWORD.HIDE' : 'USER_MANAGEMENT.PASSWORD.SHOW') | translate">
 
                 <lucide-icon
                   [img]="showPassword ? eye : eyeOff"
@@ -1075,7 +1072,7 @@
                 </span>
 
                 <span>
-                  Passwords do not match
+                  {{ 'USER_MANAGEMENT.PASSWORD.NO_MATCH' | translate }}
                 </span>
 
               </div>
@@ -1090,7 +1087,7 @@
                 </span>
 
                 <span>
-                  Passwords match
+                  {{ 'USER_MANAGEMENT.PASSWORD.MATCH' | translate }}
                 </span>
 
               </div>
@@ -1124,7 +1121,7 @@
                   class="chip-remove-btn"
                   [attr.data-testid]="'user-popup-group-chip-remove-' + group.group_name"
                   (click)="toggleGroup(group.id)"
-                  [attr.aria-label]="'Remove ' + group.group_name">
+                  [attr.aria-label]="'USER_MANAGEMENT.REMOVE_LABEL' | translate: { name: group.group_name }">
 
                   <lucide-icon
                     [img]="X"
@@ -1139,7 +1136,7 @@
 
 
             <label for="groups">
-              Groups <span class="optional-label">(optional)</span>
+              {{ 'USER_MANAGEMENT.GROUPS' | translate }} <span class="optional-label">({{ 'USER_MANAGEMENT.OPTIONAL' | translate }})</span>
             </label>
 
 
@@ -1159,7 +1156,7 @@
                   [ngModelOptions]="{standalone: true}"
                   (input)="onGroupSearchInput()"
                   (focus)="openGroupDropdown()"
-                  placeholder="Search groups..."
+                  [placeholder]="'USER_MANAGEMENT.PLACEHOLDERS.SEARCH_GROUPS' | translate"
                   autocomplete="off"
                 />
 
@@ -1215,7 +1212,7 @@
                 <p
                   class="combo-empty"
                   *ngIf="filteredAuthGroups().length === 0">
-                  No matches
+                  {{ 'USER_MANAGEMENT.NO_MATCHES' | translate }}
                 </p>
 
               </div>
@@ -1243,7 +1240,7 @@
             <div class="access-label-row">
 
               <label [for]="field.key">
-                {{ field.label }}
+                {{ field.label | translate }}
               </label>
 
 
@@ -1262,7 +1259,7 @@
                     class="chip-remove-btn"
                     [attr.data-testid]="'user-perm-' + field.key + '-chip-remove-' + documentType"
                     (click)="toggleDocumentTypeAccess(field.key, documentType)"
-                    [attr.aria-label]="'Remove ' + documentType">
+                    [attr.aria-label]="'USER_MANAGEMENT.REMOVE_LABEL' | translate: { name: documentType }">
 
                     <lucide-icon
                       [img]="X"
@@ -1291,7 +1288,7 @@
                   [value]="accessSearchText[field.key]"
                   (input)="onAccessSearchInput(field.key, $event)"
                   (focus)="openAccessFieldDropdown(field.key)"
-                  placeholder="Search document types..."
+                  [placeholder]="'USER_MANAGEMENT.PLACEHOLDERS.SEARCH_DOCUMENT_TYPES' | translate"
                   autocomplete="off"
                 />
 
@@ -1345,7 +1342,7 @@
                 <p
                   class="combo-empty"
                   *ngIf="filteredDocumentTypes(field.key).length === 0">
-                  No document types available.
+                  {{ 'USER_MANAGEMENT.NO_DOCUMENT_TYPES' | translate }}
                 </p>
 
               </div>
@@ -1368,7 +1365,7 @@
               />
 
               <span>
-                Dashboard Access
+                {{ 'USER_MANAGEMENT.DASHBOARD_ACCESS' | translate }}
               </span>
 
             </label>
@@ -1386,7 +1383,7 @@
             class="btn-cancel"
             data-testid="user-popup-cancel-btn"
             (click)="closePopup()">
-            Cancel
+            {{ 'COMMON.CANCEL' | translate }}
           </button>
 
           <button
@@ -1395,7 +1392,7 @@
             data-testid="user-popup-submit-btn"
             [disabled]="isSaveDisabled">
 
-            {{ editingUserId ? 'Save Changes' : 'Create' }}
+            {{ (editingUserId ? 'USER_MANAGEMENT.SAVE_CHANGES' : 'USER_MANAGEMENT.CREATE') | translate }}
 
           </button>
 
@@ -1425,16 +1422,14 @@
     <!-- Content -->
     <div class="delete-modal-content">
 
-      <h2>Delete Group</h2>
+      <h2>{{ 'USER_MANAGEMENT.DELETE_GROUP.TITLE' | translate }}</h2>
 
         <p>
-          Are you sure you want to delete
-          <strong>{{ groupToDelete?.group_name }}</strong>?
+          {{ 'USER_MANAGEMENT.DELETE_GROUP.CONFIRM_BEFORE' | translate }} <strong>{{ groupToDelete?.group_name }}</strong>{{ 'USER_MANAGEMENT.DELETE_GROUP.CONFIRM_AFTER' | translate }}
         </p>
 
         <p class="delete-warning">
-          This will also remove the group's user memberships
-          and permissions.
+          {{ 'USER_MANAGEMENT.DELETE_GROUP.WARNING' | translate }}
         </p>
 
     </div>
@@ -1447,7 +1442,7 @@
         class="delete-cancel-btn"
         data-testid="group-delete-cancel-btn"
         (click)="cancelDeleteGroup()">
-        Cancel
+        {{ 'COMMON.CANCEL' | translate }}
       </button>
 
       <button
@@ -1459,7 +1454,7 @@
           [img]="Trash2"
           [size]="16">
         </lucide-icon>
-        Delete
+        {{ 'COMMON.DELETE' | translate }}
       </button>
 
     </div>
@@ -1484,7 +1479,7 @@
       <div class="modal-header">
 
         <h2>
-          {{ pendingStatusAction === 'lock' ? 'Lock User' : 'Unlock User' }}
+          {{ (pendingStatusAction === 'lock' ? 'USER_MANAGEMENT.LOCK_USER.LOCK_TITLE' : 'USER_MANAGEMENT.LOCK_USER.UNLOCK_TITLE') | translate }}
         </h2>
 
       </div>
@@ -1492,9 +1487,7 @@
 
       <p class="confirmation-message">
 
-        Are you sure you want to
-        {{ pendingStatusAction }}
-        {{ userPendingDeletion.firstName }}?
+        {{ (pendingStatusAction === 'lock' ? 'USER_MANAGEMENT.LOCK_USER.LOCK_CONFIRM' : 'USER_MANAGEMENT.LOCK_USER.UNLOCK_CONFIRM') | translate: { name: userPendingDeletion.firstName } }}
 
       </p>
 
@@ -1514,7 +1507,7 @@
           class="btn-cancel"
           data-testid="user-lock-cancel-btn"
           (click)="cancelDeleteUser()">
-          Cancel
+          {{ 'COMMON.CANCEL' | translate }}
         </button>
 
 
@@ -1525,7 +1518,7 @@
           [style.background-color]="pendingStatusAction === 'lock' ? '#dc2626' : '#16a34a'"
           (click)="confirmDeleteUser()">
 
-          {{ pendingStatusAction === 'lock' ? 'Lock' : 'Unlock' }}
+          {{ (pendingStatusAction === 'lock' ? 'USER_MANAGEMENT.LOCK' : 'USER_MANAGEMENT.UNLOCK') | translate }}
 
         </button>
 
@@ -1558,9 +1551,7 @@
       <h2 class="error-title">
 
         {{
-          passwordValidationErrors.length
-            ? 'Password Requirements'
-            : 'Error'
+          (passwordValidationErrors.length ? 'USER_MANAGEMENT.ERROR_POPUP.PASSWORD_TITLE' : 'USER_MANAGEMENT.ERROR_POPUP.TITLE') | translate
         }}
 
       </h2>
@@ -1592,7 +1583,7 @@
         class="btn-error-ok"
         data-testid="error-popup-ok-btn"
         (click)="closeErrorPopup()">
-        OK
+        {{ 'USER_MANAGEMENT.OK' | translate }}
       </button>
 
     </div>
@@ -1618,7 +1609,7 @@
       <div class="modal-header">
 
         <h2 data-testid="group-popup-title">
-          {{ editingGroupId ? 'Edit Group' : 'Add Group' }}
+          {{ (editingGroupId ? 'USER_MANAGEMENT.GROUP_FORM.EDIT_TITLE' : 'USER_MANAGEMENT.ADD_GROUP') | translate }}
         </h2>
 
         <button
@@ -1647,7 +1638,7 @@
             [class.active]="activeGroupTab === 'details'"
             (click)="setActiveGroupTab('details')">
 
-            Details
+            {{ 'USER_MANAGEMENT.GROUP_FORM.TABS.DETAILS' | translate }}
 
           </button>
 
@@ -1658,7 +1649,7 @@
             [class.active]="activeGroupTab === 'advanced'"
             (click)="setActiveGroupTab('advanced')">
 
-            Group Permissions
+            {{ 'USER_MANAGEMENT.GROUP_FORM.TABS.PERMISSIONS' | translate }}
 
           </button>
 
@@ -1673,7 +1664,7 @@
           <div class="form-group">
 
             <label for="groupName">
-              Group Name
+              {{ 'USER_MANAGEMENT.FIELDS.GROUP_NAME' | translate }}
               <span class="required">*</span>
             </label>
 
@@ -1695,7 +1686,7 @@
                 gf['groupName'].invalid &&
                 gf['groupName'].touched
               ">
-              Group name is required
+              {{ 'USER_MANAGEMENT.VALIDATION.GROUP_NAME_REQUIRED' | translate }}
             </span>
 
           </div>
@@ -1704,7 +1695,7 @@
           <div class="form-group">
 
             <label for="groupDescription">
-              Group Description
+              {{ 'USER_MANAGEMENT.FIELDS.GROUP_DESCRIPTION' | translate }}
               <span class="required">*</span>
             </label>
 
@@ -1726,7 +1717,7 @@
                 gf['description'].invalid &&
                 gf['description'].touched
               ">
-              Group description is required
+              {{ 'USER_MANAGEMENT.VALIDATION.GROUP_DESCRIPTION_REQUIRED' | translate }}
             </span>
 
           </div>
@@ -1742,7 +1733,7 @@
             *ngIf="groupPermissionLoading"
             class="permission-loading">
 
-            Loading permissions...
+            {{ 'USER_MANAGEMENT.GROUP_FORM.LOADING_PERMISSIONS' | translate }}
 
           </div>
           <div
@@ -1752,7 +1743,7 @@
             <div class="access-label-row">
 
               <label [for]="'group-' + field.key">
-                {{ field.label }}
+                {{ field.label | translate }}
               </label>
 
               <div
@@ -1776,7 +1767,7 @@
                       field.key,
                       documentType
                     )"
-                    [attr.aria-label]="'Remove ' + documentType">
+                    [attr.aria-label]="'USER_MANAGEMENT.REMOVE_LABEL' | translate: { name: documentType }">
 
                     <lucide-icon
                       [img]="X"
@@ -1805,7 +1796,7 @@
                   [value]="accessSearchText[field.key]"
                   (input)="onAccessSearchInput(field.key, $event)"
                   (focus)="openAccessFieldDropdown(field.key)"
-                  placeholder="Search document types..."
+                  [placeholder]="'USER_MANAGEMENT.PLACEHOLDERS.SEARCH_DOCUMENT_TYPES' | translate"
                   autocomplete="off"
                 />
 
@@ -1882,7 +1873,7 @@
                   class="combo-empty"
                   *ngIf="filteredDocumentTypes(field.key).length === 0">
 
-                  No document types available.
+                  {{ 'USER_MANAGEMENT.NO_DOCUMENT_TYPES' | translate }}
 
                 </p>
 
@@ -1906,7 +1897,7 @@
               />
 
               <span>
-                Dashboard Access
+                {{ 'USER_MANAGEMENT.DASHBOARD_ACCESS' | translate }}
               </span>
 
             </label>
@@ -1925,7 +1916,7 @@
             data-testid="group-popup-cancel-btn"
             (click)="closeGroupPopup()">
 
-            Cancel
+            {{ 'COMMON.CANCEL' | translate }}
 
           </button>
 
@@ -1935,7 +1926,7 @@
             data-testid="group-popup-submit-btn"
             [disabled]="groupForm.invalid">
 
-            {{ editingGroupId ? 'Update' : 'Save' }}
+            {{ (editingGroupId ? 'USER_MANAGEMENT.UPDATE' : 'COMMON.SAVE') | translate }}
 
           </button>
 
@@ -1980,7 +1971,7 @@
         </h2>
 
         <p class="group-users-subtitle">
-          Users in this group
+          {{ 'USER_MANAGEMENT.GROUP_USERS.TITLE' | translate }}
         </p>
       </div>
 
@@ -2000,7 +1991,7 @@
       *ngIf="groupUsersLoading"
       class="permission-loading">
 
-      Loading users...
+      {{ 'USER_MANAGEMENT.GROUP_USERS.LOADING' | translate }}
 
     </div>
 
@@ -2034,7 +2025,7 @@
       <div
         *ngIf="groupUsers.length === 0 && !groupUsersError"
         class="empty-row" data-testid="group-users-empty">
-        No users are assigned to this group.
+        {{ 'USER_MANAGEMENT.GROUP_USERS.EMPTY' | translate }}
       </div>
 
     </div>
@@ -2046,7 +2037,7 @@
         data-testid="group-users-close-btn"
         (click)="closeGroupUsersModal()">
 
-        Close
+        {{ 'USER_MANAGEMENT.CLOSE' | translate }}
 
       </button>
 
@@ -2079,7 +2070,7 @@
     *ngIf="tooltipGroup.description">
 
     <div class="tooltip-section-title">
-      Description
+      {{ 'USER_MANAGEMENT.FIELDS.DESCRIPTION' | translate }}
     </div>
 
     <div class="tooltip-description-text">
@@ -2091,7 +2082,7 @@
   <div class="tooltip-permissions">
 
     <div class="tooltip-section-title">
-      Permission Types
+      {{ 'USER_MANAGEMENT.TOOLTIP.PERMISSION_TYPES' | translate }}
     </div>
 
     <div
@@ -2130,7 +2121,7 @@
 
     <ng-template #noTooltipPermissions>
       <div class="tooltip-no-permissions">
-        No permissions assigned
+        {{ 'USER_MANAGEMENT.TOOLTIP.NO_PERMISSIONS' | translate }}
       </div>
     </ng-template>
 

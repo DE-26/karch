@@ -8,7 +8,14 @@
     "OPEN": "Öffnen",
     "PREVIOUS": "Zurück",
     "NEXT": "Weiter",
-    "PAGE_OF": "Seite {{current}} von {{total}}"
+    "PAGE_OF": "Seite {{current}} von {{total}}",
+    "HISTORY_ACTIONS": {
+      "INGESTED": "Erfasst",
+      "UPDATED": "Aktualisiert",
+      "READ": "Gelesen",
+      "DOWNLOADED": "Heruntergeladen",
+      "ACTIVITY": "Aktivität"
+    }
   },
   "LANGUAGE": {
     "LABEL": "Sprache",
@@ -1820,6 +1827,539 @@
     "ERRORS": {
       "NO_DRAFT": "Die Gruppenverwaltung kann ohne Sammlungsentwurf nicht geöffnet werden.",
       "FIELDS_LOAD_FAILED": "Gruppierungsfelder konnten nicht geladen werden."
+    }
+  },
+  "MESSAGES": {
+    "TITLE": "Nachrichten",
+    "SUBTITLE": "Erwähnungen und eigene Erinnerungen. Archivieren zum Zurücklegen; als ungelesen markieren, um sie wieder in die Liste aufzunehmen.",
+    "UNREAD_COUNT": "{{count}} ungelesen",
+    "INBOX_CLEAR": "Posteingang leer",
+    "ARCHIVED_COUNT": "{{count}} archiviert",
+    "TABS": {
+      "INBOX": "Posteingang",
+      "ARCHIVE": "Archiv"
+    },
+    "INBOX_EMPTY": {
+      "TITLE": "Posteingang ist leer",
+      "TEXT": "Erwähnungen von Teammitgliedern – oder @Sie selbst in einem Kommentar – erscheinen hier."
+    },
+    "ARCHIVE_EMPTY": {
+      "TITLE": "Nichts archiviert",
+      "TEXT": "Legen Sie Nachrichten zurück, die Sie nicht in der Liste brauchen. Wiederherstellen oder als ungelesen markieren, um sie zurückzuholen."
+    },
+    "REMINDER": "Erinnerung",
+    "NEW": "Neu",
+    "REMINDER_YOU_SET": "Von Ihnen gesetzte Erinnerung",
+    "MENTIONED_YOU": "{{author}} hat Sie erwähnt",
+    "OPEN_RECORD": "Datensatz öffnen",
+    "ACTIONS": {
+      "MARK_UNREAD": "Als ungelesen markieren",
+      "ARCHIVE": "Archivieren",
+      "RESTORE": "Wiederherstellen",
+      "UNREAD_RESTORE": "Ungelesen & wiederherstellen"
+    },
+    "FOOTER_TIP": "Tipp: Geben Sie @ in einem Dokumentkommentar ein, um jemanden zu erwähnen.",
+    "BROWSE_RECORDS": "Datensätze durchsuchen"
+  },
+  "TASKS": {
+    "TITLE": "Meine Aufgaben",
+    "VIEW_WORKFLOW": "Workflow anzeigen",
+    "WORKFLOW": "Workflow",
+    "ALL_TASKS": "Alle Aufgaben",
+    "LOADING_TASKS": "Aufgaben werden geladen",
+    "CHECKING_INBOX": "Ihr Workflow-Posteingang wird geprüft...",
+    "LOAD_FAILED_TITLE": "Aufgaben konnten nicht geladen werden",
+    "TRY_AGAIN": "Erneut versuchen",
+    "EMPTY": {
+      "TITLE": "Keine offenen Aufgaben",
+      "TEXT": "Es warten keine Workflow-Aufgaben auf Ihre Prüfung."
+    },
+    "REFRESH": "Aktualisieren",
+    "REFRESH_TASKS": "Aufgaben aktualisieren",
+    "INBOX": "Posteingang",
+    "QUEUE_LABEL": "Aufgabenliste",
+    "MOBILE": {
+      "SECTIONS": "Aufgabenbereiche",
+      "REVIEW": "Prüfen"
+    },
+    "PENDING_ONE": "{{count}} offene Aufgabe",
+    "PENDING_OTHER": "{{count}} offene Aufgaben",
+    "WORKFLOW_TASK": "Workflow-Aufgabe",
+    "ITEMS_COUNT": "{{count}} Einträge",
+    "DOCUMENT_NUMBER": "Dokument Nr. {{id}}",
+    "LOADING_DOCUMENT_DOTS": "Dokument wird geladen...",
+    "PDF": {
+      "SCROLL": "Scrollen",
+      "SELECT": "Auswählen",
+      "FIND": "Suchen",
+      "OF": "von",
+      "FIT": "Anpassen",
+      "FIT_TO_WIDTH": "An Breite anpassen"
+    },
+    "PREVIEW": {
+      "LOADING": "Dokument wird geladen",
+      "PLEASE_WAIT": "Bitte warten...",
+      "DOCUMENT_UNAVAILABLE": "Dokument nicht verfügbar",
+      "UNAVAILABLE": "Vorschau nicht verfügbar",
+      "ALT": "Dokumentvorschau",
+      "NOT_AVAILABLE": "Vorschau nicht verfügbar",
+      "NOT_SUPPORTED": "Dieser Dokumenttyp kann hier nicht angezeigt werden.",
+      "DOWNLOAD": "Dokument herunterladen"
+    },
+    "REVIEW": {
+      "PANEL_LABEL": "Prüfbereich",
+      "DOCUMENT": "Dokument",
+      "METADATA": "Metadaten",
+      "HISTORY": "Verlauf",
+      "LOADING_FIELDS": "Felder werden geladen…",
+      "NO_FIELDS": "Für diesen Dokumenttyp wurden keine Metadatenfelder gefunden.",
+      "LOADING_HISTORY": "Verlauf wird geladen…",
+      "NO_HISTORY": "Für dieses Dokument gibt es noch keinen Verlauf."
+    },
+    "DECISION": {
+      "TITLE": "Ihre Entscheidung",
+      "COMMENTS": "Kommentare",
+      "COMMENTS_HINT": "Optional · Erwähnen Sie mindestens einen Benutzer mit @, wenn Sie kommentieren",
+      "COMMENT_PLACEHOLDER": "Kommentar zu Ihrer Entscheidung hinzufügen... Geben Sie @ ein, um jemanden zu erwähnen.",
+      "REJECT": "Ablehnen",
+      "PROCESSING": "Wird verarbeitet...",
+      "APPROVE": "Genehmigen"
+    },
+    "WORKFLOW_VIEW": {
+      "BACK": "Zurück zu den Workflows",
+      "EYEBROW": "WORKFLOW",
+      "EYEBROW_LIST": "WORKFLOWS",
+      "DEFAULT_TITLE": "Dokument-Workflows",
+      "CLOSE": "Workflows schließen",
+      "LOADING": "Workflow wird geladen...",
+      "FOUND": "{{count}} Workflows gefunden. Wählen Sie einen Workflow aus, um sein Diagramm und seine Aufgaben anzuzeigen.",
+      "WORKFLOW_ID": "Workflow-ID: {{id}}",
+      "STATUS": "Status",
+      "CURRENT_STEP": "Aktueller Schritt",
+      "CREATED": "Erstellt",
+      "BUSINESS_KEY": "Geschäftsschlüssel",
+      "VERSION": "Version",
+      "UNKNOWN": "UNBEKANNT"
+    },
+    "MESSAGES": {
+      "APPROVED": "Aufgabe erfolgreich genehmigt.",
+      "REJECTED": "Aufgabe erfolgreich abgelehnt."
+    },
+    "ERRORS": {
+      "LOAD_TASKS": "Ihre Aufgaben konnten nicht geladen werden.",
+      "NO_WORKFLOWS": "Für dieses Dokument wurden keine Workflows gefunden.",
+      "LOAD_WORKFLOW": "Workflow-Informationen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+      "LOAD_WORKFLOW_DEFINITION": "Die Workflow-Definition konnte nicht geladen werden.",
+      "INVALID_TASK_DOCUMENT": "Diese Aufgabe enthält keine gültige Dokument-ID.",
+      "DOCUMENT_NOT_FOUND": "Das Dokument wurde nicht gefunden.",
+      "LOAD_DOCUMENT": "Das Dokument konnte nicht geladen werden.",
+      "NO_VALID_DOCUMENT_ID": "Keine gültige Dokument-ID.",
+      "CANNOT_PREVIEW": "Für diesen Dokumenttyp ist keine Vorschau möglich.",
+      "LOAD_PREVIEW": "Dieses Dokument konnte nicht geladen werden.",
+      "DOWNLOAD_INVALID": "Dieses Dokument kann nicht heruntergeladen werden.",
+      "DOWNLOAD_FAILED": "Das Dokument konnte nicht heruntergeladen werden.",
+      "COMMENT_NO_DOCUMENT": "Das Dokument für diesen Kommentar konnte nicht ermittelt werden.",
+      "SUBMIT_DECISION": "Die Entscheidung konnte nicht übermittelt werden. Bitte versuchen Sie es erneut.",
+      "SUBMIT_DECISION_SHORT": "Die Entscheidung konnte nicht übermittelt werden.",
+      "MENTION_REQUIRED": "Bitte geben Sie @ ein und wählen Sie mindestens einen Benutzer aus den Vorschlägen aus, bevor Sie Ihren Kommentar senden.",
+      "MENTION_REQUIRED_SHORT": "Bitte erwähnen Sie mindestens einen Benutzer in Ihrem Kommentar.",
+      "COMMENT_SAVE": "Der Kommentar konnte nicht gespeichert werden. Ihre Entscheidung wurde nicht übermittelt. Bitte versuchen Sie es erneut.",
+      "COMMENT_SAVE_SHORT": "Der Kommentar konnte nicht gespeichert werden."
+    }
+  },
+  "USER_MANAGEMENT": {
+    "BACK_TO_SETTINGS": "Zurück zu den Einstellungen",
+    "TITLE": "Benutzer- / Gruppenverwaltung",
+    "SUBTITLE": "Benutzerkonten, Gruppen und Zugriffe in Ihrer Organisation anzeigen, verwalten und aktualisieren.",
+    "ADD_USER": "Benutzer hinzufügen",
+    "ADD_GROUP": "Gruppe hinzufügen",
+    "USERS": "Benutzer",
+    "USER": "Benutzer",
+    "GROUPS": "Gruppen",
+    "OPTIONAL": "optional",
+    "LOCK": "Sperren",
+    "UNLOCK": "Entsperren",
+    "OK": "OK",
+    "CLOSE": "Schließen",
+    "CREATE": "Erstellen",
+    "UPDATE": "Aktualisieren",
+    "SAVE_CHANGES": "Änderungen speichern",
+    "NO_MATCHES": "Keine Treffer",
+    "NO_DOCUMENT_TYPES": "Keine Dokumenttypen verfügbar.",
+    "DASHBOARD_ACCESS": "Dashboard-Zugriff",
+    "REMOVE_LABEL": "{{name}} entfernen",
+    "FILTERS": {
+      "TITLE": "Filter",
+      "CLOSE": "Filter schließen",
+      "SEARCH": "Suchen",
+      "CLEAR": "Zurücksetzen"
+    },
+    "FIELDS": {
+      "FIRST_NAME": "Vorname",
+      "LAST_NAME": "Nachname",
+      "STATUS": "Status",
+      "EMAIL": "E-Mail",
+      "USER_ID": "Benutzer-ID",
+      "GROUP_NAME": "Gruppenname",
+      "USER_NAME": "Benutzername",
+      "DESCRIPTION": "Beschreibung",
+      "ACTIONS": "Aktionen",
+      "GROUP_DESCRIPTION": "Gruppenbeschreibung"
+    },
+    "STATUS": {
+      "ALL": "(Alle auswählen)",
+      "ACTIVE": "Aktiv",
+      "LOCKED": "Gesperrt"
+    },
+    "ACCESS": {
+      "READ": "Lesezugriff",
+      "FILING": "Ablagezugriff",
+      "ADD_NOTE": "Notiz hinzufügen",
+      "UPDATE_METADATA": "Metadaten aktualisieren",
+      "START_WORKFLOW": "Workflow starten"
+    },
+    "PERMISSIONS": {
+      "READ": "Lesen",
+      "FILING": "Ablage",
+      "ADD_NOTE": "Notiz hinzufügen",
+      "UPDATE_METADATA": "Metadaten aktualisieren",
+      "DASHBOARD": "Dashboard",
+      "ACCESS": "Zugriff"
+    },
+    "PAGINATION": {
+      "SHOWING": "{{shown}} von {{total}} angezeigt",
+      "PREV": "Zurück"
+    },
+    "PLACEHOLDERS": {
+      "SEARCH_GROUPS": "Gruppen suchen...",
+      "SEARCH_USER_NAME": "Nach Benutzername suchen...",
+      "SEARCH_DOCUMENT_TYPES": "Dokumenttypen suchen...",
+      "SELECT_GROUPS": "Gruppen auswählen",
+      "SELECT_DOCUMENT_TYPES": "Dokumenttypen auswählen"
+    },
+    "USERS_TABLE": {
+      "EDIT_LABEL": "{{name}} bearbeiten",
+      "EDIT_USER": "Benutzer bearbeiten",
+      "DELETE_LABEL": "{{name}} löschen",
+      "EMPTY": "Noch keine Benutzer hinzugefügt"
+    },
+    "GROUPS_TABLE": {
+      "EDIT": "Gruppe bearbeiten",
+      "DELETE": "Gruppe löschen",
+      "EMPTY": "Keine Gruppen gefunden"
+    },
+    "USER_FORM": {
+      "EDIT_TITLE": "Benutzer bearbeiten",
+      "DETAILS_LABEL": "Benutzerdetails",
+      "TABS": {
+        "PERSONAL": "Persönlich",
+        "PERMISSION_GROUPS": "Berechtigungsgruppen",
+        "INDIVIDUAL_PERMISSIONS": "Einzelberechtigungen"
+      }
+    },
+    "GROUP_FORM": {
+      "EDIT_TITLE": "Gruppe bearbeiten",
+      "LOADING_PERMISSIONS": "Berechtigungen werden geladen...",
+      "TABS": {
+        "DETAILS": "Details",
+        "PERMISSIONS": "Gruppenberechtigungen"
+      }
+    },
+    "VALIDATION": {
+      "FIRST_NAME_REQUIRED": "Vorname ist erforderlich",
+      "LAST_NAME_REQUIRED": "Nachname ist erforderlich",
+      "EMAIL_REQUIRED": "E-Mail ist erforderlich",
+      "EMAIL_INVALID": "Geben Sie eine gültige E-Mail-Adresse ein",
+      "USER_ID_REQUIRED": "Benutzer-ID ist erforderlich",
+      "PASSWORD_REQUIRED": "Passwort ist erforderlich",
+      "PASSWORD_MIN": "Mindestens 6 Zeichen",
+      "GROUP_NAME_REQUIRED": "Gruppenname ist erforderlich",
+      "GROUP_DESCRIPTION_REQUIRED": "Gruppenbeschreibung ist erforderlich"
+    },
+    "PASSWORD": {
+      "LABEL": "Passwort",
+      "CONFIRM": "Passwort bestätigen",
+      "SHOW": "Passwort anzeigen",
+      "HIDE": "Passwort verbergen",
+      "STRENGTH_LABEL": "Passwortstärke",
+      "STRENGTH": {
+        "WEAK": "Schwach",
+        "MEDIUM": "Mittel",
+        "STRONG": "Stark"
+      },
+      "SHOW_REQUIREMENTS": "Passwortanforderungen anzeigen",
+      "REQUIREMENTS": "Passwortanforderungen",
+      "NO_MATCH": "Passwörter stimmen nicht überein",
+      "MATCH": "Passwörter stimmen überein",
+      "RULES": {
+        "MIN_LENGTH": "Mindestens 8 Zeichen",
+        "UPPERCASE": "Ein Großbuchstabe",
+        "LOWERCASE": "Ein Kleinbuchstabe",
+        "NUMBER": "Eine Zahl",
+        "SPECIAL": "Ein Sonderzeichen"
+      }
+    },
+    "DELETE_GROUP": {
+      "TITLE": "Gruppe löschen",
+      "CONFIRM_BEFORE": "Möchten Sie wirklich Folgendes löschen:",
+      "CONFIRM_AFTER": "?",
+      "WARNING": "Dadurch werden auch die Benutzermitgliedschaften und Berechtigungen der Gruppe entfernt."
+    },
+    "LOCK_USER": {
+      "LOCK_TITLE": "Benutzer sperren",
+      "UNLOCK_TITLE": "Benutzer entsperren",
+      "LOCK_CONFIRM": "Möchten Sie {{name}} wirklich sperren?",
+      "UNLOCK_CONFIRM": "Möchten Sie {{name}} wirklich entsperren?"
+    },
+    "ERROR_POPUP": {
+      "TITLE": "Fehler",
+      "PASSWORD_TITLE": "Passwortanforderungen"
+    },
+    "GROUP_USERS": {
+      "TITLE": "Benutzer in dieser Gruppe",
+      "LOADING": "Benutzer werden geladen...",
+      "EMPTY": "Dieser Gruppe sind keine Benutzer zugewiesen."
+    },
+    "TOOLTIP": {
+      "PERMISSION_TYPES": "Berechtigungsarten",
+      "PERMISSIONS": "Berechtigungen",
+      "NO_PERMISSIONS": "Keine Berechtigungen zugewiesen"
+    },
+    "MESSAGES": {
+      "USER_UPDATED": "Benutzer erfolgreich aktualisiert",
+      "USER_CREATED": "Benutzer erfolgreich erstellt",
+      "USER_LOCKED": "Benutzer erfolgreich gesperrt",
+      "USER_UNLOCKED": "Benutzer erfolgreich entsperrt",
+      "GROUP_UPDATED": "Gruppe erfolgreich aktualisiert",
+      "GROUP_CREATED": "Gruppe erfolgreich erstellt"
+    },
+    "ERRORS": {
+      "LOAD_USERS": "Benutzer konnten nicht geladen werden",
+      "USER_PERMISSIONS": "Benutzer gespeichert, aber die Berechtigungen konnten nicht aktualisiert werden",
+      "VALIDATE_PASSWORD": "Passwort konnte nicht geprüft werden",
+      "UPDATE_USER": "Benutzer konnte nicht aktualisiert werden",
+      "PASSWORD_REQUIRED": "Zum Erstellen eines Benutzers ist ein Passwort erforderlich",
+      "CREATE_USER": "Benutzer konnte nicht erstellt werden",
+      "LOCK_USER": "Benutzer konnte nicht gesperrt werden",
+      "UNLOCK_USER": "Benutzer konnte nicht entsperrt werden",
+      "USER_GROUPS": "Benutzer gespeichert, aber die Gruppen konnten nicht aktualisiert werden",
+      "UPDATE_GROUP": "Gruppe konnte nicht aktualisiert werden",
+      "CREATE_GROUP": "Gruppe konnte nicht erstellt werden",
+      "GROUP_PERMISSIONS": "Gruppe aktualisiert, aber die Berechtigungen konnten nicht aktualisiert werden",
+      "LOAD_GROUP_USERS": "Benutzer dieser Gruppe konnten nicht geladen werden.",
+      "LOAD_GROUP_MEMBERSHIPS": "Mitgliedschaften dieser Gruppe konnten nicht geladen werden.",
+      "DELETE_GROUP": "Gruppe konnte nicht gelöscht werden"
+    }
+  },
+  "DOCUMENT_REVIEW": {
+    "BACK_TO": "Zurück zu {{page}}",
+    "RETRY": "Erneut versuchen",
+    "ADD_VERSIONING": "Version hinzufügen",
+    "ADD_WORKFLOW": "Workflow hinzufügen",
+    "VIEW_WORKFLOW": "Workflow anzeigen",
+    "VIEW_WORKFLOWS": "Workflows anzeigen",
+    "ADD_COMMENTS": "Kommentare hinzufügen",
+    "DOWNLOAD": "Herunterladen",
+    "NO_DOCUMENT_SELECTED": "Kein Dokument ausgewählt.",
+    "NO_DOCUMENT_SELECTED_SHORT": "Kein Dokument ausgewählt",
+    "CLOSE": "Schließen",
+    "RESIZE_METADATA": "Größe des Metadatenbereichs ändern",
+    "MOBILE": {
+      "SECTIONS": "Dokumentbereiche",
+      "DOCUMENT": "Dokument",
+      "METADATA": "Metadaten"
+    },
+    "TABS": {
+      "METADATA": "Metadaten",
+      "EDIT": "Bearbeiten",
+      "VERSIONS": "Versionen",
+      "HISTORY": "Verlauf",
+      "COMMENTS": "Kommentare"
+    },
+    "DOC_LIST": {
+      "LABEL": "Dokumentliste",
+      "TITLE": "Dokumente ({{count}})",
+      "FROM_BULK": "Aus Mehrfachauswahl",
+      "EMPTY": "Keine Dokumente ausgewählt. Gehen Sie zurück zu den Datensätzen, markieren Sie einige Zeilen und klicken Sie dann auf Sammelaktion."
+    },
+    "COMMENTS": {
+      "HINT": "Geben Sie @ ein, um ein Teammitglied zu erwähnen, oder sich selbst für eine Erinnerung.",
+      "PLACEHOLDER": "z. B. @Maya Chen — Rechnungsbetrag mit Bestellung abgleichen…",
+      "ADD": "Kommentar hinzufügen",
+      "LOADING": "Kommentare werden geladen…",
+      "EMPTY": "Noch keine Kommentare.",
+      "POPUP_HINT": "Geben Sie @ ein, um ein Teammitglied zu erwähnen.",
+      "POPUP_PLACEHOLDER": "Kommentar schreiben…",
+      "JUST_NOW": "Gerade eben"
+    },
+    "PDF": {
+      "SCROLL": "Scrollen",
+      "SELECT_TEXT": "Text auswählen",
+      "PAGE_OF": "{{current}} von {{total}}",
+      "AUTO": "Auto",
+      "FIT": "Anpassen",
+      "MAGNIFIER_ON": "Lupe an",
+      "MAGNIFIER_OFF": "Lupe aus",
+      "MAGNIFIER_TURN_ON": "Lupe einschalten",
+      "MAGNIFIER_TURN_OFF": "Lupe ausschalten"
+    },
+    "PREVIEW": {
+      "LOADING": "Dokument wird geladen",
+      "PREPARING": "Dokumentvorschau wird vorbereitet…",
+      "SELECT_DOCUMENT": "Wählen Sie ein Dokument aus der Liste, um eine Vorschau anzuzeigen.",
+      "ALT": "Dokumentvorschau"
+    },
+    "METADATA": {
+      "LABEL": "Dokument-Metadaten",
+      "DOC_ID": "Dok.-ID",
+      "LOADING_FIELDS": "Felder werden geladen…",
+      "NO_FIELDS": "Für diesen Dokumenttyp wurden keine Metadatenfelder gefunden.",
+      "SEARCH_FIELD": "{{field}} suchen...",
+      "NO_RESULTS": "Keine Ergebnisse gefunden",
+      "NO_EDITABLE_FIELDS": "Für diesen Dokumenttyp gibt es keine bearbeitbaren Felder.",
+      "SAVING": "Wird gespeichert…",
+      "SAVE_CHANGES": "Änderungen speichern"
+    },
+    "VERSIONS": {
+      "LOADING": "Dokumentversionen werden geladen...",
+      "EMPTY": "Für dieses Dokument wurden keine Versionen gefunden.",
+      "COUNT": "{{count}} Versionen",
+      "LATEST_VERSION": "Neueste Version:",
+      "VERSION": "Version {{no}}",
+      "DOCUMENT_ID": "Dokument-ID: {{id}}",
+      "LATEST": "Neueste",
+      "CURRENT": "Aktuell",
+      "PREVIOUS": "Vorherige",
+      "RESTORING": "Wird wiederhergestellt…",
+      "MAKE_CURRENT": "Als aktuell festlegen",
+      "VERSIONED_BY": "Versioniert von",
+      "VERSIONED_AT": "Versioniert am",
+      "FILE_SIZE": "Dateigröße",
+      "FILE_TYPE": "Dateityp",
+      "METADATA_FORM": "Metadatenformular",
+      "AI_INDEXED": "KI-indiziert",
+      "UNKNOWN": "Unbekannt",
+      "UNKNOWN_SIZE": "Unbekannte Größe",
+      "YES": "Ja",
+      "NO": "Nein"
+    },
+    "HISTORY": {
+      "LOADING": "Verlauf wird geladen…",
+      "EMPTY": "Für dieses Dokument gibt es noch keinen Verlauf.",
+      "DOWNLOAD": "Herunterladen"
+    },
+    "RESTORE": {
+      "EYEBROW": "DOKUMENTVERSIONIERUNG",
+      "TITLE": "Diese Version als aktuell festlegen?",
+      "TEXT": "Version {{no}} ({{filename}}) wird in eine neue Version kopiert. Ihre aktuelle Version bleibt im Verlauf erhalten."
+    },
+    "VERSIONING": {
+      "SUBTITLE": "Laden Sie eine neue Version des ausgewählten Dokuments hoch.",
+      "METADATA_TITLE": "Dokument-Metadaten",
+      "METADATA_HINT": "Geben Sie die Metadaten für diese neue Dokumentversion ein.",
+      "LOADING_FIELDS": "Metadatenfelder werden geladen...",
+      "SELECT_FILE": "Neues Dokument auswählen",
+      "CHOOSE_FILE": "Dokument auswählen",
+      "BROWSE_FILES": "Klicken, um Ihre Dateien zu durchsuchen",
+      "REMOVE": "Entfernen",
+      "UPLOADING": "Wird hochgeladen...",
+      "UPLOAD": "Version hochladen"
+    },
+    "WORKFLOW_VIEW": {
+      "BACK": "Zurück zu den Workflows",
+      "EYEBROW": "WORKFLOW",
+      "EYEBROW_LIST": "WORKFLOWS",
+      "DEFAULT_TITLE": "Dokument-Workflows",
+      "DOCUMENT_NUMBER": "Dokument Nr. {{id}}",
+      "CLOSE": "Workflows schließen",
+      "LOADING": "Workflow wird geladen...",
+      "FOUND": "{{count}} Workflows gefunden. Wählen Sie einen Workflow aus, um seine Schritte und Aufgaben anzuzeigen.",
+      "WORKFLOW_ID": "Workflow-ID: {{id}}",
+      "STATUS": "Status",
+      "CURRENT_STEP": "Aktueller Schritt",
+      "CREATED": "Erstellt",
+      "BUSINESS_KEY": "Geschäftsschlüssel",
+      "VERSION": "Version",
+      "UNKNOWN": "UNBEKANNT",
+      "WORKFLOW": "Workflow"
+    },
+    "ADD_WORKFLOW_FORM": {
+      "EYEBROW": "DOKUMENT-WORKFLOW",
+      "SUBTITLE": "Wählen Sie einen oder mehrere Genehmiger für die sequenzielle Genehmigung aus.",
+      "TYPE": "Workflow-Typ",
+      "SERIAL": "Serielle Genehmigung",
+      "SERIAL_HINT": "Genehmiger prüfen nacheinander in der unten aufgeführten Reihenfolge. Eine Ablehnung beendet den Workflow.",
+      "PARALLEL": "Parallele Genehmigung",
+      "PARALLEL_HINT": "Alle ausgewählten Genehmiger genehmigen gleichzeitig.",
+      "APPROVERS": "Genehmiger",
+      "APPROVERS_SERIAL_HINT": "Fügen Sie einen oder mehrere Genehmiger hinzu. Sie genehmigen in der unten aufgeführten Reihenfolge.",
+      "APPROVERS_PARALLEL_HINT": "Fügen Sie einen oder mehrere Genehmiger hinzu. Alle ausgewählten Genehmiger prüfen das Dokument gleichzeitig.",
+      "LOADING_USERS": "Benutzer mit Lesezugriff werden geladen",
+      "INDIVIDUAL_USERS": "Einzelne Benutzer",
+      "WORKFLOW_GROUPS": "Workflow-Gruppen",
+      "SELECT_GROUP": "Gruppe auswählen...",
+      "NO_GROUPS": "Keine passenden Workflow-Gruppen gefunden.",
+      "ADDING_MEMBERS": "Mitglieder werden hinzugefügt...",
+      "ADD_GROUP_APPROVERS": "Gruppengenehmiger hinzufügen",
+      "APPROVER_PLACEHOLDER": "Geben Sie @ ein, um einen Genehmiger auszuwählen...",
+      "ADDING": "Wird hinzugefügt…"
+    },
+    "MESSAGES": {
+      "DOWNLOAD_STARTED": "Download erfolgreich gestartet.",
+      "VERSION_RESTORED": "Vorherige Version als neue Version wiederhergestellt.",
+      "APPROVERS_ADDED_SKIPPED": "{{added}} Genehmiger hinzugefügt. {{skipped}} Mitglied(er) übersprungen, da sie nicht den erforderlichen Zugriff haben oder nicht gefunden wurden.",
+      "APPROVERS_ADDED": "{{added}} Genehmiger erfolgreich hinzugefügt.",
+      "WORKFLOW_ADDED": "Workflow erfolgreich hinzugefügt."
+    },
+    "ERRORS": {
+      "VERSION_INVALID_ID": "Diese Version hat eine ungültige Dokument-ID.",
+      "VERSION_DETAILS": "Die Dokumentdetails dieser Version konnten nicht geladen werden.",
+      "DOWNLOAD_NO_DOCUMENT": "Es ist kein Dokument zum Herunterladen ausgewählt.",
+      "DOWNLOAD_NOT_AVAILABLE": "Dieses Dokument kann gerade nicht heruntergeladen werden.",
+      "DOWNLOAD_FAILED": "Dieses Dokument konnte nicht heruntergeladen werden.",
+      "CURRENT_DOCUMENT": "Das aktuelle Dokument konnte nicht ermittelt werden. Bitte aktualisieren Sie den Versionsverlauf.",
+      "DOCUMENT_TYPE": "Der Typ dieses Dokuments konnte nicht ermittelt werden.",
+      "LOAD_DOCUMENT_TYPES": "Dokumenttypen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+      "RESTORE_VERSION": "Diese Version konnte nicht wiederhergestellt werden.",
+      "DOWNLOAD_VERSION": "Die ausgewählte Version konnte nicht heruntergeladen werden.",
+      "VERSION_METADATA": "Die Dokument-Metadaten dieser Version konnten nicht geladen werden.",
+      "INVALID_DOCUMENT_ID": "Ungültige Dokument-ID.",
+      "LOAD_VERSIONS": "Dokumentversionen konnten nicht geladen werden.",
+      "NO_VALID_ID": "Keine gültige Dokument-ID für diesen Datensatz.",
+      "NOT_PDF": "Diese Datei ist kein PDF und kann nicht im PDF-Viewer geöffnet werden.",
+      "LOAD_DOCUMENT": "Dieses Dokument konnte nicht geladen werden.",
+      "SAVE_CHANGES": "Änderungen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "NO_DOCUMENT": "Es ist kein Dokument ausgewählt.",
+      "NO_WORKFLOW_PERMISSION": "Sie haben keine Berechtigung, für diesen Dokumenttyp einen Workflow zu starten.",
+      "NO_WORKFLOWS": "Für dieses Dokument wurden keine Workflows gefunden.",
+      "LOAD_WORKFLOW": "Workflow-Informationen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+      "CHECK_WORKFLOWS": "Vorhandene Workflows konnten nicht geprüft werden.",
+      "LOAD_WORKFLOW_DEFINITION": "Die Workflow-Definition konnte nicht geladen werden.",
+      "LOAD_WORKFLOW_GROUPS": "Workflow-Gruppen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+      "SELECT_WORKFLOW_GROUP": "Bitte wählen Sie eine Workflow-Gruppe aus.",
+      "PERMISSIONS_NOT_LOADED": "Die Benutzerberechtigungen sind noch nicht geladen.",
+      "GROUP_NO_NEW_MEMBERS": "Diese Gruppe hat keine neuen Mitglieder mit LESE-Zugriff auf diesen Dokumenttyp.",
+      "LOAD_GROUP_MEMBERS": "Die Mitglieder der ausgewählten Gruppe konnten nicht geladen werden.",
+      "SELECT_APPROVER": "Bitte wählen Sie mindestens 1 Genehmiger aus.",
+      "PERMISSIONS_LOADING": "Die Benutzerberechtigungen werden noch geladen. Bitte warten Sie und versuchen Sie es erneut.",
+      "APPROVER_NO_ACCESS": "{{name}} hat keinen LESE-Zugriff auf diesen Dokumenttyp.",
+      "ADD_WORKFLOW": "Workflow konnte nicht hinzugefügt werden. Bitte versuchen Sie es erneut.",
+      "SELECT_DOCUMENT_FIRST": "Bitte wählen Sie zuerst ein Dokument aus.",
+      "IDENTIFY_DOCUMENT_TYPE": "Der Dokumenttyp konnte nicht ermittelt werden.",
+      "ORIGINAL_DOCUMENT_TYPE": "Der ursprüngliche Dokumenttyp wurde nicht gefunden.",
+      "LOAD_METADATA_FIELDS": "Metadatenfelder für diesen Dokumenttyp konnten nicht geladen werden.",
+      "REQUIRED_FIELDS": "Bitte füllen Sie die Pflichtfelder aus: {{fields}}",
+      "SELECT_FILE": "Bitte wählen Sie ein Dokument zum Hochladen aus.",
+      "DOCUMENT_TYPE_MISSING": "Der Dokumenttyp fehlt.",
+      "WAIT_FOR_FIELDS": "Bitte warten Sie, bis die Metadatenfelder geladen sind.",
+      "INVALID_CURRENT_ID": "Ungültige aktuelle Dokument-ID.",
+      "UPLOADED_NO_CURRENT": "Hochgeladen, aber die neue aktuelle Version konnte nicht ermittelt werden.",
+      "UPLOADED_NO_REFRESH": "Version hochgeladen, aber das Dokument konnte nicht aktualisiert werden.",
+      "UPLOAD_VERSION": "Die neue Dokumentversion konnte nicht hochgeladen werden.",
+      "FIND_CURRENT_DOCUMENT": "Das aktuelle Dokument wurde nicht gefunden. Bitte aktualisieren Sie die Seite und versuchen Sie es erneut.",
+      "IDENTIFY_LATEST_VERSION": "Die neueste Dokumentversion konnte nicht ermittelt werden.",
+      "RETRIEVE_LATEST_VERSION": "Die neueste Dokumentversion konnte nicht abgerufen werden.",
+      "RETRIEVE_VERSION_INFO": "Informationen zur Dokumentversion konnten nicht abgerufen werden."
     }
   }
 }

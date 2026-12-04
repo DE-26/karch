@@ -1,4 +1,7 @@
 import { Component, computed, inject, signal, OnInit } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import {
@@ -33,7 +36,7 @@ type Tab = 'inbox' | 'archive';
 @Component({
   selector: 'app-messages',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule],
+  imports: [CommonModule, LucideAngularModule, TranslateModule],
   templateUrl: './messages.html',
   styleUrl: './messages.scss'
 })
@@ -48,6 +51,13 @@ export class Messages implements OnInit {
 
   private readonly router = inject(Router);
   private readonly notificationService = inject(NotificationService);
+  private readonly translate = inject(TranslateService);
+
+  /** Current language as a signal, so the message dates are re-formatted when the language changes. */
+  private readonly currentLang = toSignal(
+    this.translate.onLangChange.pipe(map(e => e.lang)),
+    { initialValue: this.translate.currentLang || 'en' }
+  );
 
 
   activeTab = signal<Tab>('inbox');
@@ -110,14 +120,12 @@ export class Messages implements OnInit {
     this.router.navigate(['/records']);
   }
 
+  /** English: "Dec 4, 2:05 PM" (same as before). German: "4. Dez., 14:05". */
   private formatTimestamp(timestamp: number): string {
-    const d = new Date(timestamp);
-    const month = d.toLocaleString('en-US', { month: 'short' });
-    let hours = d.getHours();
-    const minutes = d.getMinutes().toString().padStart(2, '0');
-    const ampm = hours >= 12 ? 'PM' : 'AM';
-    hours = hours % 12 || 12;
-    return `${month} ${d.getDate()}, ${hours}:${minutes} ${ampm}`;
+    const locale = this.currentLang() === 'de' ? 'de-DE' : 'en-US';
+    return new Intl.DateTimeFormat(locale, {
+      month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+    }).format(new Date(timestamp));
   }
 
   private nowFormatted(): string {

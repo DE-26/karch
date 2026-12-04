@@ -1,4 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, FormBuilder, FormGroup, Validators, ReactiveFormsModule,  AbstractControl, ValidationErrors } from '@angular/forms';
 import { ChevronLeft, ChevronRight, LucideAngularModule, Pencil, Lock, Unlock, Eye, EyeOff, ArrowLeft, ChevronDown, Check, X ,Trash2,Info, SlidersHorizontal} from 'lucide-angular';
@@ -38,7 +39,7 @@ interface GroupPermissionSummary {
 @Component({
   selector: 'app-user-management',
   standalone: true,
-  imports: [FormsModule, CommonModule, ReactiveFormsModule, LucideAngularModule],
+  imports: [FormsModule, CommonModule, ReactiveFormsModule, LucideAngularModule, TranslateModule],
   templateUrl: './user-management.component.html',
   styleUrl: './user-management.component.scss'
 })
@@ -61,9 +62,9 @@ readonly groupPageSize = 10;
   filterStatus = '';
 
   readonly statusOptions = [
-    { value: '', label: '(Select All)' },
-    { value: 'A', label: 'Active' },
-    { value: 'L', label: 'Lock' }
+    { value: '', label: 'USER_MANAGEMENT.STATUS.ALL' },
+    { value: 'A', label: 'USER_MANAGEMENT.STATUS.ACTIVE' },
+    { value: 'L', label: 'USER_MANAGEMENT.STATUS.LOCKED' }
   ];
 
   successMsg = signal('');
@@ -199,11 +200,11 @@ hardcodedUser2: User = {
 };
 groupUserSearchText = '';
   readonly accessFields = [
-    { key: 'readAccess', label: 'Read Access' },
-    { key: 'filingAccess', label: 'Filing Access' },
-    { key: 'addNoteAccess', label: 'Add Note Access' },
-    { key: 'updateMetadataAccess', label: 'Update Metadata Access' },
-    { key: 'startWorkflowAccess', label: 'Start Workflow Access' }
+    { key: 'readAccess', label: 'USER_MANAGEMENT.ACCESS.READ' },
+    { key: 'filingAccess', label: 'USER_MANAGEMENT.ACCESS.FILING' },
+    { key: 'addNoteAccess', label: 'USER_MANAGEMENT.ACCESS.ADD_NOTE' },
+    { key: 'updateMetadataAccess', label: 'USER_MANAGEMENT.ACCESS.UPDATE_METADATA' },
+    { key: 'startWorkflowAccess', label: 'USER_MANAGEMENT.ACCESS.START_WORKFLOW' }
   ] as const;
   documentTypes: DocumentType[] = [];
   openAccessDropdown: string | null = null;
@@ -261,6 +262,12 @@ groupUserSearchText = '';
   groupSearchText = '';
 groupFilterText = '';
   private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
+
+  /** Shortcut for translate.instant — used for messages and labels built in code. */
+  private t(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params);
+  }
 
   passwordValidationErrors: string[] = [];
   passwordStrength = 0;
@@ -579,7 +586,7 @@ ngOnInit(): void {
       this.loadUserGroups();
     },
     error: () => {
-      this.errorMsg = 'Failed to load users';
+      this.errorMsg = this.t('USER_MANAGEMENT.ERRORS.LOAD_USERS');
       this.users = [];
       this.filteredGroupUsers = [];
       this.totalRecords.set(0);
@@ -699,7 +706,7 @@ private saveUserPermissions(userId: string): void {
     },
     error: (err) => {
       console.error('Failed to update user permissions:', err);
-      this.errorMsg = 'User saved, but failed to update permissions';
+      this.errorMsg = this.t('USER_MANAGEMENT.ERRORS.USER_PERMISSIONS');
     }
   });
 }
@@ -1353,13 +1360,13 @@ toggleGroup(groupId: string): void {
 
   groupSummary(): string {
     const selected = (this.userForm.controls['groupIds'].value ?? []) as string[];
-    if (!selected.length) return 'Select groups';
+    if (!selected.length) return this.t('USER_MANAGEMENT.PLACEHOLDERS.SELECT_GROUPS');
 
     const selectedNames = this.authGroups()
       .filter(group => selected.includes(group.id))
       .map(group => group.group_name);
 
-    return selectedNames.join(', ') || 'Select groups';
+    return selectedNames.join(', ') || this.t('USER_MANAGEMENT.PLACEHOLDERS.SELECT_GROUPS');
   }
 
 isDocumentTypeSelected(
@@ -1465,7 +1472,7 @@ toggleDocumentTypeAccess(
 
   accessSummary(fieldName: string): string {
     const selected = (this.userForm.controls[fieldName].value ?? []) as string[];
-    return selected.length ? selected.join(', ') : 'Select document types';
+    return selected.length ? selected.join(', ') : this.t('USER_MANAGEMENT.PLACEHOLDERS.SELECT_DOCUMENT_TYPES');
   }
 
   searchUsers(): void {
@@ -1517,7 +1524,7 @@ onSubmit(): void {
       this.saveUser();
     },
     error: () => {
-      this.errorMsg = 'Unable to validate password';
+      this.errorMsg = this.t('USER_MANAGEMENT.ERRORS.VALIDATE_PASSWORD');
       this.activeTab = 'personal';
     }
   });
@@ -1550,20 +1557,20 @@ saveUser(): void {
         this.saveUserPermissions(editedUserId);
         this.loadUsers(this.currentPage());
         this.closePopup();
-        this.showSuccess('User updated successfully');
+        this.showSuccess(this.t('USER_MANAGEMENT.MESSAGES.USER_UPDATED'));
         if (selectedGroupIds.length > 0 || previousGroupIds.length > 0) {
           this.assignGroups(editedUserId, selectedGroupIds, previousGroupIds);
         }
       },
       error: (err) => {
-        this.errorMsg = err?.error?.errorMessage || 'Failed to update user';
+        this.errorMsg = err?.error?.errorMessage || this.t('USER_MANAGEMENT.ERRORS.UPDATE_USER');
       }
     });
     return;
   }
 
   if (!enteredPassword) {
-    this.errorMsg = 'Password is required to create a user';
+    this.errorMsg = this.t('USER_MANAGEMENT.ERRORS.PASSWORD_REQUIRED');
     return;
   }
 
@@ -1592,7 +1599,7 @@ this.userService.updateUser(createPayload).subscribe({
 
     this.loadUsers(this.currentPage());
     this.closePopup();
-    this.showSuccess('User created successfully');
+    this.showSuccess(this.t('USER_MANAGEMENT.MESSAGES.USER_CREATED'));
   },
 
   error: (err) => {
@@ -1605,7 +1612,7 @@ this.userService.updateUser(createPayload).subscribe({
     this.errorMsg =
       err?.error?.errorMessage ||
       err?.error?.message ||
-      'Failed to create user';
+      this.t('USER_MANAGEMENT.ERRORS.CREATE_USER');
   }
 });
 }
@@ -1707,12 +1714,12 @@ editUser(user: User): void {
       next: (res) => {
         console.log('update success', res);
         this.loadUsers(this.currentPage());
-        this.showSuccess(this.pendingStatusAction === 'lock' ? 'User locked successfully' : 'User unlocked successfully');
+        this.showSuccess(this.t(this.pendingStatusAction === 'lock' ? 'USER_MANAGEMENT.MESSAGES.USER_LOCKED' : 'USER_MANAGEMENT.MESSAGES.USER_UNLOCKED'));
         this.userPendingDeletion = null;
       },
       error: (err) => {
         console.log('update failed', err);
-        this.errorMsg = `Failed to ${this.pendingStatusAction} user`;
+        this.errorMsg = this.t(this.pendingStatusAction === 'lock' ? 'USER_MANAGEMENT.ERRORS.LOCK_USER' : 'USER_MANAGEMENT.ERRORS.UNLOCK_USER');
       }
     });
   }
@@ -1748,8 +1755,8 @@ editUser(user: User): void {
   }
 
   getStatusLabel(status: string): string {
-    if (status === 'A') return 'Active';
-    if (status === 'L') return 'Lock';
+    if (status === 'A') return 'USER_MANAGEMENT.STATUS.ACTIVE';
+    if (status === 'L') return 'USER_MANAGEMENT.STATUS.LOCKED';
     return status;
   }
 
@@ -1821,7 +1828,7 @@ private assignGroups(
         );
 
         this.errorMsg =
-          'User saved, but failed to update groups';
+          this.t('USER_MANAGEMENT.ERRORS.USER_GROUPS');
 
       }
 
@@ -1918,7 +1925,7 @@ groupAccessSummary(fieldName: string): string {
 
   return selected.length
     ? selected.join(', ')
-    : 'Select document types';
+    : this.t('USER_MANAGEMENT.PLACEHOLDERS.SELECT_DOCUMENT_TYPES');
 }
 
 editGroup(group: AuthGroup): void {
@@ -2033,7 +2040,7 @@ onGroupSubmit(): void {
           this.closeGroupPopup();
 
           this.showSuccess(
-            'Group updated successfully'
+            this.t('USER_MANAGEMENT.MESSAGES.GROUP_UPDATED')
           );
         },
 
@@ -2047,7 +2054,7 @@ onGroupSubmit(): void {
           this.groupErrorMsg =
             err?.error?.errorMessage ||
             err?.error?.message ||
-            'Failed to update group';
+            this.t('USER_MANAGEMENT.ERRORS.UPDATE_GROUP');
         }
 
       });
@@ -2087,7 +2094,7 @@ onGroupSubmit(): void {
         this.closeGroupPopup();
 
         this.showSuccess(
-          'Group created successfully'
+          this.t('USER_MANAGEMENT.MESSAGES.GROUP_CREATED')
         );
 
         // Reload groups
@@ -2121,7 +2128,7 @@ onGroupSubmit(): void {
         this.groupErrorMsg =
           err?.error?.errorMessage ||
           err?.error?.message ||
-          'Failed to create group';
+          this.t('USER_MANAGEMENT.ERRORS.CREATE_GROUP');
 
       }
 
@@ -2212,7 +2219,7 @@ private saveGroupPermissions(groupId: string): void {
         );
 
         this.groupErrorMsg =
-          'Group updated, but failed to update permissions';
+          this.t('USER_MANAGEMENT.ERRORS.GROUP_PERMISSIONS');
       }
 
     });
@@ -2360,7 +2367,7 @@ private loadAllUsersForGroups(): void {
         this.allUsersForGroups = [];
         this.allUsersForGroupsLoading = false;
         this.allUsersForGroupsLoaded = true;
-        this.groupUsersError = 'Unable to load users for this group.';
+        this.groupUsersError = this.t('USER_MANAGEMENT.ERRORS.LOAD_GROUP_USERS');
         this.finishGroupUsersLoadIfOpen();
 
       }
@@ -2429,7 +2436,7 @@ private loadAllUsersGroupMemberships(users: User[]): void {
       this.allUsersForGroups = [];
       this.allUsersForGroupsLoading = false;
       this.allUsersForGroupsLoaded = true;
-      this.groupUsersError = 'Unable to load user memberships for this group.';
+      this.groupUsersError = this.t('USER_MANAGEMENT.ERRORS.LOAD_GROUP_MEMBERSHIPS');
       this.finishGroupUsersLoadIfOpen();
 
     }
@@ -2517,7 +2524,7 @@ confirmDeleteGroup(): void {
         this.groupErrorMsg =
           err?.error?.errorMessage ||
           err?.error?.message ||
-          'Failed to delete group';
+          this.t('USER_MANAGEMENT.ERRORS.DELETE_GROUP');
       }
 
     });
@@ -2643,11 +2650,11 @@ private loadAllGroupPermissions(): void {
                 value === 'true'
               ) {
 
-                if (!groupedPermissions['Dashboard']) {
-                  groupedPermissions['Dashboard'] = [];
+                if (!groupedPermissions[this.t('USER_MANAGEMENT.PERMISSIONS.DASHBOARD')]) {
+                  groupedPermissions[this.t('USER_MANAGEMENT.PERMISSIONS.DASHBOARD')] = [];
                 }
 
-                groupedPermissions['Dashboard'].push('Access');
+                groupedPermissions[this.t('USER_MANAGEMENT.PERMISSIONS.DASHBOARD')].push(this.t('USER_MANAGEMENT.PERMISSIONS.ACCESS'));
 
                 return;
               }
@@ -2706,19 +2713,19 @@ getPermissionTypeLabel(permissionType: string): string {
   switch (permissionType) {
 
     case 'READ_DOC':
-      return 'Read';
+      return this.t('USER_MANAGEMENT.PERMISSIONS.READ');
 
     case 'CREATE_DOC':
-      return 'Filing';
+      return this.t('USER_MANAGEMENT.PERMISSIONS.FILING');
 
     case 'UPDATE_DOC_NOTE':
-      return 'Add Note';
+      return this.t('USER_MANAGEMENT.PERMISSIONS.ADD_NOTE');
 
     case 'UPDATE_DOC_MD':
-      return 'Update Metadata';
+      return this.t('USER_MANAGEMENT.PERMISSIONS.UPDATE_METADATA');
 
     case 'DASHBOARD':
-      return 'Dashboard';
+      return this.t('USER_MANAGEMENT.PERMISSIONS.DASHBOARD');
 
     default:
       return permissionType;
@@ -2734,15 +2741,15 @@ getGroupPermissionTooltip(group: AuthGroup): string {
   const parts: string[] = [];
 
   if (description) {
-    parts.push(`Description: ${description}`);
+    parts.push(`${this.t('USER_MANAGEMENT.FIELDS.DESCRIPTION')}: ${description}`);
   }
 
   if (permissions.length) {
     parts.push(
-      `Permissions:\n${permissions.map(p => `• ${p}`).join('\n')}`
+      `${this.t('USER_MANAGEMENT.TOOLTIP.PERMISSIONS')}:\n${permissions.map(p => `• ${p}`).join('\n')}`
     );
   } else {
-    parts.push('Permissions:\n• No permissions assigned');
+    parts.push(`${this.t('USER_MANAGEMENT.TOOLTIP.PERMISSIONS')}:\n• ${this.t('USER_MANAGEMENT.TOOLTIP.NO_PERMISSIONS')}`);
   }
 
   return parts.join('\n\n');

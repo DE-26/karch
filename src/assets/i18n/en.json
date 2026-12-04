@@ -8,7 +8,14 @@
     "OPEN": "Open",
     "PREVIOUS": "Previous",
     "NEXT": "Next",
-    "PAGE_OF": "Page {{current}} of {{total}}"
+    "PAGE_OF": "Page {{current}} of {{total}}",
+    "HISTORY_ACTIONS": {
+      "INGESTED": "Ingested",
+      "UPDATED": "Updated",
+      "READ": "Read",
+      "DOWNLOADED": "Downloaded",
+      "ACTIVITY": "Activity"
+    }
   },
   "LANGUAGE": {
     "LABEL": "Language",
@@ -1820,6 +1827,539 @@
     "ERRORS": {
       "NO_DRAFT": "Unable to open group management without a collection draft.",
       "FIELDS_LOAD_FAILED": "Unable to load grouping fields."
+    }
+  },
+  "MESSAGES": {
+    "TITLE": "Messages",
+    "SUBTITLE": "Mentions and self-reminders. Archive to park; mark unread to put back in the queue.",
+    "UNREAD_COUNT": "{{count}} unread",
+    "INBOX_CLEAR": "Inbox clear",
+    "ARCHIVED_COUNT": "{{count}} archived",
+    "TABS": {
+      "INBOX": "Inbox",
+      "ARCHIVE": "Archive"
+    },
+    "INBOX_EMPTY": {
+      "TITLE": "Inbox is empty",
+      "TEXT": "Mentions from teammates — or @yourself on a comment — show up here."
+    },
+    "ARCHIVE_EMPTY": {
+      "TITLE": "Nothing archived",
+      "TEXT": "Park messages you don't need in the queue. Restore or mark unread to bring them back."
+    },
+    "REMINDER": "Reminder",
+    "NEW": "New",
+    "REMINDER_YOU_SET": "Reminder you set",
+    "MENTIONED_YOU": "{{author}} mentioned you",
+    "OPEN_RECORD": "Open record",
+    "ACTIONS": {
+      "MARK_UNREAD": "Mark unread",
+      "ARCHIVE": "Archive",
+      "RESTORE": "Restore",
+      "UNREAD_RESTORE": "Unread & restore"
+    },
+    "FOOTER_TIP": "Tip: type @ in a document comment to mention someone.",
+    "BROWSE_RECORDS": "Browse records"
+  },
+  "TASKS": {
+    "TITLE": "My Tasks",
+    "VIEW_WORKFLOW": "View Workflow",
+    "WORKFLOW": "Workflow",
+    "ALL_TASKS": "All tasks",
+    "LOADING_TASKS": "Loading tasks",
+    "CHECKING_INBOX": "Checking your workflow inbox...",
+    "LOAD_FAILED_TITLE": "Unable to load tasks",
+    "TRY_AGAIN": "Try again",
+    "EMPTY": {
+      "TITLE": "No pending tasks",
+      "TEXT": "You don't have any workflow tasks waiting for your review."
+    },
+    "REFRESH": "Refresh",
+    "REFRESH_TASKS": "Refresh tasks",
+    "INBOX": "Inbox",
+    "QUEUE_LABEL": "Task Queue",
+    "MOBILE": {
+      "SECTIONS": "Task sections",
+      "REVIEW": "Review"
+    },
+    "PENDING_ONE": "{{count}} pending task",
+    "PENDING_OTHER": "{{count}} pending tasks",
+    "WORKFLOW_TASK": "Workflow Task",
+    "ITEMS_COUNT": "{{count}} items",
+    "DOCUMENT_NUMBER": "Document #{{id}}",
+    "LOADING_DOCUMENT_DOTS": "Loading document...",
+    "PDF": {
+      "SCROLL": "Scroll",
+      "SELECT": "Select",
+      "FIND": "Find",
+      "OF": "of",
+      "FIT": "Fit",
+      "FIT_TO_WIDTH": "Fit to width"
+    },
+    "PREVIEW": {
+      "LOADING": "Loading document",
+      "PLEASE_WAIT": "Please wait...",
+      "DOCUMENT_UNAVAILABLE": "Document unavailable",
+      "UNAVAILABLE": "Preview unavailable",
+      "ALT": "Document preview",
+      "NOT_AVAILABLE": "Preview not available",
+      "NOT_SUPPORTED": "This document type cannot be displayed here.",
+      "DOWNLOAD": "Download document"
+    },
+    "REVIEW": {
+      "PANEL_LABEL": "Review panel",
+      "DOCUMENT": "Document",
+      "METADATA": "Metadata",
+      "HISTORY": "History",
+      "LOADING_FIELDS": "Loading fields…",
+      "NO_FIELDS": "No metadata fields found for this document type.",
+      "LOADING_HISTORY": "Loading history…",
+      "NO_HISTORY": "No history for this document yet."
+    },
+    "DECISION": {
+      "TITLE": "Your Decision",
+      "COMMENTS": "Comments",
+      "COMMENTS_HINT": "Optional · Mention at least one user with @ if commenting",
+      "COMMENT_PLACEHOLDER": "Add a comment about your decision... Type @ to mention someone.",
+      "REJECT": "Reject",
+      "PROCESSING": "Processing...",
+      "APPROVE": "Approve"
+    },
+    "WORKFLOW_VIEW": {
+      "BACK": "Back to workflows",
+      "EYEBROW": "WORKFLOW",
+      "EYEBROW_LIST": "WORKFLOWS",
+      "DEFAULT_TITLE": "Document workflows",
+      "CLOSE": "Close workflows",
+      "LOADING": "Loading workflow...",
+      "FOUND": "{{count}} workflows found. Select a workflow to view its diagram and tasks.",
+      "WORKFLOW_ID": "Workflow ID: {{id}}",
+      "STATUS": "Status",
+      "CURRENT_STEP": "Current step",
+      "CREATED": "Created",
+      "BUSINESS_KEY": "Business key",
+      "VERSION": "Version",
+      "UNKNOWN": "UNKNOWN"
+    },
+    "MESSAGES": {
+      "APPROVED": "Task approved successfully.",
+      "REJECTED": "Task rejected successfully."
+    },
+    "ERRORS": {
+      "LOAD_TASKS": "Unable to load your tasks.",
+      "NO_WORKFLOWS": "No workflows were found for this document.",
+      "LOAD_WORKFLOW": "Unable to load workflow information. Please try again.",
+      "LOAD_WORKFLOW_DEFINITION": "Unable to load the workflow definition.",
+      "INVALID_TASK_DOCUMENT": "This task does not contain a valid document ID.",
+      "DOCUMENT_NOT_FOUND": "Document could not be found.",
+      "LOAD_DOCUMENT": "Unable to load the document.",
+      "NO_VALID_DOCUMENT_ID": "No valid document ID.",
+      "CANNOT_PREVIEW": "This document type cannot be previewed.",
+      "LOAD_PREVIEW": "Could not load this document.",
+      "DOWNLOAD_INVALID": "Unable to download this document.",
+      "DOWNLOAD_FAILED": "Unable to download the document.",
+      "COMMENT_NO_DOCUMENT": "Unable to identify the document for this comment.",
+      "SUBMIT_DECISION": "Unable to submit the decision. Please try again.",
+      "SUBMIT_DECISION_SHORT": "Unable to submit the decision.",
+      "MENTION_REQUIRED": "Please type @ and select at least one user from the suggestions before submitting your comment.",
+      "MENTION_REQUIRED_SHORT": "Please mention at least one user in your comment.",
+      "COMMENT_SAVE": "The comment could not be saved. Your decision was not submitted. Please try again.",
+      "COMMENT_SAVE_SHORT": "Unable to save the comment."
+    }
+  },
+  "USER_MANAGEMENT": {
+    "BACK_TO_SETTINGS": "Back to settings",
+    "TITLE": "User / Group Management",
+    "SUBTITLE": "View, manage, and update user accounts, groups, and access across your organization.",
+    "ADD_USER": "Add User",
+    "ADD_GROUP": "Add Group",
+    "USERS": "Users",
+    "USER": "User",
+    "GROUPS": "Groups",
+    "OPTIONAL": "optional",
+    "LOCK": "Lock",
+    "UNLOCK": "Unlock",
+    "OK": "OK",
+    "CLOSE": "Close",
+    "CREATE": "Create",
+    "UPDATE": "Update",
+    "SAVE_CHANGES": "Save Changes",
+    "NO_MATCHES": "No matches",
+    "NO_DOCUMENT_TYPES": "No document types available.",
+    "DASHBOARD_ACCESS": "Dashboard Access",
+    "REMOVE_LABEL": "Remove {{name}}",
+    "FILTERS": {
+      "TITLE": "Filters",
+      "CLOSE": "Close filters",
+      "SEARCH": "Search",
+      "CLEAR": "Clear"
+    },
+    "FIELDS": {
+      "FIRST_NAME": "First Name",
+      "LAST_NAME": "Last Name",
+      "STATUS": "Status",
+      "EMAIL": "Email",
+      "USER_ID": "User Id",
+      "GROUP_NAME": "Group Name",
+      "USER_NAME": "User Name",
+      "DESCRIPTION": "Description",
+      "ACTIONS": "Actions",
+      "GROUP_DESCRIPTION": "Group Description"
+    },
+    "STATUS": {
+      "ALL": "(Select All)",
+      "ACTIVE": "Active",
+      "LOCKED": "Lock"
+    },
+    "ACCESS": {
+      "READ": "Read Access",
+      "FILING": "Filing Access",
+      "ADD_NOTE": "Add Note Access",
+      "UPDATE_METADATA": "Update Metadata Access",
+      "START_WORKFLOW": "Start Workflow Access"
+    },
+    "PERMISSIONS": {
+      "READ": "Read",
+      "FILING": "Filing",
+      "ADD_NOTE": "Add Note",
+      "UPDATE_METADATA": "Update Metadata",
+      "DASHBOARD": "Dashboard",
+      "ACCESS": "Access"
+    },
+    "PAGINATION": {
+      "SHOWING": "Showing {{shown}} of {{total}}",
+      "PREV": "Prev"
+    },
+    "PLACEHOLDERS": {
+      "SEARCH_GROUPS": "Search groups...",
+      "SEARCH_USER_NAME": "Search by user name...",
+      "SEARCH_DOCUMENT_TYPES": "Search document types...",
+      "SELECT_GROUPS": "Select groups",
+      "SELECT_DOCUMENT_TYPES": "Select document types"
+    },
+    "USERS_TABLE": {
+      "EDIT_LABEL": "Edit {{name}}",
+      "EDIT_USER": "Edit user",
+      "DELETE_LABEL": "Delete {{name}}",
+      "EMPTY": "No users added yet"
+    },
+    "GROUPS_TABLE": {
+      "EDIT": "Edit Group",
+      "DELETE": "Delete Group",
+      "EMPTY": "No groups found"
+    },
+    "USER_FORM": {
+      "EDIT_TITLE": "Edit User",
+      "DETAILS_LABEL": "User details",
+      "TABS": {
+        "PERSONAL": "Personal",
+        "PERMISSION_GROUPS": "Permission Groups",
+        "INDIVIDUAL_PERMISSIONS": "Individual Permissions"
+      }
+    },
+    "GROUP_FORM": {
+      "EDIT_TITLE": "Edit Group",
+      "LOADING_PERMISSIONS": "Loading permissions...",
+      "TABS": {
+        "DETAILS": "Details",
+        "PERMISSIONS": "Group Permissions"
+      }
+    },
+    "VALIDATION": {
+      "FIRST_NAME_REQUIRED": "First name is required",
+      "LAST_NAME_REQUIRED": "Last name is required",
+      "EMAIL_REQUIRED": "Email is required",
+      "EMAIL_INVALID": "Enter a valid email",
+      "USER_ID_REQUIRED": "User Id is required",
+      "PASSWORD_REQUIRED": "Password is required",
+      "PASSWORD_MIN": "Min 6 characters",
+      "GROUP_NAME_REQUIRED": "Group name is required",
+      "GROUP_DESCRIPTION_REQUIRED": "Group description is required"
+    },
+    "PASSWORD": {
+      "LABEL": "Password",
+      "CONFIRM": "Confirm Password",
+      "SHOW": "Show password",
+      "HIDE": "Hide password",
+      "STRENGTH_LABEL": "Password strength",
+      "STRENGTH": {
+        "WEAK": "Weak",
+        "MEDIUM": "Medium",
+        "STRONG": "Strong"
+      },
+      "SHOW_REQUIREMENTS": "Show password requirements",
+      "REQUIREMENTS": "Password requirements",
+      "NO_MATCH": "Passwords do not match",
+      "MATCH": "Passwords match",
+      "RULES": {
+        "MIN_LENGTH": "At least 8 characters",
+        "UPPERCASE": "One uppercase letter",
+        "LOWERCASE": "One lowercase letter",
+        "NUMBER": "One number",
+        "SPECIAL": "One special character"
+      }
+    },
+    "DELETE_GROUP": {
+      "TITLE": "Delete Group",
+      "CONFIRM_BEFORE": "Are you sure you want to delete",
+      "CONFIRM_AFTER": "?",
+      "WARNING": "This will also remove the group's user memberships and permissions."
+    },
+    "LOCK_USER": {
+      "LOCK_TITLE": "Lock User",
+      "UNLOCK_TITLE": "Unlock User",
+      "LOCK_CONFIRM": "Are you sure you want to lock {{name}}?",
+      "UNLOCK_CONFIRM": "Are you sure you want to unlock {{name}}?"
+    },
+    "ERROR_POPUP": {
+      "TITLE": "Error",
+      "PASSWORD_TITLE": "Password Requirements"
+    },
+    "GROUP_USERS": {
+      "TITLE": "Users in this group",
+      "LOADING": "Loading users...",
+      "EMPTY": "No users are assigned to this group."
+    },
+    "TOOLTIP": {
+      "PERMISSION_TYPES": "Permission Types",
+      "PERMISSIONS": "Permissions",
+      "NO_PERMISSIONS": "No permissions assigned"
+    },
+    "MESSAGES": {
+      "USER_UPDATED": "User updated successfully",
+      "USER_CREATED": "User created successfully",
+      "USER_LOCKED": "User locked successfully",
+      "USER_UNLOCKED": "User unlocked successfully",
+      "GROUP_UPDATED": "Group updated successfully",
+      "GROUP_CREATED": "Group created successfully"
+    },
+    "ERRORS": {
+      "LOAD_USERS": "Failed to load users",
+      "USER_PERMISSIONS": "User saved, but failed to update permissions",
+      "VALIDATE_PASSWORD": "Unable to validate password",
+      "UPDATE_USER": "Failed to update user",
+      "PASSWORD_REQUIRED": "Password is required to create a user",
+      "CREATE_USER": "Failed to create user",
+      "LOCK_USER": "Failed to lock user",
+      "UNLOCK_USER": "Failed to unlock user",
+      "USER_GROUPS": "User saved, but failed to update groups",
+      "UPDATE_GROUP": "Failed to update group",
+      "CREATE_GROUP": "Failed to create group",
+      "GROUP_PERMISSIONS": "Group updated, but failed to update permissions",
+      "LOAD_GROUP_USERS": "Unable to load users for this group.",
+      "LOAD_GROUP_MEMBERSHIPS": "Unable to load user memberships for this group.",
+      "DELETE_GROUP": "Failed to delete group"
+    }
+  },
+  "DOCUMENT_REVIEW": {
+    "BACK_TO": "Back to {{page}}",
+    "RETRY": "Retry",
+    "ADD_VERSIONING": "Add Versioning",
+    "ADD_WORKFLOW": "Add Workflow",
+    "VIEW_WORKFLOW": "View Workflow",
+    "VIEW_WORKFLOWS": "View Workflows",
+    "ADD_COMMENTS": "Add Comments",
+    "DOWNLOAD": "Download",
+    "NO_DOCUMENT_SELECTED": "No document selected.",
+    "NO_DOCUMENT_SELECTED_SHORT": "No document selected",
+    "CLOSE": "Close",
+    "RESIZE_METADATA": "Resize metadata panel",
+    "MOBILE": {
+      "SECTIONS": "Document sections",
+      "DOCUMENT": "Document",
+      "METADATA": "Meta Data"
+    },
+    "TABS": {
+      "METADATA": "Metadata",
+      "EDIT": "Edit",
+      "VERSIONS": "Versions",
+      "HISTORY": "History",
+      "COMMENTS": "Comments"
+    },
+    "DOC_LIST": {
+      "LABEL": "Document list",
+      "TITLE": "Documents ({{count}})",
+      "FROM_BULK": "From bulk selection",
+      "EMPTY": "No documents selected. Go back to Records and tick some rows, then click Bulk action."
+    },
+    "COMMENTS": {
+      "HINT": "Type @ to mention a teammate, or yourself for a reminder.",
+      "PLACEHOLDER": "e.g. @Maya Chen — confirm invoice total against PO…",
+      "ADD": "Add comment",
+      "LOADING": "Loading comments…",
+      "EMPTY": "No comments yet.",
+      "POPUP_HINT": "Type @ to mention a teammate.",
+      "POPUP_PLACEHOLDER": "Write a comment…",
+      "JUST_NOW": "Just now"
+    },
+    "PDF": {
+      "SCROLL": "Scroll",
+      "SELECT_TEXT": "Select text",
+      "PAGE_OF": "{{current}} of {{total}}",
+      "AUTO": "Auto",
+      "FIT": "Fit",
+      "MAGNIFIER_ON": "Magnifier On",
+      "MAGNIFIER_OFF": "Magnifier Off",
+      "MAGNIFIER_TURN_ON": "Turn magnifier on",
+      "MAGNIFIER_TURN_OFF": "Turn magnifier off"
+    },
+    "PREVIEW": {
+      "LOADING": "Loading document",
+      "PREPARING": "Preparing document preview…",
+      "SELECT_DOCUMENT": "Select a document from the list to preview it.",
+      "ALT": "Document preview"
+    },
+    "METADATA": {
+      "LABEL": "Document metadata",
+      "DOC_ID": "Doc ID",
+      "LOADING_FIELDS": "Loading fields…",
+      "NO_FIELDS": "No metadata fields found for this document type.",
+      "SEARCH_FIELD": "Search {{field}}...",
+      "NO_RESULTS": "No results found",
+      "NO_EDITABLE_FIELDS": "No editable fields for this document type.",
+      "SAVING": "Saving…",
+      "SAVE_CHANGES": "Save changes"
+    },
+    "VERSIONS": {
+      "LOADING": "Loading document versions...",
+      "EMPTY": "No versions found for this document.",
+      "COUNT": "{{count}} Versions",
+      "LATEST_VERSION": "Latest version:",
+      "VERSION": "Version {{no}}",
+      "DOCUMENT_ID": "Document ID: {{id}}",
+      "LATEST": "Latest",
+      "CURRENT": "Current",
+      "PREVIOUS": "Previous",
+      "RESTORING": "Restoring…",
+      "MAKE_CURRENT": "Make current",
+      "VERSIONED_BY": "Versioned By",
+      "VERSIONED_AT": "Versioned At",
+      "FILE_SIZE": "File Size",
+      "FILE_TYPE": "File Type",
+      "METADATA_FORM": "Metadata Form",
+      "AI_INDEXED": "AI Indexed",
+      "UNKNOWN": "Unknown",
+      "UNKNOWN_SIZE": "Unknown size",
+      "YES": "Yes",
+      "NO": "No"
+    },
+    "HISTORY": {
+      "LOADING": "Loading history…",
+      "EMPTY": "No history for this document yet.",
+      "DOWNLOAD": "Download"
+    },
+    "RESTORE": {
+      "EYEBROW": "DOCUMENT VERSIONING",
+      "TITLE": "Make this version current?",
+      "TEXT": "Version {{no}} ({{filename}}) will be copied into a new version. Your current version will stay in the history."
+    },
+    "VERSIONING": {
+      "SUBTITLE": "Upload a new version of the selected document.",
+      "METADATA_TITLE": "Document Metadata",
+      "METADATA_HINT": "Enter the metadata for this new document version.",
+      "LOADING_FIELDS": "Loading metadata fields...",
+      "SELECT_FILE": "Select New Document",
+      "CHOOSE_FILE": "Choose a document",
+      "BROWSE_FILES": "Click to browse your files",
+      "REMOVE": "Remove",
+      "UPLOADING": "Uploading...",
+      "UPLOAD": "Upload Version"
+    },
+    "WORKFLOW_VIEW": {
+      "BACK": "Back to workflows",
+      "EYEBROW": "WORKFLOW",
+      "EYEBROW_LIST": "WORKFLOWS",
+      "DEFAULT_TITLE": "Document workflows",
+      "DOCUMENT_NUMBER": "Document #{{id}}",
+      "CLOSE": "Close workflows",
+      "LOADING": "Loading workflow...",
+      "FOUND": "{{count}} workflows found. Select a workflow to see its steps and tasks.",
+      "WORKFLOW_ID": "Workflow ID: {{id}}",
+      "STATUS": "Status",
+      "CURRENT_STEP": "Current step",
+      "CREATED": "Created",
+      "BUSINESS_KEY": "Business key",
+      "VERSION": "Version",
+      "UNKNOWN": "UNKNOWN",
+      "WORKFLOW": "Workflow"
+    },
+    "ADD_WORKFLOW_FORM": {
+      "EYEBROW": "DOCUMENT WORKFLOW",
+      "SUBTITLE": "Select one or more approvers for sequential approval.",
+      "TYPE": "Workflow Type",
+      "SERIAL": "Serial Approval",
+      "SERIAL_HINT": "Approvers review one at a time in the order listed below. A rejection ends the workflow.",
+      "PARALLEL": "Parallel Approval",
+      "PARALLEL_HINT": "All selected approvers will approve at the same time.",
+      "APPROVERS": "Approvers",
+      "APPROVERS_SERIAL_HINT": "Add one or more approvers. They will approve in the order listed below.",
+      "APPROVERS_PARALLEL_HINT": "Add one or more approvers. All selected approvers will review the document at the same time.",
+      "LOADING_USERS": "Loading users with read access",
+      "INDIVIDUAL_USERS": "Individual Users",
+      "WORKFLOW_GROUPS": "Workflow Groups",
+      "SELECT_GROUP": "Select a group...",
+      "NO_GROUPS": "No matching workflow groups found.",
+      "ADDING_MEMBERS": "Adding members...",
+      "ADD_GROUP_APPROVERS": "Add Group Approvers",
+      "APPROVER_PLACEHOLDER": "Type @ to select an approver...",
+      "ADDING": "Adding…"
+    },
+    "MESSAGES": {
+      "DOWNLOAD_STARTED": "Download started successfully.",
+      "VERSION_RESTORED": "Previous version restored as a new version.",
+      "APPROVERS_ADDED_SKIPPED": "{{added}} approver(s) added. {{skipped}} member(s) skipped because they do not have the required access or could not be found.",
+      "APPROVERS_ADDED": "{{added}} approver(s) added successfully.",
+      "WORKFLOW_ADDED": "Workflow added successfully."
+    },
+    "ERRORS": {
+      "VERSION_INVALID_ID": "This version has an invalid document ID.",
+      "VERSION_DETAILS": "Could not load this version’s document details.",
+      "DOWNLOAD_NO_DOCUMENT": "No document is selected to download.",
+      "DOWNLOAD_NOT_AVAILABLE": "This document cannot be downloaded right now.",
+      "DOWNLOAD_FAILED": "Unable to download this document.",
+      "CURRENT_DOCUMENT": "Could not identify the current document. Please refresh the version history.",
+      "DOCUMENT_TYPE": "Could not resolve this document’s type.",
+      "LOAD_DOCUMENT_TYPES": "Unable to load document types. Please try again.",
+      "RESTORE_VERSION": "Unable to restore this version.",
+      "DOWNLOAD_VERSION": "Unable to download the selected version.",
+      "VERSION_METADATA": "Unable to load document metadata for this version.",
+      "INVALID_DOCUMENT_ID": "Invalid document ID.",
+      "LOAD_VERSIONS": "Unable to load document versions.",
+      "NO_VALID_ID": "No valid document id for this record.",
+      "NOT_PDF": "This file is not a PDF and cannot be opened in the PDF viewer.",
+      "LOAD_DOCUMENT": "Could not load this document.",
+      "SAVE_CHANGES": "Failed to save changes. Please try again.",
+      "NO_DOCUMENT": "No document is selected.",
+      "NO_WORKFLOW_PERMISSION": "You do not have permission to start a workflow for this document type.",
+      "NO_WORKFLOWS": "No workflows were found for this document.",
+      "LOAD_WORKFLOW": "Unable to load workflow information. Please try again.",
+      "CHECK_WORKFLOWS": "Unable to check existing workflows.",
+      "LOAD_WORKFLOW_DEFINITION": "Unable to load the workflow definition.",
+      "LOAD_WORKFLOW_GROUPS": "Unable to load workflow groups. Please try again.",
+      "SELECT_WORKFLOW_GROUP": "Please select a workflow group.",
+      "PERMISSIONS_NOT_LOADED": "User permissions are not loaded yet.",
+      "GROUP_NO_NEW_MEMBERS": "This group has no new members with READ access to this document type.",
+      "LOAD_GROUP_MEMBERS": "Unable to load the selected group members.",
+      "SELECT_APPROVER": "Please select at least 1 approver.",
+      "PERMISSIONS_LOADING": "User permissions are still loading. Please wait and try again.",
+      "APPROVER_NO_ACCESS": "{{name}} does not have READ access to this document type.",
+      "ADD_WORKFLOW": "Failed to add workflow. Please try again.",
+      "SELECT_DOCUMENT_FIRST": "Please select a document first.",
+      "IDENTIFY_DOCUMENT_TYPE": "Unable to identify the document type.",
+      "ORIGINAL_DOCUMENT_TYPE": "Could not find the original document type.",
+      "LOAD_METADATA_FIELDS": "Unable to load metadata fields for this document type.",
+      "REQUIRED_FIELDS": "Please complete the required fields: {{fields}}",
+      "SELECT_FILE": "Please select a document to upload.",
+      "DOCUMENT_TYPE_MISSING": "Document type is missing.",
+      "WAIT_FOR_FIELDS": "Please wait until metadata fields finish loading.",
+      "INVALID_CURRENT_ID": "Invalid current document ID.",
+      "UPLOADED_NO_CURRENT": "Uploaded, but could not identify the new current version.",
+      "UPLOADED_NO_REFRESH": "Version uploaded, but could not refresh the document.",
+      "UPLOAD_VERSION": "Unable to upload the new document version.",
+      "FIND_CURRENT_DOCUMENT": "Could not find the current document. Please refresh and try again.",
+      "IDENTIFY_LATEST_VERSION": "Could not identify the latest document version.",
+      "RETRIEVE_LATEST_VERSION": "Unable to retrieve the latest document version.",
+      "RETRIEVE_VERSION_INFO": "Unable to retrieve document version information."
     }
   }
 }

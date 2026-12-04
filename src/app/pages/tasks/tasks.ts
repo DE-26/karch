@@ -8,6 +8,8 @@ import {
   signal,
   computed
 } from '@angular/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LanguageService } from '../../core/language.service';
 
 import {
   CommonModule
@@ -110,7 +112,8 @@ interface HistoryLogEntry {
     FormsModule,
     NgxExtendedPdfViewerModule,
     LucideAngularModule,
-    WorkflowDiagramComponent
+    WorkflowDiagramComponent,
+    TranslateModule
   ],
 
   templateUrl: './tasks.html',
@@ -124,6 +127,13 @@ export class Tasks implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly mentionService = inject(MentionService);
   private readonly notificationService = inject(NotificationService);
+  private readonly translate = inject(TranslateService);
+  readonly lang = inject(LanguageService);
+
+  /** Shortcut for translate.instant — used for toasts and error messages built in code. */
+  private t(key: string, params?: Record<string, unknown>): string {
+    return this.translate.instant(key, params);
+  }
   private readViewCounter = 0;
   private currentDocumentId: number | null = null;
 
@@ -659,7 +669,7 @@ setReviewTab(
           this.loadingTasks.set(false);
 
           this.taskError.set(
-            'Unable to load your tasks.'
+            this.t('TASKS.ERRORS.LOAD_TASKS')
           );
 
         }
@@ -805,7 +815,7 @@ setReviewTab(
         this.documentWorkflows.set(list);
         this.workflowViewLoading.set(false);
         if (!list.length) {
-          this.workflowViewError.set('No workflows were found for this document.');
+          this.workflowViewError.set(this.t('TASKS.ERRORS.NO_WORKFLOWS'));
         } else if (list.length === 1) {
           this.selectWorkflowForView(list[0]);
         }
@@ -813,7 +823,7 @@ setReviewTab(
       error: error => {
         console.error('Unable to load workflows for task document:', error);
         this.workflowViewLoading.set(false);
-        this.workflowViewError.set('Unable to load workflow information. Please try again.');
+        this.workflowViewError.set(this.t('TASKS.ERRORS.LOAD_WORKFLOW'));
       }
     });
   }
@@ -831,7 +841,7 @@ setReviewTab(
       error: error => {
         console.error('Unable to load task workflow definition:', error);
         this.workflowViewLoading.set(false);
-        this.workflowViewError.set('Unable to load the workflow definition.');
+        this.workflowViewError.set(this.t('TASKS.ERRORS.LOAD_WORKFLOW_DEFINITION'));
       }
     });
   }
@@ -868,7 +878,7 @@ setReviewTab(
     ) {
 
       this.documentError.set(
-        'This task does not contain a valid document ID.'
+        this.t('TASKS.ERRORS.INVALID_TASK_DOCUMENT')
       );
 
       return;
@@ -888,7 +898,7 @@ setReviewTab(
           if (!doc) {
 
             this.documentError.set(
-              'Document could not be found.'
+              this.t('TASKS.ERRORS.DOCUMENT_NOT_FOUND')
             );
 
             this.loadingDocument.set(false);
@@ -954,7 +964,7 @@ setReviewTab(
           this.document.set(null);
 
           this.documentError.set(
-            'Unable to load the document.'
+            this.t('TASKS.ERRORS.LOAD_DOCUMENT')
           );
 
           this.loadingDocument.set(
@@ -1221,7 +1231,7 @@ setReviewTab(
     ) {
 
       this.pdfError.set(
-        'No valid document ID.'
+        this.t('TASKS.ERRORS.NO_VALID_DOCUMENT_ID')
       );
 
       return;
@@ -1238,7 +1248,7 @@ setReviewTab(
     ) {
 
       this.pdfError.set(
-        'This document type cannot be previewed.'
+        this.t('TASKS.ERRORS.CANNOT_PREVIEW')
       );
 
       return;
@@ -1317,7 +1327,7 @@ setReviewTab(
             );
 
             this.pdfError.set(
-              'Could not load this document.'
+              this.t('TASKS.ERRORS.LOAD_PREVIEW')
             );
 
             this.loadingPdf.set(
@@ -1540,7 +1550,7 @@ setReviewTab(
     ) {
 
       this.toast.error(
-        'Unable to download this document.'
+        this.t('TASKS.ERRORS.DOWNLOAD_INVALID')
       );
 
       return;
@@ -1600,7 +1610,7 @@ setReviewTab(
           );
 
           this.toast.error(
-            'Unable to download the document.'
+            this.t('TASKS.ERRORS.DOWNLOAD_FAILED')
           );
 
         }
@@ -1646,7 +1656,7 @@ setReviewTab(
 
   if (comments && (!documentId || Number.isNaN(documentId))) {
     this.decisionError.set(
-      'Unable to identify the document for this comment.'
+      this.t('TASKS.ERRORS.COMMENT_NO_DOCUMENT')
     );
     return;
   }
@@ -1665,8 +1675,8 @@ setReviewTab(
 
           this.toast.success(
             decision === 'APPROVED'
-              ? 'Task approved successfully.'
-              : 'Task rejected successfully.'
+              ? this.t('TASKS.MESSAGES.APPROVED')
+              : this.t('TASKS.MESSAGES.REJECTED')
           );
 
           this.activeTaskId.set(null);
@@ -1684,10 +1694,10 @@ setReviewTab(
 
           this.decisionError.set(
             error?.error?.message ??
-            'Unable to submit the decision. Please try again.'
+            this.t('TASKS.ERRORS.SUBMIT_DECISION')
           );
 
-          this.toast.error('Unable to submit the decision.');
+          this.toast.error(this.t('TASKS.ERRORS.SUBMIT_DECISION_SHORT'));
         }
       });
   };
@@ -1713,11 +1723,11 @@ if (mentionedIds.length === 0) {
   this.submittingDecision.set(false);
 
   this.decisionError.set(
-    'Please type @ and select at least one user from the suggestions before submitting your comment.'
+    this.t('TASKS.ERRORS.MENTION_REQUIRED')
   );
 
   this.toast.error(
-    'Please mention at least one user in your comment.'
+    this.t('TASKS.ERRORS.MENTION_REQUIRED_SHORT')
   );
 
   return;
@@ -1744,10 +1754,10 @@ if (mentionedIds.length === 0) {
         this.submittingDecision.set(false);
 
         this.decisionError.set(
-          'The comment could not be saved. Your decision was not submitted. Please try again.'
+          this.t('TASKS.ERRORS.COMMENT_SAVE')
         );
 
-        this.toast.error('Unable to save the comment.');
+        this.toast.error(this.t('TASKS.ERRORS.COMMENT_SAVE_SHORT'));
       }
     });
 }
@@ -1926,19 +1936,20 @@ badgeLabel(
   switch (action) {
 
     case 'injestDoc':
-      return 'Ingested';
+      return 'COMMON.HISTORY_ACTIONS.INGESTED';
 
     case 'updateMetaData':
-      return 'Updated';
+      return 'COMMON.HISTORY_ACTIONS.UPDATED';
 
     case 'readDoc':
-      return 'Read';
+      return 'COMMON.HISTORY_ACTIONS.READ';
 
     case 'downloadDoc':
-      return 'Downloaded';
+      return 'COMMON.HISTORY_ACTIONS.DOWNLOADED';
 
     default:
-      return action || 'Activity';
+      // returns a translation key; the HTML translates it (unknown actions are shown as they are)
+      return action || 'COMMON.HISTORY_ACTIONS.ACTIVITY';
 
   }
 

@@ -8,7 +8,7 @@
 
         <div class="header-title" data-testid="tasks-header-title">
             <h2 data-testid="tasks-title">
-                My Tasks
+                {{ 'TASKS.TITLE' | translate }}
             </h2>
         </div>
 
@@ -20,7 +20,7 @@
                     <button
                         type="button"
                         class="all-tasks-btn"
-                        aria-label="View workflow" data-testid="tasks-mobile-workflow-btn"
+                        [attr.aria-label]="'TASKS.VIEW_WORKFLOW' | translate" data-testid="tasks-mobile-workflow-btn"
                         [disabled]="loadingWorkflow() || workflowViewLoading()"
                         (click)="openDocumentWorkflow()">
 
@@ -29,7 +29,7 @@
                             [size]="16">
                         </lucide-icon>
 
-                        <span>Workflow</span>
+                        <span>{{ 'TASKS.WORKFLOW' | translate }}</span>
 
                     </button>
                 }
@@ -37,7 +37,7 @@
                 <button
                     type="button"
                     class="all-tasks-btn"
-                    aria-label="All tasks" data-testid="tasks-mobile-all-tasks-btn"
+                    [attr.aria-label]="'TASKS.ALL_TASKS' | translate" data-testid="tasks-mobile-all-tasks-btn"
                     (click)="mobileTab.set('queue')">
 
                     <lucide-icon
@@ -45,7 +45,7 @@
                         [size]="16">
                     </lucide-icon>
 
-                    <span>All tasks</span>
+                    <span>{{ 'TASKS.ALL_TASKS' | translate }}</span>
 
                 </button>
 
@@ -72,11 +72,11 @@
             <div class="state-spinner" data-testid="tasks-loading-spinner"></div>
 
             <strong data-testid="tasks-loading-title">
-                Loading tasks
+                {{ 'TASKS.LOADING_TASKS' | translate }}
             </strong>
 
             <span data-testid="tasks-loading-message">
-                Checking your workflow inbox...
+                {{ 'TASKS.CHECKING_INBOX' | translate }}
             </span>
 
         </div>
@@ -97,7 +97,7 @@
             </lucide-icon>
 
             <strong data-testid="tasks-error-title">
-                Unable to load tasks
+                {{ 'TASKS.LOAD_FAILED_TITLE' | translate }}
             </strong>
 
             <span data-testid="tasks-error-message">
@@ -114,7 +114,7 @@
                     [size]="15">
                 </lucide-icon>
 
-                Try again
+                {{ 'TASKS.TRY_AGAIN' | translate }}
 
             </button>
 
@@ -140,11 +140,11 @@
             </div>
 
             <strong data-testid="tasks-empty-title">
-                No pending tasks
+                {{ 'TASKS.EMPTY.TITLE' | translate }}
             </strong>
 
             <span data-testid="tasks-empty-message">
-                You don't have any workflow tasks waiting for your review.
+                {{ 'TASKS.EMPTY.TEXT' | translate }}
             </span>
 
             <button
@@ -157,7 +157,7 @@
                     [size]="15">
                 </lucide-icon>
 
-                Refresh
+                {{ 'TASKS.REFRESH' | translate }}
 
             </button>
 
@@ -181,9 +181,9 @@
         <!-- PHONE TABS -->
 
         <div class="mobile-tabs-wrap" data-testid="tasks-mobile-tabs-wrap">
-            <div class="mobile-tabs" data-testid="tasks-mobile-tabs" role="tablist" aria-label="Task sections">
-                <button type="button" role="tab" [class.active]="mobileTab() === 'queue'" [attr.aria-selected]="mobileTab() === 'queue'" data-testid="tasks-mobile-inbox-tab" (click)="mobileTab.set('queue')">Inbox</button>
-                <button type="button" role="tab" [class.active]="mobileTab() === 'review'" [attr.aria-selected]="mobileTab() === 'review'" [disabled]="!activeTask()" data-testid="tasks-mobile-review-tab" (click)="mobileTab.set('review')">Review</button>
+            <div class="mobile-tabs" data-testid="tasks-mobile-tabs" role="tablist" [attr.aria-label]="'TASKS.MOBILE.SECTIONS' | translate">
+                <button type="button" role="tab" [class.active]="mobileTab() === 'queue'" [attr.aria-selected]="mobileTab() === 'queue'" data-testid="tasks-mobile-inbox-tab" (click)="mobileTab.set('queue')">{{ 'TASKS.INBOX' | translate }}</button>
+                <button type="button" role="tab" [class.active]="mobileTab() === 'review'" [attr.aria-selected]="mobileTab() === 'review'" [disabled]="!activeTask()" data-testid="tasks-mobile-review-tab" (click)="mobileTab.set('review')">{{ 'TASKS.MOBILE.REVIEW' | translate }}</button>
             </div>
         </div>
 
@@ -207,7 +207,7 @@
 
 <aside
      class="task-queue-panel" data-testid="tasks-queue-panel"
-      aria-label="Task Queue"
+      [attr.aria-label]="'TASKS.QUEUE_LABEL' | translate"
     [style.flexBasis.px]="queueWidth()"
 >
     <!-- =================================================
@@ -219,13 +219,11 @@
         <div>
 
             <h2 data-testid="tasks-queue-title">
-                Inbox
+                {{ 'TASKS.INBOX' | translate }}
             </h2>
 
             <p data-testid="tasks-queue-count">
-                {{ tasks().length }}
-                pending
-                {{ tasks().length === 1 ? 'task' : 'tasks' }}
+                {{ (tasks().length === 1 ? 'TASKS.PENDING_ONE' : 'TASKS.PENDING_OTHER') | translate: { count: tasks().length } }}
             </p>
 
         </div>
@@ -234,7 +232,7 @@
         <button
             type="button"
             class="icon-btn refresh-btn" data-testid="tasks-queue-refresh-btn"
-            title="Refresh tasks"
+            [title]="'TASKS.REFRESH_TASKS' | translate"
             [disabled]="loadingTasks()"
             (click)="loadTasks()">
 
@@ -273,7 +271,7 @@
                         <div class="title-row">
 
                         <h4 [attr.data-testid]="'tasks-queue-item-name-' + task.taskId">
-                            {{ task.workflowDesc || 'Workflow Task' }}
+                            {{ task.workflowDesc || ('TASKS.WORKFLOW_TASK' | translate) }}
                         </h4>
 
                         </div>
@@ -281,7 +279,7 @@
 
                         <p class="doc-meta" [attr.data-testid]="'tasks-queue-item-date-' + task.taskId">
 
-                            {{ task.createdAt | date:'MMM d, y • h:mm a' }}
+                            {{ task.createdAt | date:'MMM d, y • h:mm a':undefined:lang.current }}
 
                         </p>
 
@@ -302,7 +300,7 @@
 
     <div class="queue-footer" data-testid="tasks-queue-footer">
 
-        {{ tasks().length }} items
+        {{ 'TASKS.ITEMS_COUNT' | translate: { count: tasks().length } }}
 
     </div>
 
@@ -345,7 +343,7 @@
 
                         }
 
-                        Document #{{ activeTask()?.businessKey }}
+                        {{ 'TASKS.DOCUMENT_NUMBER' | translate: { id: activeTask()?.businessKey } }}
 
                     </p>
 
@@ -361,7 +359,7 @@
                             [disabled]="loadingWorkflow() || workflowViewLoading()"
                             (click)="openDocumentWorkflow()">
                             <lucide-icon [img]="Workflow" [size]="15"></lucide-icon>
-                            <span>View Workflow</span>
+                            <span>{{ 'TASKS.VIEW_WORKFLOW' | translate }}</span>
                         </button>
                     }
 
@@ -369,7 +367,7 @@
 
                         <span class="viewer-loading-label" data-testid="tasks-viewer-loading-label">
 
-                            Loading document...
+                            {{ 'TASKS.LOADING_DOCUMENT_DOTS' | translate }}
 
                         </span>
 
@@ -404,7 +402,7 @@
                             </lucide-icon>
 
                             <span>
-                                Scroll
+                                {{ 'TASKS.PDF.SCROLL' | translate }}
                             </span>
 
                         </button>
@@ -421,7 +419,7 @@
                             </lucide-icon>
 
                             <span>
-                                Select
+                                {{ 'TASKS.PDF.SELECT' | translate }}
                             </span>
 
                         </button>
@@ -441,7 +439,7 @@
                             </lucide-icon>
 
                             <span>
-                                Find
+                                {{ 'TASKS.PDF.FIND' | translate }}
                             </span>
 
                         </button>
@@ -474,7 +472,7 @@
 
 
                         <span data-testid="tasks-pdf-total-pages">
-                            of
+                            {{ 'TASKS.PDF.OF' | translate }}
                             {{ totalPages() }}
                         </span>
 
@@ -511,7 +509,7 @@
 
                             {{
                                 zoom() === 'auto'
-                                    ? 'Fit'
+                                    ? ('TASKS.PDF.FIT' | translate)
                                     : zoom() + '%'
                             }}
 
@@ -534,7 +532,7 @@
                         <button
                             type="button"
                             [class.active-tool]="fitActive()"
-                            aria-label="Fit to width" data-testid="tasks-pdf-fit-btn"
+                            [attr.aria-label]="'TASKS.PDF.FIT_TO_WIDTH' | translate" data-testid="tasks-pdf-fit-btn"
                             (click)="fitWidth()">
 
                             <lucide-icon
@@ -543,7 +541,7 @@
                                 [size]="15">
                             </lucide-icon>
 
-                            <span class="fit-text">Fit</span>
+                            <span class="fit-text">{{ 'TASKS.PDF.FIT' | translate }}</span>
 
                         </button>
 
@@ -586,11 +584,11 @@
                             <div class="pdf-loader"></div>
 
                             <div class="pdf-loading-title">
-                                Loading document
+                                {{ 'TASKS.PREVIEW.LOADING' | translate }}
                             </div>
 
                             <div class="pdf-loading-subtitle">
-                                Please wait...
+                                {{ 'TASKS.PREVIEW.PLEASE_WAIT' | translate }}
                             </div>
 
                         </div>
@@ -612,7 +610,7 @@
                         </lucide-icon>
 
                         <strong data-testid="tasks-document-error-title">
-                            Document unavailable
+                            {{ 'TASKS.PREVIEW.DOCUMENT_UNAVAILABLE' | translate }}
                         </strong>
 
                         <span data-testid="tasks-document-error-message">
@@ -633,7 +631,7 @@
                         </lucide-icon>
 
                         <strong data-testid="tasks-preview-error-title">
-                            Preview unavailable
+                            {{ 'TASKS.PREVIEW.UNAVAILABLE' | translate }}
                         </strong>
 
                         <span data-testid="tasks-preview-error-message">
@@ -681,7 +679,7 @@
                         [style.transform]="
                             'rotate(' + rotation() + 'deg)'
                         "
-                        alt="Document preview">
+                        [alt]="'TASKS.PREVIEW.ALT' | translate">
 
                 } @else if (
                     fileKind() === 'unsupported'
@@ -695,11 +693,11 @@
                         </lucide-icon>
 
                         <strong data-testid="tasks-unsupported-title">
-                            Preview not available
+                            {{ 'TASKS.PREVIEW.NOT_AVAILABLE' | translate }}
                         </strong>
 
                         <span data-testid="tasks-unsupported-message">
-                            This document type cannot be displayed here.
+                            {{ 'TASKS.PREVIEW.NOT_SUPPORTED' | translate }}
                         </span>
 
                         <button
@@ -712,7 +710,7 @@
                                 [size]="15">
                             </lucide-icon>
 
-                            Download document
+                            {{ 'TASKS.PREVIEW.DOWNLOAD' | translate }}
 
                         </button>
 
@@ -742,7 +740,7 @@
 
 <aside
     class="review-panel" data-testid="tasks-review-panel"
-    aria-label="review panel"
+    [attr.aria-label]="'TASKS.REVIEW.PANEL_LABEL' | translate"
     [style.flexBasis.px]="metadataWidth()">
 
     <!-- =====================================================
@@ -754,7 +752,7 @@
         <div>
 
             <h2 data-testid="tasks-review-title">
-                {{ documentType() || 'Document' }}
+                {{ documentType() || ('TASKS.REVIEW.DOCUMENT' | translate) }}
             </h2>
         </div>
 
@@ -779,7 +777,7 @@
                 [class.active]="activeReviewTab() === 'metadata'"
                 data-testid="tasks-metadata-tab" (click)="setReviewTab('metadata')">
 
-                Metadata
+                {{ 'TASKS.REVIEW.METADATA' | translate }}
 
             </button>
 
@@ -790,7 +788,7 @@
                 [class.active]="activeReviewTab() === 'history'"
                 data-testid="tasks-history-tab" (click)="setReviewTab('history')">
 
-                History
+                {{ 'TASKS.REVIEW.HISTORY' | translate }}
 
             </button>
 
@@ -815,7 +813,7 @@
                     @if (loadingMetadata()) {
 
                         <div class="meta-state-msg" data-testid="tasks-metadata-loading">
-                            Loading fields…
+                            {{ 'TASKS.REVIEW.LOADING_FIELDS' | translate }}
                         </div>
 
                     }
@@ -827,7 +825,7 @@
                     ) {
 
                         <div class="meta-state-msg" data-testid="tasks-metadata-empty">
-                            No metadata fields found for this document type.
+                            {{ 'TASKS.REVIEW.NO_FIELDS' | translate }}
                         </div>
 
                     }
@@ -886,7 +884,7 @@
                     @if (loadingHistory()) {
 
                         <div class="meta-state-msg" data-testid="tasks-history-loading">
-                            Loading history…
+                            {{ 'TASKS.REVIEW.LOADING_HISTORY' | translate }}
                         </div>
 
                     }
@@ -919,7 +917,7 @@
                                     <span
                                         [attr.data-testid]="'tasks-history-action-' + $index" [class]="badgeClass(entry.action)">
 
-                                        {{ badgeLabel(entry.action) }}
+                                        {{ badgeLabel(entry.action) | translate }}
 
                                     </span>
 
@@ -971,7 +969,7 @@
                     ) {
 
                         <div class="meta-state-msg" data-testid="tasks-history-empty">
-                            No history for this document yet.
+                            {{ 'TASKS.REVIEW.NO_HISTORY' | translate }}
                         </div>
 
                     }
@@ -1000,7 +998,7 @@
             </lucide-icon>
 
             <span data-testid="tasks-decision-title">
-                Your Decision
+                {{ 'TASKS.DECISION.TITLE' | translate }}
             </span>
 
         </div>
@@ -1011,9 +1009,9 @@
              ============================================= -->
 
         <label class="comments-label" data-testid="tasks-comments-label">
-        <span data-testid="tasks-comments-label-text">Comments</span>
+        <span data-testid="tasks-comments-label-text">{{ 'TASKS.DECISION.COMMENTS' | translate }}</span>
         <span class="comments-optional" data-testid="tasks-comments-hint">
-            Optional · Mention at least one user with @ if commenting
+            {{ 'TASKS.DECISION.COMMENTS_HINT' | translate }}
         </span>
         </label>
 
@@ -1022,7 +1020,7 @@
         <textarea
             #decisionCommentInput
             class="decision-comments" data-testid="tasks-comment-input"
-            placeholder="Add a comment about your decision... Type @ to mention someone."
+            [placeholder]="'TASKS.DECISION.COMMENT_PLACEHOLDER' | translate"
             [ngModel]="decisionComments()"
             (ngModelChange)="decisionComments.set($event)"
             (input)="onDecisionCommentInput($event)"
@@ -1108,7 +1106,7 @@
                 </lucide-icon>
 
                 <span>
-                    Reject
+                    {{ 'TASKS.DECISION.REJECT' | translate }}
                 </span>
 
             </button>
@@ -1129,7 +1127,7 @@
                     </lucide-icon>
 
                     <span>
-                        Processing...
+                        {{ 'TASKS.DECISION.PROCESSING' | translate }}
                     </span>
 
                 } @else {
@@ -1140,7 +1138,7 @@
                     </lucide-icon>
 
                     <span>
-                        Approve
+                        {{ 'TASKS.DECISION.APPROVE' | translate }}
                     </span>
 
                 }
@@ -1173,7 +1171,7 @@
                                     class="task-workflow-back" data-testid="tasks-workflow-back-btn"
                                     (click)="backToWorkflowList()">
 
-                                    Back to workflows
+                                    {{ 'TASKS.WORKFLOW_VIEW.BACK' | translate }}
 
                                 </button>
 
@@ -1186,38 +1184,38 @@
                             }
 
                             <span class="task-workflow-eyebrow" data-testid="tasks-workflow-eyebrow">
-                                WORKFLOW
+                                {{ 'TASKS.WORKFLOW_VIEW.EYEBROW' | translate }}
                             </span>
 
                         </div>
                     } @else {
-                        <span class="task-workflow-eyebrow" data-testid="tasks-workflow-list-eyebrow">WORKFLOWS</span>
+                        <span class="task-workflow-eyebrow" data-testid="tasks-workflow-list-eyebrow">{{ 'TASKS.WORKFLOW_VIEW.EYEBROW_LIST' | translate }}</span>
                     }
                     <div class="task-workflow-title-row" data-testid="tasks-workflow-title-row">
                         <span class="task-workflow-title-icon"><lucide-icon [img]="FileText" [size]="21"></lucide-icon></span>
                         <div>
-                            <h2 data-testid="tasks-workflow-title">{{ selectedWorkflowDefinition()?.description || selectedWorkflowForView()?.workflowDesc || selectedWorkflowForView()?.workflowName || 'Document workflows' }}</h2>
-                            <p data-testid="tasks-workflow-document-number">Document #{{ selectedWorkflowForView()?.businessKey || document()?.id }}</p>
+                            <h2 data-testid="tasks-workflow-title">{{ selectedWorkflowDefinition()?.description || selectedWorkflowForView()?.workflowDesc || selectedWorkflowForView()?.workflowName || ('TASKS.WORKFLOW_VIEW.DEFAULT_TITLE' | translate) }}</h2>
+                            <p data-testid="tasks-workflow-document-number">{{ 'TASKS.DOCUMENT_NUMBER' | translate: { id: selectedWorkflowForView()?.businessKey || document()?.id } }}</p>
                         </div>
                     </div>
                 </div>
-                <button type="button" class="task-workflow-close" data-testid="tasks-workflow-close-btn" aria-label="Close workflows" (click)="closeWorkflowView()">×</button>
+                <button type="button" class="task-workflow-close" data-testid="tasks-workflow-close-btn" [attr.aria-label]="'TASKS.WORKFLOW_VIEW.CLOSE' | translate" (click)="closeWorkflowView()">×</button>
             </header>
 
             @if (workflowViewLoading()) {
-                <div class="task-workflow-state" data-testid="tasks-workflow-loading">Loading workflow...</div>
+                <div class="task-workflow-state" data-testid="tasks-workflow-loading">{{ 'TASKS.WORKFLOW_VIEW.LOADING' | translate }}</div>
             } @else if (workflowViewError()) {
                 <div class="task-workflow-error" data-testid="tasks-workflow-error">{{ workflowViewError() }}</div>
             } @else if (!selectedWorkflowForView() && documentWorkflows().length > 1) {
                 <div class="task-workflow-list" data-testid="tasks-workflow-list">
-                    <p data-testid="tasks-workflow-list-count">{{ documentWorkflows().length }} workflows found. Select a workflow to view its diagram and tasks.</p>
+                    <p data-testid="tasks-workflow-list-count">{{ 'TASKS.WORKFLOW_VIEW.FOUND' | translate: { count: documentWorkflows().length } }}</p>
                     @for (item of documentWorkflows(); track item.workflowId || item.businessKey) {
                         <button type="button" class="task-workflow-card" [attr.data-testid]="'tasks-workflow-card-' + (item.workflowId || item.businessKey)" (click)="selectWorkflowForView(item)">
                             <span class="task-workflow-card-icon"><lucide-icon [img]="Workflow" [size]="20"></lucide-icon></span>
-                            <span class="task-workflow-card-main"><strong [attr.data-testid]="'tasks-workflow-card-name-' + (item.workflowId || item.businessKey)">{{ item.workflowDesc || item.workflowName }}</strong><small>Workflow ID: {{ item.workflowId }}</small></span>
-                            <span class="task-workflow-card-meta"><small>Status</small><strong [attr.data-testid]="'tasks-workflow-card-status-' + (item.workflowId || item.businessKey)">{{ item.status || 'UNKNOWN' }}</strong></span>
-                            <span class="task-workflow-card-meta"><small>Current step</small><strong [attr.data-testid]="'tasks-workflow-card-step-' + (item.workflowId || item.businessKey)">{{ item.currentNode || '—' }}</strong></span>
-                            <span class="task-workflow-card-meta"><small>Created</small><strong [attr.data-testid]="'tasks-workflow-card-created-' + (item.workflowId || item.businessKey)">{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</strong></span>
+                            <span class="task-workflow-card-main"><strong [attr.data-testid]="'tasks-workflow-card-name-' + (item.workflowId || item.businessKey)">{{ item.workflowDesc || item.workflowName }}</strong><small>{{ 'TASKS.WORKFLOW_VIEW.WORKFLOW_ID' | translate: { id: item.workflowId } }}</small></span>
+                            <span class="task-workflow-card-meta"><small>{{ 'TASKS.WORKFLOW_VIEW.STATUS' | translate }}</small><strong [attr.data-testid]="'tasks-workflow-card-status-' + (item.workflowId || item.businessKey)">{{ item.status || ('TASKS.WORKFLOW_VIEW.UNKNOWN' | translate) }}</strong></span>
+                            <span class="task-workflow-card-meta"><small>{{ 'TASKS.WORKFLOW_VIEW.CURRENT_STEP' | translate }}</small><strong [attr.data-testid]="'tasks-workflow-card-step-' + (item.workflowId || item.businessKey)">{{ item.currentNode || '—' }}</strong></span>
+                            <span class="task-workflow-card-meta"><small>{{ 'TASKS.WORKFLOW_VIEW.CREATED' | translate }}</small><strong [attr.data-testid]="'tasks-workflow-card-created-' + (item.workflowId || item.businessKey)">{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</strong></span>
                             <span class="task-workflow-card-arrow">→</span>
                         </button>
                     }
@@ -1225,15 +1223,15 @@
             } @else if (selectedWorkflowForView(); as selected) {
                 <div class="task-workflow-detail" data-testid="tasks-workflow-detail">
                     <div class="task-workflow-summary" data-testid="tasks-workflow-summary">
-                        <div><span class="task-workflow-summary-icon status-icon"><lucide-icon [img]="Clock" [size]="20"></lucide-icon></span><span class="summary-copy"><small>Status</small><strong class="summary-status-value" data-testid="tasks-workflow-summary-status">{{ selected.status || 'UNKNOWN' }}</strong></span></div>
-                        <div><span class="task-workflow-summary-icon user-icon"><lucide-icon [img]="User" [size]="19"></lucide-icon></span><span class="summary-copy"><small>Current step</small><strong data-testid="tasks-workflow-summary-current-step">{{ selected.currentNode || '—' }}</strong></span></div>
-                        <div><span class="task-workflow-summary-icon key-icon"><lucide-icon [img]="KeyRound" [size]="19"></lucide-icon></span><span class="summary-copy"><small>Business key</small><strong data-testid="tasks-workflow-summary-business-key">{{ selected.businessKey }}</strong></span></div>
-                        <div><span class="task-workflow-summary-icon version-icon"><lucide-icon [img]="Tag" [size]="18"></lucide-icon></span><span class="summary-copy"><small>Version</small><strong data-testid="tasks-workflow-summary-version">{{ selected.version }}</strong></span></div>
+                        <div><span class="task-workflow-summary-icon status-icon"><lucide-icon [img]="Clock" [size]="20"></lucide-icon></span><span class="summary-copy"><small>{{ 'TASKS.WORKFLOW_VIEW.STATUS' | translate }}</small><strong class="summary-status-value" data-testid="tasks-workflow-summary-status">{{ selected.status || ('TASKS.WORKFLOW_VIEW.UNKNOWN' | translate) }}</strong></span></div>
+                        <div><span class="task-workflow-summary-icon user-icon"><lucide-icon [img]="User" [size]="19"></lucide-icon></span><span class="summary-copy"><small>{{ 'TASKS.WORKFLOW_VIEW.CURRENT_STEP' | translate }}</small><strong data-testid="tasks-workflow-summary-current-step">{{ selected.currentNode || '—' }}</strong></span></div>
+                        <div><span class="task-workflow-summary-icon key-icon"><lucide-icon [img]="KeyRound" [size]="19"></lucide-icon></span><span class="summary-copy"><small>{{ 'TASKS.WORKFLOW_VIEW.BUSINESS_KEY' | translate }}</small><strong data-testid="tasks-workflow-summary-business-key">{{ selected.businessKey }}</strong></span></div>
+                        <div><span class="task-workflow-summary-icon version-icon"><lucide-icon [img]="Tag" [size]="18"></lucide-icon></span><span class="summary-copy"><small>{{ 'TASKS.WORKFLOW_VIEW.VERSION' | translate }}</small><strong data-testid="tasks-workflow-summary-version">{{ selected.version }}</strong></span></div>
                     </div>
 
                     @if (selectedWorkflowDefinition()?.nodes?.length) {
                         <section class="task-workflow-diagram-section" data-testid="tasks-workflow-diagram-section">
-                            <h3 data-testid="tasks-workflow-diagram-title">Workflow</h3>
+                            <h3 data-testid="tasks-workflow-diagram-title">{{ 'TASKS.WORKFLOW' | translate }}</h3>
                             <div class="task-workflow-diagram-scroll">
                                 <div class="task-workflow-diagram" data-testid="tasks-workflow-diagram">
                                     <app-workflow-diagram [definition]="selectedWorkflowDefinition()" [workflow]="selected"></app-workflow-diagram>

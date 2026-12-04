@@ -1,5 +1,5 @@
 <div class="page-header">
-    <a class="back-link" data-testid="review-back-link" (click)="goBack()">← Back to {{routefrom}}</a>
+    <a class="back-link" data-testid="review-back-link" (click)="goBack()">← {{ 'DOCUMENT_REVIEW.BACK_TO' | translate: { page: routefrom } }}</a>
 
     <div class="header-row">
         <h2 data-testid="review-document-title">{{ documentTitle() }}</h2>
@@ -8,7 +8,7 @@
 
                 <span class="workflow-lookup-status" data-testid="review-workflow-lookup-status" *ngIf="WORKFLOW && workflowLookupError()">
                     {{ workflowLookupError() }}
-                    <button type="button" (click)="retryWorkflowLookup()" data-testid="review-workflow-lookup-retry-btn">Retry</button>
+                    <button type="button" (click)="retryWorkflowLookup()" data-testid="review-workflow-lookup-retry-btn">{{ 'DOCUMENT_REVIEW.RETRY' | translate }}</button>
                 </span>
                 <button
                     type="button"
@@ -18,7 +18,7 @@
 
                     <lucide-icon [img]="FileText" [size]="14"></lucide-icon>
 
-                    <span>Add Versioning</span>
+                    <span>{{ 'DOCUMENT_REVIEW.ADD_VERSIONING' | translate }}</span>
                 </button>
                 <button
                     *ngIf="hasStartWorkflowPermission()"
@@ -28,7 +28,7 @@
                     [disabled]="workflowLoading() || !activeRecord()">
 
                     <lucide-icon [img]="Workflow" [size]="15"></lucide-icon>
-                    <span>Add Workflow</span>
+                    <span>{{ 'DOCUMENT_REVIEW.ADD_WORKFLOW' | translate }}</span>
                 </button>
                 <button
                     *ngIf="WORKFLOW && hasWorkflow()"
@@ -39,7 +39,7 @@
 
                     <lucide-icon [img]="Workflow" [size]="15"></lucide-icon>
                     <span>
-                        View Workflow{{ workflowList().length > 1 ? 's' : '' }}
+                        {{ (workflowList().length > 1 ? 'DOCUMENT_REVIEW.VIEW_WORKFLOWS' : 'DOCUMENT_REVIEW.VIEW_WORKFLOW') | translate }}
                     </span>
                 </button>
 
@@ -49,7 +49,7 @@
                     [disabled]="!activeRecord()"
                     (click)="openCommentsPopup()">
                     <lucide-icon [img]="MessageSquare" [size]="14"></lucide-icon>
-                    Add Comments
+                    {{ 'DOCUMENT_REVIEW.ADD_COMMENTS' | translate }}
                 </button>
 
                 <button
@@ -62,7 +62,7 @@
                         [size]="14">
                     </lucide-icon>
 
-                    <span class="btn-label">Download</span>
+                    <span class="btn-label">{{ 'DOCUMENT_REVIEW.DOWNLOAD' | translate }}</span>
 
                 </button>
 
@@ -70,16 +70,16 @@
     </div>
 </div>
  <div class="meta-state-msg" data-testid="review-no-document-message" *ngIf="!loadingMetadata() && !activeRecord()">
-                No document selected.
+                {{ 'DOCUMENT_REVIEW.NO_DOCUMENT_SELECTED' | translate }}
             </div>
 
 <!-- MOBILE TABS (visible only on small screens) -->
-<nav class="mobile-tabs" data-testid="review-mobile-tabs" *ngIf="activeRecord()" aria-label="Document sections">
-    <button type="button" data-testid="review-mobile-tab-document" [class.active]="mobileView() === 'document'" (click)="setMobileTab('document')">Document</button>
-    <button type="button" data-testid="review-mobile-tab-metadata" [class.active]="mobileView() === 'panel' && activeTab() === 'metadata'" (click)="setMobileTab('metadata')">Meta Data</button>
-    <button type="button" data-testid="review-mobile-tab-edit" *ngIf="hasEditPermission()" [class.active]="mobileView() === 'panel' && activeTab() === 'edit'" (click)="setMobileTab('edit')">Edit</button>
-    <button type="button" data-testid="review-mobile-tab-versions" [class.active]="mobileView() === 'panel' && activeTab() === 'versions'"(click)="setMobileTab('versions')">Versions</button>
-    <button type="button" data-testid="review-mobile-tab-history" [class.active]="mobileView() === 'panel' && activeTab() === 'history'" (click)="setMobileTab('history')">History</button>
+<nav class="mobile-tabs" data-testid="review-mobile-tabs" *ngIf="activeRecord()" [attr.aria-label]="'DOCUMENT_REVIEW.MOBILE.SECTIONS' | translate">
+    <button type="button" data-testid="review-mobile-tab-document" [class.active]="mobileView() === 'document'" (click)="setMobileTab('document')">{{ 'DOCUMENT_REVIEW.MOBILE.DOCUMENT' | translate }}</button>
+    <button type="button" data-testid="review-mobile-tab-metadata" [class.active]="mobileView() === 'panel' && activeTab() === 'metadata'" (click)="setMobileTab('metadata')">{{ 'DOCUMENT_REVIEW.MOBILE.METADATA' | translate }}</button>
+    <button type="button" data-testid="review-mobile-tab-edit" *ngIf="hasEditPermission()" [class.active]="mobileView() === 'panel' && activeTab() === 'edit'" (click)="setMobileTab('edit')">{{ 'DOCUMENT_REVIEW.TABS.EDIT' | translate }}</button>
+    <button type="button" data-testid="review-mobile-tab-versions" [class.active]="mobileView() === 'panel' && activeTab() === 'versions'"(click)="setMobileTab('versions')">{{ 'DOCUMENT_REVIEW.TABS.VERSIONS' | translate }}</button>
+    <button type="button" data-testid="review-mobile-tab-history" [class.active]="mobileView() === 'panel' && activeTab() === 'history'" (click)="setMobileTab('history')">{{ 'DOCUMENT_REVIEW.TABS.HISTORY' | translate }}</button>
 </nav>
 
 <div class="review-page" data-testid="review-page" #reviewPage
@@ -94,10 +94,10 @@
     </div>
 
     <!-- LEFT PANEL — DOCUMENT LIST (multi-doc mode) OR COMMENTS (single-doc mode) -->
-    <aside class="doc-list-panel" data-testid="review-doc-list" aria-label="Document list" [style.flexBasis.px]="queueWidth()" *ngIf="!singleDocMode()">
+    <aside class="doc-list-panel" data-testid="review-doc-list" [attr.aria-label]="'DOCUMENT_REVIEW.DOC_LIST.LABEL' | translate" [style.flexBasis.px]="queueWidth()" *ngIf="!singleDocMode()">
         <div class="comments-header">
-            <h2 data-testid="review-doc-list-title">Documents ({{ selectedRecords().length }})</h2>
-            <span class="save-tag" data-testid="review-doc-list-tag">From bulk selection</span>
+            <h2 data-testid="review-doc-list-title">{{ 'DOCUMENT_REVIEW.DOC_LIST.TITLE' | translate: { count: selectedRecords().length } }}</h2>
+            <span class="save-tag" data-testid="review-doc-list-tag">{{ 'DOCUMENT_REVIEW.DOC_LIST.FROM_BULK' | translate }}</span>
         </div>
 
         <div class="doc-list-body full-height">
@@ -114,16 +114,16 @@
             </div>
 
             <div class="no-docs" data-testid="review-doc-list-empty" *ngIf="selectedRecords().length === 0">
-                No documents selected. Go back to Records and tick some rows, then click Bulk action.
+                {{ 'DOCUMENT_REVIEW.DOC_LIST.EMPTY' | translate }}
             </div>
         </div>
     </aside>
 
     <!-- LEFT PANEL — COMMENTS (single-doc mode) -->
-    <aside class="doc-list-panel comments-panel-left" data-testid="review-comments-panel" aria-label="Comments" [style.flexBasis.px]="queueWidth()" *ngIf="singleDocMode()">
+    <aside class="doc-list-panel comments-panel-left" data-testid="review-comments-panel" [attr.aria-label]="'DOCUMENT_REVIEW.TABS.COMMENTS' | translate" [style.flexBasis.px]="queueWidth()" *ngIf="singleDocMode()">
         <div class="comments-header">
-            <h2 data-testid="review-comments-panel-title">Comments</h2>
-            <p data-testid="review-comments-panel-hint">Type @ to mention a teammate, or yourself for a reminder.</p>
+            <h2 data-testid="review-comments-panel-title">{{ 'DOCUMENT_REVIEW.TABS.COMMENTS' | translate }}</h2>
+            <p data-testid="review-comments-panel-hint">{{ 'DOCUMENT_REVIEW.COMMENTS.HINT' | translate }}</p>
         </div>
 
         <div class="comments-body">
@@ -131,7 +131,7 @@
                 <textarea
                     #commentInput data-testid="review-comments-panel-input"
                     rows="3"
-                    placeholder="e.g. @Maya Chen — confirm invoice total against PO…"
+                    [placeholder]="'DOCUMENT_REVIEW.COMMENTS.PLACEHOLDER' | translate"
                     [(ngModel)]="newCommentText"
                     (input)="onCommentInput($event)"
                     (keydown)="onCommentKeydown($event)"
@@ -156,12 +156,12 @@
                 class="add-comment-btn" data-testid="review-comments-panel-add-btn"
                 [disabled]="!newCommentText.trim()"
                 (click)="addComment()">
-                Add comment
+                {{ 'DOCUMENT_REVIEW.COMMENTS.ADD' | translate }}
             </button>
 
             <div class="comment-list" data-testid="review-comments-panel-list">
                 <div *ngIf="loadingComments()" data-testid="review-comments-panel-loading" class="meta-state-msg">
-                    Loading comments…
+                    {{ 'DOCUMENT_REVIEW.COMMENTS.LOADING' | translate }}
                 </div>
 
                 <div class="comment-item" [attr.data-testid]="'review-comments-panel-item-' + c.id" *ngFor="let c of comments()">
@@ -169,7 +169,7 @@
                     <div class="comment-content">
                         <div class="comment-top">
                             <span class="comment-author" [attr.data-testid]="'review-comments-panel-author-' + c.id">{{ c.author }}</span>
-                            <button type="button" class="delete-link" [attr.data-testid]="'review-comments-panel-delete-btn-' + c.id" (click)="deleteComment(c)">Delete</button>
+                            <button type="button" class="delete-link" [attr.data-testid]="'review-comments-panel-delete-btn-' + c.id" (click)="deleteComment(c)">{{ 'COMMON.DELETE' | translate }}</button>
                         </div>
                         <div class="comment-date" [attr.data-testid]="'review-comments-panel-date-' + c.id">{{ formatRelativeTime(c.createdAt) }}</div>
                         <p class="comment-text" [attr.data-testid]="'review-comments-panel-text-' + c.id">{{ c.text }}</p>
@@ -177,7 +177,7 @@
                 </div>
 
                 <div class="meta-state-msg" data-testid="review-comments-panel-empty" *ngIf="!loadingComments() && comments().length === 0">
-                    No comments yet.
+                    {{ 'DOCUMENT_REVIEW.COMMENTS.EMPTY' | translate }}
                 </div>
             </div>
         </div>
@@ -197,28 +197,28 @@
 
         <div class="pdf-toolbar" data-testid="review-pdf-toolbar">
             <div class="toolbar-group">
-                <button type="button" data-testid="review-pdf-scroll-btn" [class.active-tool]="handToolActive()" (click)="setHandTool(true)" title="Scroll" aria-label="Scroll">
-                    <lucide-icon [img]="Hand" [size]="16"></lucide-icon><span class="btn-label">Scroll</span>
+                <button type="button" data-testid="review-pdf-scroll-btn" [class.active-tool]="handToolActive()" (click)="setHandTool(true)" [title]="'DOCUMENT_REVIEW.PDF.SCROLL' | translate" [attr.aria-label]="'DOCUMENT_REVIEW.PDF.SCROLL' | translate">
+                    <lucide-icon [img]="Hand" [size]="16"></lucide-icon><span class="btn-label">{{ 'DOCUMENT_REVIEW.PDF.SCROLL' | translate }}</span>
                 </button>
-                <button type="button" data-testid="review-pdf-select-text-btn" [class.active-tool]="!handToolActive()" (click)="setHandTool(false)" title="Select text" aria-label="Select text">
-                    <lucide-icon [img]="TypeIcon" [size]="16"></lucide-icon><span class="btn-label">Select text</span>
+                <button type="button" data-testid="review-pdf-select-text-btn" [class.active-tool]="!handToolActive()" (click)="setHandTool(false)" [title]="'DOCUMENT_REVIEW.PDF.SELECT_TEXT' | translate" [attr.aria-label]="'DOCUMENT_REVIEW.PDF.SELECT_TEXT' | translate">
+                    <lucide-icon [img]="TypeIcon" [size]="16"></lucide-icon><span class="btn-label">{{ 'DOCUMENT_REVIEW.PDF.SELECT_TEXT' | translate }}</span>
                 </button>
             </div>
 
             <div class="toolbar-group page-group">
                 <button type="button" data-testid="review-pdf-prev-page-btn" (click)="previousPage()">‹</button>
-                <span class="page-indicator" data-testid="review-pdf-page-indicator">{{ currentPage() }} of {{ totalPages() }}</span>
+                <span class="page-indicator" data-testid="review-pdf-page-indicator">{{ 'DOCUMENT_REVIEW.PDF.PAGE_OF' | translate: { current: currentPage(), total: totalPages() } }}</span>
                 <button type="button" data-testid="review-pdf-next-page-btn" (click)="nextPage()">›</button>
             </div>
 
             <div class="toolbar-group zoom-group">
                 <button type="button" data-testid="review-pdf-zoom-out-btn" (click)="zoomOut()">−</button>
-                <span data-testid="review-pdf-zoom-indicator">{{ zoom() === 'auto' ? 'Auto' : zoom() + '%' }}</span>
+                <span data-testid="review-pdf-zoom-indicator">{{ zoom() === 'auto' ? ('DOCUMENT_REVIEW.PDF.AUTO' | translate) : zoom() + '%' }}</span>
                 <button type="button" data-testid="review-pdf-zoom-in-btn" (click)="zoomIn()">+</button>
             </div>
 
             <div class="toolbar-group">
-                <button type="button" data-testid="review-pdf-fit-btn" [class.active-tool]="fitActive()" (click)="fitWidth()" title="Fit" aria-label="Fit"><lucide-icon [img]="Maximize" [size]="16"></lucide-icon><span class="btn-label">Fit</span></button>
+                <button type="button" data-testid="review-pdf-fit-btn" [class.active-tool]="fitActive()" (click)="fitWidth()" [title]="'DOCUMENT_REVIEW.PDF.FIT' | translate" [attr.aria-label]="'DOCUMENT_REVIEW.PDF.FIT' | translate"><lucide-icon [img]="Maximize" [size]="16"></lucide-icon><span class="btn-label">Fit</span></button>
                 <button type="button" data-testid="review-pdf-rotate-btn" (click)="rotate()">⟳</button>
             </div>
 
@@ -228,10 +228,10 @@
                     class="magnifier-toggle" data-testid="review-pdf-magnifier-btn"
                     [class.active-tool]="magnifierEnabled()"
                     [attr.aria-pressed]="magnifierEnabled()"
-                    [title]="magnifierEnabled() ? 'Turn magnifier off' : 'Turn magnifier on'"
+                    [title]="(magnifierEnabled() ? 'DOCUMENT_REVIEW.PDF.MAGNIFIER_TURN_OFF' : 'DOCUMENT_REVIEW.PDF.MAGNIFIER_TURN_ON') | translate"
                     (click)="toggleMagnifier()">
                     <lucide-icon [img]="ZoomIn" size="16"></lucide-icon>
-                    <span>Magnifier {{ magnifierEnabled() ? 'On' : 'Off' }}</span>
+                    <span>{{ (magnifierEnabled() ? 'DOCUMENT_REVIEW.PDF.MAGNIFIER_ON' : 'DOCUMENT_REVIEW.PDF.MAGNIFIER_OFF') | translate }}</span>
                 </button>
             </div>
         </div>
@@ -244,11 +244,11 @@
                     <div class="pdf-loader"></div>
 
                     <div class="pdf-loading-title">
-                        Loading document
+                        {{ 'DOCUMENT_REVIEW.PREVIEW.LOADING' | translate }}
                     </div>
 
                     <div class="pdf-loading-subtitle">
-                        Preparing document preview…
+                        {{ 'DOCUMENT_REVIEW.PREVIEW.PREPARING' | translate }}
                     </div>
                 </div>
             </div>
@@ -262,13 +262,13 @@
             <div
                 class="pdf-state-msg" data-testid="review-pdf-empty"
                 *ngIf="!loadingPdf() && !pdfError() && !pdfSrc() && !imagePreviewUrl()">
-                Select a document from the list to preview it.
+                {{ 'DOCUMENT_REVIEW.PREVIEW.SELECT_DOCUMENT' | translate }}
             </div>
 
             <img
                 *ngIf="imagePreviewUrl() as imageUrl"
                 [src]="imageUrl"
-                [alt]="activeRecord()?.fileName || 'Document preview'"
+                [alt]="activeRecord()?.fileName || ('DOCUMENT_REVIEW.PREVIEW.ALT' | translate)"
                 class="image-preview" data-testid="review-image-preview" />
 
             <ngx-extended-pdf-viewer data-testid="review-pdf-viewer"
@@ -328,7 +328,7 @@
         <div
         class="splitter" data-testid="review-splitter-right"
         role="separator"
-        aria-label="Resize metadata panel"
+        [attr.aria-label]="'DOCUMENT_REVIEW.RESIZE_METADATA' | translate"
         aria-orientation="vertical"
         [class.active]="resizing() === 'right'"
         (mousedown)="startResize($event, 'right')">
@@ -336,11 +336,11 @@
 
 
     <!-- RIGHT PANEL — TABBED: Metadata / Edit / History (NO COMMENTS in single doc mode) -->
-    <aside class="metadata-panel" data-testid="review-metadata-panel" aria-label="Document metadata" [style.flexBasis.px]="metadataWidth()">
+    <aside class="metadata-panel" data-testid="review-metadata-panel" [attr.aria-label]="'DOCUMENT_REVIEW.METADATA.LABEL' | translate" [style.flexBasis.px]="metadataWidth()">
 
         <div class="meta-header">
             <div>
-                <h2 data-testid="review-doc-type-label">{{ docTypeLabel() || 'Document' }}</h2>
+                <h2 data-testid="review-doc-type-label">{{ docTypeLabel() || ('DOCUMENT_REVIEW.MOBILE.DOCUMENT' | translate) }}</h2>
             </div>
         </div>
 
@@ -350,7 +350,7 @@
                 type="button"
                 [class.tab-active]="activeTab() === 'metadata'" data-testid="review-tab-metadata"
                 (click)="setTab('metadata')">
-                Metadata
+                {{ 'DOCUMENT_REVIEW.TABS.METADATA' | translate }}
             </button>
 
             <button
@@ -358,7 +358,7 @@
                 type="button"
                 [class.tab-active]="activeTab() === 'edit'" data-testid="review-tab-edit"
                 (click)="setTab('edit')">
-                Edit
+                {{ 'DOCUMENT_REVIEW.TABS.EDIT' | translate }}
             </button>
 
             <!-- VERSIONS TAB -->
@@ -367,7 +367,7 @@
                 [class.tab-active]="activeTab() === 'versions'" data-testid="review-tab-versions"
                 (click)="setTab('versions')">
 
-                Versions
+                {{ 'DOCUMENT_REVIEW.TABS.VERSIONS' | translate }}
 
                 <span
                     class="version-tab-count" data-testid="review-tab-versions-count"
@@ -381,7 +381,7 @@
                 type="button"
                 [class.tab-active]="activeTab() === 'history'" data-testid="review-tab-history"
                 (click)="setTab('history')">
-                History
+                {{ 'DOCUMENT_REVIEW.TABS.HISTORY' | translate }}
             </button>
 
             <button
@@ -389,7 +389,7 @@
                 [class.tab-active]="activeTab() === 'comments'" data-testid="review-tab-comments"
                 (click)="setTab('comments')"
                 *ngIf="!singleDocMode()">
-                Comments
+                {{ 'DOCUMENT_REVIEW.TABS.COMMENTS' | translate }}
             </button>
 
         </div>
@@ -399,13 +399,13 @@
         <div class="metadata-body" data-testid="review-metadata-body" *ngIf="activeTab() === 'metadata'">
 
             <div class="meta-state-msg" data-testid="review-metadata-loading" *ngIf="loadingMetadata()">
-                Loading fields…
+                {{ 'DOCUMENT_REVIEW.METADATA.LOADING_FIELDS' | translate }}
             </div>
 
            
 
             <div class="meta-state-msg" data-testid="review-metadata-empty" *ngIf="!loadingMetadata() && activeRecord() && metadataFields().length === 0">
-                No metadata fields found for this document type.
+                {{ 'DOCUMENT_REVIEW.METADATA.NO_FIELDS' | translate }}
             </div>
 
             <div class="metadata-field" [attr.data-testid]="'review-meta-field-' + f.label" *ngFor="let f of metadataFields()">
@@ -424,7 +424,7 @@
             *ngIf="activeTab() === 'edit' && hasEditPermission()">
 
             <div class="meta-state-msg" data-testid="review-edit-loading" *ngIf="loadingEditFields()">
-                Loading fields…
+                {{ 'DOCUMENT_REVIEW.METADATA.LOADING_FIELDS' | translate }}
             </div>
 
             <ng-container *ngIf="!loadingEditFields()">
@@ -458,7 +458,7 @@
                    <div class="autocomplete-wrapper" *ngIf="field.fieldType === 'select'">
     <input
         type="text" [attr.data-testid]="'review-edit-' + field.fieldName + '-input'"
-        [placeholder]="'Search ' + field.label.toLowerCase() + '...'"
+        [placeholder]="'DOCUMENT_REVIEW.METADATA.SEARCH_FIELD' | translate: { field: field.label.toLowerCase() }"
         [ngModel]="getEditValue(field.fieldName)"
         (input)="filterEditOptions(field, $event)"
         (focus)="activeEditField.set(field.fieldName)"
@@ -474,7 +474,7 @@
         </div>
 
         <div class="autocomplete-empty" [attr.data-testid]="'review-edit-' + field.fieldName + '-no-results'" *ngIf="getFilteredEditOptions(field).length === 0">
-            No results found
+            {{ 'DOCUMENT_REVIEW.METADATA.NO_RESULTS' | translate }}
         </div>
     </div>
 </div>
@@ -505,7 +505,7 @@
                 </div>
 
                 <div class="meta-state-msg" data-testid="review-edit-empty" *ngIf="editFields().length === 0">
-                    No editable fields for this document type.
+                    {{ 'DOCUMENT_REVIEW.METADATA.NO_EDITABLE_FIELDS' | translate }}
                 </div>
 
             </ng-container>
@@ -529,7 +529,7 @@
         class="meta-state-msg" data-testid="review-versions-loading"
         *ngIf="loadingVersions()">
 
-        <span>Loading document versions...</span>
+        <span>{{ 'DOCUMENT_REVIEW.VERSIONS.LOADING' | translate }}</span>
 
     </div>
 
@@ -544,7 +544,7 @@
             type="button" data-testid="review-versions-retry-btn"
             (click)="loadVersionsAgain()">
 
-            Retry
+            {{ 'DOCUMENT_REVIEW.RETRY' | translate }}
 
         </button>
 
@@ -558,7 +558,7 @@
             !versionsError() &&
             documentVersions().length === 0">
 
-        No versions found for this document.
+        {{ 'DOCUMENT_REVIEW.VERSIONS.EMPTY' | translate }}
 
     </div>
 
@@ -574,11 +574,11 @@
         <div class="versions-summary-text">
 
             <strong data-testid="review-versions-count">
-                {{ documentVersions().length }} Versions
+                {{ 'DOCUMENT_REVIEW.VERSIONS.COUNT' | translate: { count: documentVersions().length } }}
             </strong>
 
             <span data-testid="review-versions-latest">
-                Latest version:
+                {{ 'DOCUMENT_REVIEW.VERSIONS.LATEST_VERSION' | translate }}
                 {{ latestVersion()?.versionNo }}
             </span>
 
@@ -616,11 +616,11 @@
 
                     <div>
                         <strong [attr.data-testid]="'review-version-title-' + version.versionNo">
-                            Version {{ version.versionNo }}
+                            {{ 'DOCUMENT_REVIEW.VERSIONS.VERSION' | translate: { no: version.versionNo } }}
                         </strong>
 
                         <span [attr.data-testid]="'review-version-doc-id-' + version.versionNo">
-                            Document ID: {{ version.id }}
+                            {{ 'DOCUMENT_REVIEW.VERSIONS.DOCUMENT_ID' | translate: { id: version.id } }}
                         </span>
                     </div>
 
@@ -633,7 +633,7 @@
                         class="version-badge latest" [attr.data-testid]="'review-version-badge-latest-' + version.versionNo"
                         *ngIf="isLatestVersion(version)">
 
-                        Latest
+                        {{ 'DOCUMENT_REVIEW.VERSIONS.LATEST' | translate }}
 
                     </span>
 
@@ -641,7 +641,7 @@
                         class="version-badge current" [attr.data-testid]="'review-version-badge-current-' + version.versionNo"
                         *ngIf="isCurrentVersion(version)">
 
-                        Current
+                        {{ 'DOCUMENT_REVIEW.VERSIONS.CURRENT' | translate }}
 
                     </span>
 
@@ -649,7 +649,7 @@
                         class="version-badge previous" [attr.data-testid]="'review-version-badge-previous-' + version.versionNo"
                         *ngIf="!isCurrentVersion(version) && !isLatestVersion(version)">
 
-                        Previous
+                        {{ 'DOCUMENT_REVIEW.VERSIONS.PREVIOUS' | translate }}
 
                     </span>
 
@@ -659,7 +659,7 @@
                         *ngIf="!isCurrentVersion(version)"
                         [disabled]="revertingVersionId() !== null"
                         (click)="makeVersionCurrent(version, $event)">
-                        {{ revertingVersionId() === version.id ? 'Restoring…' : 'Make current' }}
+                        {{ (revertingVersionId() === version.id ? 'DOCUMENT_REVIEW.VERSIONS.RESTORING' : 'DOCUMENT_REVIEW.VERSIONS.MAKE_CURRENT') | translate }}
                     </button>
 
                 </div>
@@ -684,11 +684,11 @@
                 <div class="version-detail-item">
 
                     <span class="version-detail-label">
-                        Versioned By
+                        {{ 'DOCUMENT_REVIEW.VERSIONS.VERSIONED_BY' | translate }}
                     </span>
 
                     <strong [attr.data-testid]="'review-version-by-' + version.versionNo">
-                        {{ version.versionedBy || version.filedby || 'Unknown' }}
+                        {{ version.versionedBy || version.filedby || ('DOCUMENT_REVIEW.VERSIONS.UNKNOWN' | translate) }}
                     </strong>
 
                 </div>
@@ -696,14 +696,14 @@
                 <div class="version-detail-item">
 
                     <span class="version-detail-label">
-                        Versioned At
+                        {{ 'DOCUMENT_REVIEW.VERSIONS.VERSIONED_AT' | translate }}
                     </span>
 
                     <strong [attr.data-testid]="'review-version-at-' + version.versionNo">
                         {{
                             version.versionedAt || version.created
                                 ? (version.versionedAt || version.created | date:'dd/MM/yyyy HH:mm')
-                                : 'Unknown'
+                                : ('DOCUMENT_REVIEW.VERSIONS.UNKNOWN' | translate)
                         }}
                     </strong>
 
@@ -712,7 +712,7 @@
                 <div class="version-detail-item">
 
                     <span class="version-detail-label">
-                        File Size
+                        {{ 'DOCUMENT_REVIEW.VERSIONS.FILE_SIZE' | translate }}
                     </span>
 
                     <strong [attr.data-testid]="'review-version-size-' + version.versionNo">
@@ -724,11 +724,11 @@
                 <div class="version-detail-item">
 
                     <span class="version-detail-label">
-                        File Type
+                        {{ 'DOCUMENT_REVIEW.VERSIONS.FILE_TYPE' | translate }}
                     </span>
 
                     <strong [attr.data-testid]="'review-version-type-' + version.versionNo">
-                        {{ version.mimeType || 'Unknown' }}
+                        {{ version.mimeType || ('DOCUMENT_REVIEW.VERSIONS.UNKNOWN' | translate) }}
                     </strong>
 
                 </div>
@@ -736,11 +736,11 @@
                 <div class="version-detail-item">
 
                     <span class="version-detail-label">
-                        Metadata Form
+                        {{ 'DOCUMENT_REVIEW.VERSIONS.METADATA_FORM' | translate }}
                     </span>
 
                     <strong [attr.data-testid]="'review-version-form-' + version.versionNo">
-                        {{ version.metadataFormName?.formName || 'Unknown' }}
+                        {{ version.metadataFormName?.formName || ('DOCUMENT_REVIEW.VERSIONS.UNKNOWN' | translate) }}
                     </strong>
 
                 </div>
@@ -748,11 +748,11 @@
                 <div class="version-detail-item">
 
                     <span class="version-detail-label">
-                        AI Indexed
+                        {{ 'DOCUMENT_REVIEW.VERSIONS.AI_INDEXED' | translate }}
                     </span>
 
                     <strong [attr.data-testid]="'review-version-ai-indexed-' + version.versionNo">
-                        {{ version.isAiindex ? 'Yes' : 'No' }}
+                        {{ (version.isAiindex ? 'DOCUMENT_REVIEW.VERSIONS.YES' : 'DOCUMENT_REVIEW.VERSIONS.NO') | translate }}
                     </strong>
 
                 </div>
@@ -784,14 +784,14 @@
 <div class="metadata-body" data-testid="review-history-body" *ngIf="activeTab() === 'history'">
 
     <div class="meta-state-msg" data-testid="review-history-loading" *ngIf="loadingHistory()">
-        Loading history…
+        {{ 'DOCUMENT_REVIEW.HISTORY.LOADING' | translate }}
     </div>
 
     <div *ngFor="let entry of processedLogs()" class="log-entry" data-testid="review-history-entry">
         <div class="log-header">
             <span class="log-timestamp" data-testid="review-history-timestamp">{{ entry.created | date: 'dd/MM/yyyy HH:mm' }}</span>
             <span class="log-user" data-testid="review-history-user">{{ entry.user }}</span>
-            <span [class]="badgeClass(entry.action)" data-testid="review-history-action">{{ badgeLabel(entry.action) }}</span>
+            <span [class]="badgeClass(entry.action)" data-testid="review-history-action">{{ badgeLabel(entry.action) | translate }}</span>
         </div>
         <div class="log-summary" data-testid="review-history-summary">{{ entry.summary }}</div>
         <div class="log-details" data-testid="review-history-details" *ngIf="entry.fields.length > 0">
@@ -802,7 +802,7 @@
     </div>
 
     <div class="meta-state-msg" data-testid="review-history-empty" *ngIf="!loadingHistory() && processedLogs().length === 0">
-        No history for this document yet.
+        {{ 'DOCUMENT_REVIEW.HISTORY.EMPTY' | translate }}
     </div>
 
 </div>
@@ -815,7 +815,7 @@
                 <textarea
                     #commentInput data-testid="review-comments-tab-input"
                     rows="3"
-                    placeholder="e.g. @Maya Chen — confirm invoice total against PO…"
+                    [placeholder]="'DOCUMENT_REVIEW.COMMENTS.PLACEHOLDER' | translate"
                     [(ngModel)]="newCommentText"
                     (input)="onCommentInput($event)"
                     (keydown)="onCommentKeydown($event)"
@@ -840,7 +840,7 @@
                 class="add-comment-btn" data-testid="review-comments-tab-add-btn"
                 [disabled]="!newCommentText.trim()"
                 (click)="addComment()">
-                Add comment
+                {{ 'DOCUMENT_REVIEW.COMMENTS.ADD' | translate }}
             </button>
 
             <div class="comment-list" data-testid="review-comments-tab-list">
@@ -849,7 +849,7 @@
                     <div class="comment-content">
                         <div class="comment-top">
                             <span class="comment-author" [attr.data-testid]="'review-comments-tab-author-' + c.id">{{ c.author }}</span>
-                            <button type="button" class="delete-link" [attr.data-testid]="'review-comments-tab-delete-btn-' + c.id" (click)="deleteComment(c)">Delete</button>
+                            <button type="button" class="delete-link" [attr.data-testid]="'review-comments-tab-delete-btn-' + c.id" (click)="deleteComment(c)">{{ 'COMMON.DELETE' | translate }}</button>
                         </div>
                         <div class="comment-date" [attr.data-testid]="'review-comments-tab-date-' + c.id">{{ formatRelativeTime(c.createdAt) }}</div>
                         <p class="comment-text" [attr.data-testid]="'review-comments-tab-text-' + c.id">{{ c.text }}</p>
@@ -863,7 +863,7 @@
         <!-- FOOTER — only shown on Edit tab -->
         <div class="edit-panel-footer" data-testid="review-edit-footer" *ngIf="activeTab() === 'edit'">
             <button type="button" class="save-btn" data-testid="review-edit-save-btn" [disabled]="savingEdit()" (click)="saveEdit()">
-                {{ savingEdit() ? 'Saving…' : 'Save changes' }}
+                {{ (savingEdit() ? 'DOCUMENT_REVIEW.METADATA.SAVING' : 'DOCUMENT_REVIEW.METADATA.SAVE_CHANGES') | translate }}
             </button>
         </div>
 
@@ -877,10 +877,10 @@
     <section class="comments-popup" data-testid="review-comments-popup" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
         <header class="comments-popup-header">
             <div>
-                <h2 data-testid="review-comments-popup-title">Comments</h2>
-                <p data-testid="review-comments-popup-hint">Type @ to mention a teammate.</p>
+                <h2 data-testid="review-comments-popup-title">{{ 'DOCUMENT_REVIEW.TABS.COMMENTS' | translate }}</h2>
+                <p data-testid="review-comments-popup-hint">{{ 'DOCUMENT_REVIEW.COMMENTS.POPUP_HINT' | translate }}</p>
             </div>
-            <button type="button" class="workflow-close-btn" aria-label="Close" data-testid="review-comments-popup-close-btn" (click)="closeCommentsPopup()"><lucide-icon [img]="XIcon" [size]="16"></lucide-icon></button>
+            <button type="button" class="workflow-close-btn" [attr.aria-label]="'DOCUMENT_REVIEW.CLOSE' | translate" data-testid="review-comments-popup-close-btn" (click)="closeCommentsPopup()"><lucide-icon [img]="XIcon" [size]="16"></lucide-icon></button>
         </header>
 
         <div class="comments-popup-body">
@@ -888,7 +888,7 @@
                 <textarea
                     #popupCommentInput data-testid="review-comments-popup-input"
                     rows="3"
-                    placeholder="Write a comment…"
+                    [placeholder]="'DOCUMENT_REVIEW.COMMENTS.POPUP_PLACEHOLDER' | translate"
                     [(ngModel)]="newCommentText"
                     (input)="onCommentInput($event)"
                     (keydown)="onCommentKeydown($event)"
@@ -908,25 +908,25 @@
             </div>
 
             <button type="button" class="add-comment-btn" data-testid="review-comments-popup-add-btn" [disabled]="!newCommentText.trim()" (click)="addComment()">
-                Add comment
+                {{ 'DOCUMENT_REVIEW.COMMENTS.ADD' | translate }}
             </button>
 
             <div class="comment-list" data-testid="review-comments-popup-list">
-                <div *ngIf="loadingComments()" data-testid="review-comments-popup-loading" class="meta-state-msg">Loading comments…</div>
+                <div *ngIf="loadingComments()" data-testid="review-comments-popup-loading" class="meta-state-msg">{{ 'DOCUMENT_REVIEW.COMMENTS.LOADING' | translate }}</div>
 
                 <div class="comment-item" [attr.data-testid]="'review-comments-popup-item-' + c.id" *ngFor="let c of comments()">
                     <div class="comment-avatar" [attr.data-testid]="'review-comments-popup-avatar-' + c.id" [style.background]="c.color">{{ c.initials }}</div>
                     <div class="comment-content">
                         <div class="comment-top">
                             <span class="comment-author" [attr.data-testid]="'review-comments-popup-author-' + c.id">{{ c.author }}</span>
-                            <button type="button" class="delete-link" [attr.data-testid]="'review-comments-popup-delete-btn-' + c.id" (click)="deleteComment(c)">Delete</button>
+                            <button type="button" class="delete-link" [attr.data-testid]="'review-comments-popup-delete-btn-' + c.id" (click)="deleteComment(c)">{{ 'COMMON.DELETE' | translate }}</button>
                         </div>
                         <div class="comment-date" [attr.data-testid]="'review-comments-popup-date-' + c.id">{{ formatRelativeTime(c.createdAt) }}</div>
                         <p class="comment-text" [attr.data-testid]="'review-comments-popup-text-' + c.id">{{ c.text }}</p>
                     </div>
                 </div>
 
-                <div class="meta-state-msg" data-testid="review-comments-popup-empty" *ngIf="!loadingComments() && comments().length === 0">No comments yet.</div>
+                <div class="meta-state-msg" data-testid="review-comments-popup-empty" *ngIf="!loadingComments() && comments().length === 0">{{ 'DOCUMENT_REVIEW.COMMENTS.EMPTY' | translate }}</div>
             </div>
         </div>
     </section>
@@ -940,17 +940,17 @@
     <section class="workflow-modal restore-version-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
         <div class="workflow-modal-header">
             <div>
-                <span class="workflow-modal-eyebrow">DOCUMENT VERSIONING</span>
-                <h2>Make this version current?</h2>
-                <p>Version {{ restoreVersion.versionNo }} ({{ restoreVersion.filename }}) will be copied into a new version. Your current version will stay in the history.</p>
+                <span class="workflow-modal-eyebrow">{{ 'DOCUMENT_REVIEW.RESTORE.EYEBROW' | translate }}</span>
+                <h2>{{ 'DOCUMENT_REVIEW.RESTORE.TITLE' | translate }}</h2>
+                <p>{{ 'DOCUMENT_REVIEW.RESTORE.TEXT' | translate: { no: restoreVersion.versionNo, filename: restoreVersion.filename } }}</p>
             </div>
-            <button type="button" class="workflow-modal-close" aria-label="Close" (click)="cancelRestoreVersion()">
+            <button type="button" class="workflow-modal-close" [attr.aria-label]="'DOCUMENT_REVIEW.CLOSE' | translate" (click)="cancelRestoreVersion()">
                 <lucide-icon [img]="XIcon" [size]="18"></lucide-icon>
             </button>
         </div>
         <div class="workflow-modal-footer">
-            <button type="button" class="workflow-cancel-btn" (click)="cancelRestoreVersion()">Cancel</button>
-            <button type="button" class="workflow-create-btn" (click)="confirmRestoreVersion()">Make current</button>
+            <button type="button" class="workflow-cancel-btn" (click)="cancelRestoreVersion()">{{ 'COMMON.CANCEL' | translate }}</button>
+            <button type="button" class="workflow-create-btn" (click)="confirmRestoreVersion()">{{ 'DOCUMENT_REVIEW.VERSIONS.MAKE_CURRENT' | translate }}</button>
         </div>
     </section>
 </div>
@@ -971,10 +971,10 @@
                     DOCUMENT MANAGEMENT
                 </span>
 
-                <h2 data-testid="review-versioning-title">Add Versioning</h2>
+                <h2 data-testid="review-versioning-title">{{ 'DOCUMENT_REVIEW.ADD_VERSIONING' | translate }}</h2>
 
                 <p>
-                    Upload a new version of the selected document.
+                    {{ 'DOCUMENT_REVIEW.VERSIONING.SUBTITLE' | translate }}
                 </p>
             </div>
 
@@ -993,10 +993,10 @@
             <div class="versioning-metadata-fields">
 
                 <div class="versioning-field">
-                    <label>Document Metadata</label>
+                    <label>{{ 'DOCUMENT_REVIEW.VERSIONING.METADATA_TITLE' | translate }}</label>
 
                     <small>
-                        Enter the metadata for this new document version.
+                        {{ 'DOCUMENT_REVIEW.VERSIONING.METADATA_HINT' | translate }}
                     </small>
                 </div>
 
@@ -1004,14 +1004,14 @@
                     class="meta-state-msg" data-testid="review-versioning-fields-loading"
                     *ngIf="versioningLoadingFields()">
 
-                    Loading metadata fields...
+                    {{ 'DOCUMENT_REVIEW.VERSIONING.LOADING_FIELDS' | translate }}
                 </div>
 
                 <div
                     class="meta-state-msg" data-testid="review-versioning-fields-empty"
                     *ngIf="!versioningLoadingFields() && versioningFields().length === 0">
 
-                    No metadata fields found for this document type.
+                    {{ 'DOCUMENT_REVIEW.METADATA.NO_FIELDS' | translate }}
                 </div>
 
                 <div
@@ -1065,7 +1065,7 @@
 
                             <input
                                 type="text" [attr.data-testid]="'review-versioning-' + field.fieldName + '-input'"
-                                [placeholder]="'Search ' + field.label.toLowerCase() + '...'"
+                                [placeholder]="'DOCUMENT_REVIEW.METADATA.SEARCH_FIELD' | translate: { field: field.label.toLowerCase() }"
                                 [ngModel]="getVersioningValue(field.fieldName)"
                                 (input)="filterVersioningOptions(field, $event)"
                                 (focus)="versioningActiveField.set(field.fieldName)"
@@ -1090,7 +1090,7 @@
                                     class="autocomplete-empty" [attr.data-testid]="'review-versioning-' + field.fieldName + '-no-results'"
                                     *ngIf="getFilteredVersioningOptions(field).length === 0">
 
-                                    No results found
+                                    {{ 'DOCUMENT_REVIEW.METADATA.NO_RESULTS' | translate }}
 
                                 </div>
 
@@ -1148,7 +1148,7 @@
             <!-- FILE UPLOAD -->
             <div class="versioning-field">
 
-                <label>Select New Document <span class="required">*</span></label>
+                <label>{{ 'DOCUMENT_REVIEW.VERSIONING.SELECT_FILE' | translate }} <span class="required">*</span></label>
 
                 <label class="versioning-file-upload" data-testid="review-versioning-file-upload">
 
@@ -1164,11 +1164,11 @@
                     </lucide-icon>
 
                     <strong data-testid="review-versioning-file-name">
-                        {{ versioningFile()?.name || 'Choose a document' }}
+                        {{ versioningFile()?.name || ('DOCUMENT_REVIEW.VERSIONING.CHOOSE_FILE' | translate) }}
                     </strong>
 
                     <small>
-                        Click to browse your files
+                        {{ 'DOCUMENT_REVIEW.VERSIONING.BROWSE_FILES' | translate }}
                     </small>
 
                 </label>
@@ -1181,7 +1181,7 @@
                         type="button" data-testid="review-versioning-file-remove-btn"
                         (click)="versioningFile.set(null)"
                         [disabled]="versioningLoading()">
-                        Remove
+                        {{ 'DOCUMENT_REVIEW.VERSIONING.REMOVE' | translate }}
                     </button>
 
                 </div>
@@ -1208,7 +1208,7 @@
                 [disabled]="versioningLoading()"
                 (click)="closeVersioningPopup()">
 
-                Cancel
+                {{ 'COMMON.CANCEL' | translate }}
 
             </button>
 
@@ -1224,9 +1224,7 @@
                 (click)="uploadNewVersion()">
 
                 {{
-                    versioningLoading()
-                        ? 'Uploading...'
-                        : 'Upload Version'
+                    (versioningLoading() ? 'DOCUMENT_REVIEW.VERSIONING.UPLOADING' : 'DOCUMENT_REVIEW.VERSIONING.UPLOAD') | translate
                 }}
 
             </button>
@@ -1256,7 +1254,7 @@
                             type="button"
                             class="review-workflow-back" data-testid="review-workflow-view-back-btn"
                             (click)="backToWorkflowList()">
-                            Back to workflows
+                            {{ 'DOCUMENT_REVIEW.WORKFLOW_VIEW.BACK' | translate }}
                         </button>
 
                         <lucide-icon
@@ -1268,47 +1266,47 @@
                     </ng-container>
 
                     <span class="review-workflow-eyebrow">
-                        WORKFLOW
+                        {{ 'DOCUMENT_REVIEW.WORKFLOW_VIEW.EYEBROW' | translate }}
                     </span>
 
                 </div>
-                <span *ngIf="!selectedWorkflow()" class="review-workflow-eyebrow">WORKFLOWS</span>
+                <span *ngIf="!selectedWorkflow()" class="review-workflow-eyebrow">{{ 'DOCUMENT_REVIEW.WORKFLOW_VIEW.EYEBROW_LIST' | translate }}</span>
                 <div class="review-workflow-title-row">
                     <span class="review-workflow-title-icon"><lucide-icon [img]="FileText" [size]="21"></lucide-icon></span>
                     <div>
-                        <h2 data-testid="review-workflow-view-title">{{ selectedWorkflowDefinition()?.description || selectedWorkflow()?.workflowDesc || selectedWorkflow()?.workflowName || 'Document workflows' }}</h2>
-                        <p data-testid="review-workflow-view-subtitle">Document #{{ selectedWorkflow()?.businessKey || activeRecord()?.id }}</p>
+                        <h2 data-testid="review-workflow-view-title">{{ selectedWorkflowDefinition()?.description || selectedWorkflow()?.workflowDesc || selectedWorkflow()?.workflowName || ('DOCUMENT_REVIEW.WORKFLOW_VIEW.DEFAULT_TITLE' | translate) }}</h2>
+                        <p data-testid="review-workflow-view-subtitle">{{ 'DOCUMENT_REVIEW.WORKFLOW_VIEW.DOCUMENT_NUMBER' | translate: { id: selectedWorkflow()?.businessKey || activeRecord()?.id } }}</p>
                     </div>
                 </div>
             </div>
-            <button type="button" class="review-workflow-close" data-testid="review-workflow-view-close-btn" aria-label="Close workflows" (click)="closeWorkflowView()">×</button>
+            <button type="button" class="review-workflow-close" data-testid="review-workflow-view-close-btn" [attr.aria-label]="'DOCUMENT_REVIEW.WORKFLOW_VIEW.CLOSE' | translate" (click)="closeWorkflowView()">×</button>
         </header>
 
-        <div *ngIf="workflowViewLoading()" class="review-workflow-state" data-testid="review-workflow-view-loading">Loading workflow...</div>
+        <div *ngIf="workflowViewLoading()" class="review-workflow-state" data-testid="review-workflow-view-loading">{{ 'DOCUMENT_REVIEW.WORKFLOW_VIEW.LOADING' | translate }}</div>
         <div *ngIf="!workflowViewLoading() && workflowViewError()" class="review-workflow-error" data-testid="review-workflow-view-error">{{ workflowViewError() }}</div>
 
         <div *ngIf="!workflowViewLoading() && !workflowViewError() && !selectedWorkflow() && workflowList().length > 1" class="review-workflow-list" data-testid="review-workflow-list">
-            <p data-testid="review-workflow-list-message">{{ workflowList().length }} workflows found. Select a workflow to see its steps and tasks.</p>
+            <p data-testid="review-workflow-list-message">{{ 'DOCUMENT_REVIEW.WORKFLOW_VIEW.FOUND' | translate: { count: workflowList().length } }}</p>
             <button type="button" class="review-workflow-card" [attr.data-testid]="'review-workflow-card-' + workflow.workflowId" *ngFor="let workflow of workflowList()" (click)="selectWorkflowForReview(workflow)">
                 <span class="review-workflow-card-icon"><lucide-icon [img]="Workflow" [size]="20"></lucide-icon></span>
-                <span class="review-workflow-card-main"><strong [attr.data-testid]="'review-workflow-card-title-' + workflow.workflowId">{{ workflow.workflowDesc || workflow.workflowName }}</strong><small>Workflow ID: {{ workflow.workflowId }}</small></span>
-                <span class="review-workflow-card-meta"><small>Status</small><strong [attr.data-testid]="'review-workflow-card-status-' + workflow.workflowId">{{ workflow.status || 'UNKNOWN' }}</strong></span>
-                <span class="review-workflow-card-meta"><small>Current step</small><strong [attr.data-testid]="'review-workflow-card-step-' + workflow.workflowId">{{ workflow.currentNode || '—' }}</strong></span>
-                <span class="review-workflow-card-meta"><small>Created</small><strong [attr.data-testid]="'review-workflow-card-created-' + workflow.workflowId">{{ workflow.createdAt | date:'dd/MM/yyyy HH:mm' }}</strong></span>
+                <span class="review-workflow-card-main"><strong [attr.data-testid]="'review-workflow-card-title-' + workflow.workflowId">{{ workflow.workflowDesc || workflow.workflowName }}</strong><small>{{ 'DOCUMENT_REVIEW.WORKFLOW_VIEW.WORKFLOW_ID' | translate: { id: workflow.workflowId } }}</small></span>
+                <span class="review-workflow-card-meta"><small>{{ 'DOCUMENT_REVIEW.WORKFLOW_VIEW.STATUS' | translate }}</small><strong [attr.data-testid]="'review-workflow-card-status-' + workflow.workflowId">{{ workflow.status || ('DOCUMENT_REVIEW.WORKFLOW_VIEW.UNKNOWN' | translate) }}</strong></span>
+                <span class="review-workflow-card-meta"><small>{{ 'DOCUMENT_REVIEW.WORKFLOW_VIEW.CURRENT_STEP' | translate }}</small><strong [attr.data-testid]="'review-workflow-card-step-' + workflow.workflowId">{{ workflow.currentNode || '—' }}</strong></span>
+                <span class="review-workflow-card-meta"><small>{{ 'DOCUMENT_REVIEW.WORKFLOW_VIEW.CREATED' | translate }}</small><strong [attr.data-testid]="'review-workflow-card-created-' + workflow.workflowId">{{ workflow.createdAt | date:'dd/MM/yyyy HH:mm' }}</strong></span>
                 <span class="review-workflow-card-arrow">→</span>
             </button>
         </div>
 
         <div *ngIf="!workflowViewLoading() && !workflowViewError() && selectedWorkflow() as workflow" class="review-workflow-detail" data-testid="review-workflow-detail">
             <div class="review-workflow-summary">
-                <div><span class="review-workflow-summary-icon status-icon"><lucide-icon [img]="Clock" [size]="20"></lucide-icon></span><span class="summary-copy"><small>Status</small><strong class="summary-status-value" data-testid="review-workflow-status">{{ workflow.status || 'UNKNOWN' }}</strong></span></div>
-                <div><span class="review-workflow-summary-icon user-icon"><lucide-icon [img]="User" [size]="19"></lucide-icon></span><span class="summary-copy"><small>Current step</small><strong data-testid="review-workflow-current-step">{{ workflow.currentNode || '—' }}</strong></span></div>
-                <div><span class="review-workflow-summary-icon key-icon"><lucide-icon [img]="KeyRound" [size]="19"></lucide-icon></span><span class="summary-copy"><small>Business key</small><strong data-testid="review-workflow-business-key">{{ workflow.businessKey }}</strong></span></div>
-                <div><span class="review-workflow-summary-icon version-icon"><lucide-icon [img]="Tag" [size]="18"></lucide-icon></span><span class="summary-copy"><small>Version</small><strong data-testid="review-workflow-version">{{ workflow.version }}</strong></span></div>
+                <div><span class="review-workflow-summary-icon status-icon"><lucide-icon [img]="Clock" [size]="20"></lucide-icon></span><span class="summary-copy"><small>{{ 'DOCUMENT_REVIEW.WORKFLOW_VIEW.STATUS' | translate }}</small><strong class="summary-status-value" data-testid="review-workflow-status">{{ workflow.status || ('DOCUMENT_REVIEW.WORKFLOW_VIEW.UNKNOWN' | translate) }}</strong></span></div>
+                <div><span class="review-workflow-summary-icon user-icon"><lucide-icon [img]="User" [size]="19"></lucide-icon></span><span class="summary-copy"><small>{{ 'DOCUMENT_REVIEW.WORKFLOW_VIEW.CURRENT_STEP' | translate }}</small><strong data-testid="review-workflow-current-step">{{ workflow.currentNode || '—' }}</strong></span></div>
+                <div><span class="review-workflow-summary-icon key-icon"><lucide-icon [img]="KeyRound" [size]="19"></lucide-icon></span><span class="summary-copy"><small>{{ 'DOCUMENT_REVIEW.WORKFLOW_VIEW.BUSINESS_KEY' | translate }}</small><strong data-testid="review-workflow-business-key">{{ workflow.businessKey }}</strong></span></div>
+                <div><span class="review-workflow-summary-icon version-icon"><lucide-icon [img]="Tag" [size]="18"></lucide-icon></span><span class="summary-copy"><small>{{ 'DOCUMENT_REVIEW.WORKFLOW_VIEW.VERSION' | translate }}</small><strong data-testid="review-workflow-version">{{ workflow.version }}</strong></span></div>
             </div>
 
             <section *ngIf="selectedWorkflowDefinition()?.nodes?.length" class="review-workflow-diagram-section" data-testid="review-workflow-diagram-section">
-                <h3>Workflow</h3>
+                <h3>{{ 'DOCUMENT_REVIEW.WORKFLOW_VIEW.WORKFLOW' | translate }}</h3>
                 <div class="review-workflow-diagram-scroll">
                     <div class="review-workflow-diagram">
                         <app-workflow-diagram data-testid="review-workflow-diagram" [definition]="selectedWorkflowDefinition()" [workflow]="workflow"></app-workflow-diagram>
@@ -1337,13 +1335,13 @@
 
             <div>
                 <span class="workflow-modal-eyebrow">
-                    DOCUMENT WORKFLOW
+                    {{ 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.EYEBROW' | translate }}
                 </span>
 
-                <h2 data-testid="review-add-workflow-title">Add Workflow</h2>
+                <h2 data-testid="review-add-workflow-title">{{ 'DOCUMENT_REVIEW.ADD_WORKFLOW' | translate }}</h2>
 
                 <p>
-                    Select one or more approvers for sequential approval.
+                    {{ 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.SUBTITLE' | translate }}
                 </p>
             </div>
 
@@ -1366,7 +1364,7 @@
         <!-- LEFT: WORKFLOW TYPE -->
         <div class="workflow-modal-section workflow-type-section">
 
-            <label>Workflow Type</label>
+            <label>{{ 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.TYPE' | translate }}</label>
 
             <div class="workflow-type-options">
 
@@ -1378,11 +1376,10 @@
                     (click)="workflowType.set('SERIAL_APPROVAL_DYNAMIC')">
 
                     <div>
-                        <strong>Serial Approval</strong>
+                        <strong>{{ 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.SERIAL' | translate }}</strong>
 
                         <span>
-                            Approvers review one at a time in the order listed below.
-                            A rejection ends the workflow.
+                            {{ 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.SERIAL_HINT' | translate }}
                         </span>
                     </div>
 
@@ -1403,10 +1400,10 @@
                     (click)="workflowType.set('PARALLEL_APPROVAL_DYNAMIC')">
 
                     <div>
-                        <strong>Parallel Approval</strong>
+                        <strong>{{ 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.PARALLEL' | translate }}</strong>
 
                         <span>
-                            All selected approvers will approve at the same time.
+                            {{ 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.PARALLEL_HINT' | translate }}
                         </span>
                     </div>
 
@@ -1425,22 +1422,22 @@
         <!-- RIGHT: APPROVERS -->
         <div class="workflow-modal-section workflow-approvers-section">
 
-                <label>Approvers</label>
+                <label>{{ 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.APPROVERS' | translate }}</label>
 
                 <p class="workflow-help" data-testid="review-add-workflow-help-serial" *ngIf="workflowType() === 'SERIAL_APPROVAL_DYNAMIC'">
-                    Add one or more approvers. They will approve in the order listed below.
+                    {{ 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.APPROVERS_SERIAL_HINT' | translate }}
                 </p>
 
                 <p class="workflow-help" data-testid="review-add-workflow-help-parallel" *ngIf="workflowType() === 'PARALLEL_APPROVAL_DYNAMIC'">
-                    Add one or more approvers. All selected approvers will review the document at the same time.
+                    {{ 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.APPROVERS_PARALLEL_HINT' | translate }}
                 </p>
 
                 <div
                     class="workflow-users-loading" data-testid="review-add-workflow-users-loading"
                     *ngIf="workflowApproverPermissionsLoading()"
-                    title="Loading users with read access">
+                    [title]="'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.LOADING_USERS' | translate">
                         <p class="workflow-help">
-                                    Loading users with read access
+                                    {{ 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.LOADING_USERS' | translate }}
                          </p>
                     <span class="workflow-loading-spinner"></span>
 
@@ -1453,7 +1450,7 @@
                             [class.active]="workflowApproverSource() === 'USER'"
                             (click)="workflowApproverSource.set('USER')">
 
-                            Individual Users
+                            {{ 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.INDIVIDUAL_USERS' | translate }}
 
                         </button>
 
@@ -1462,7 +1459,7 @@
                             [class.active]="workflowApproverSource() === 'GROUP'"
                             (click)="workflowApproverSource.set('GROUP')">
 
-                            Workflow Groups
+                            {{ 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.WORKFLOW_GROUPS' | translate }}
 
                         </button>
 
@@ -1482,7 +1479,7 @@
                                 [ngModel]="selectedWorkflowGroupId()"
                                 (ngModelChange)="selectedWorkflowGroupId.set($event)">
 
-                                <option value="">Select a group...</option>
+                                <option value="">{{ 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.SELECT_GROUP' | translate }}</option>
 
                                 <option
                                     *ngFor="let group of filteredWorkflowGroups()"
@@ -1499,7 +1496,7 @@
                                 class="workflow-group-empty" data-testid="review-add-workflow-group-empty"
                                 *ngIf="filteredWorkflowGroups().length === 0">
 
-                                No matching workflow groups found.
+                                {{ 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.NO_GROUPS' | translate }}
 
                             </div>
 
@@ -1519,9 +1516,7 @@
                             (click)="addWorkflowGroupApprovers()">
 
                             {{
-                                workflowGroupMembersLoading()
-                                    ? 'Adding members...'
-                                    : 'Add Group Approvers'
+                                (workflowGroupMembersLoading() ? 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.ADDING_MEMBERS' : 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.ADD_GROUP_APPROVERS') | translate
                             }}
 
                         </button>
@@ -1544,7 +1539,7 @@
 
                     <input
                         type="text" data-testid="review-add-workflow-approver-input"
-                        placeholder="Type @ to select an approver..."
+                        [placeholder]="'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.APPROVER_PLACEHOLDER' | translate"
                         [value]="workflowApproverText()"
                         (input)="onWorkflowApproverInput($event)"
                         (keydown)="onWorkflowApproverKeydown($event)"
@@ -1651,7 +1646,7 @@
                 class="workflow-cancel-btn" data-testid="review-add-workflow-cancel-btn"
                 (click)="closeWorkflowAction()">
 
-                Cancel
+                {{ 'COMMON.CANCEL' | translate }}
 
             </button>
 
@@ -1661,7 +1656,7 @@
                 [disabled]="workflowApprovers().length < 1 || workflowLoading()"
                 (click)="createWorkflowFromDocument()">
 
-                {{ workflowLoading() ? 'Adding…' : 'Add Workflow' }}
+                {{ (workflowLoading() ? 'DOCUMENT_REVIEW.ADD_WORKFLOW_FORM.ADDING' : 'DOCUMENT_REVIEW.ADD_WORKFLOW') | translate }}
 
             </button>
 

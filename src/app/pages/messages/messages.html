@@ -2,35 +2,35 @@
 
   <div class="messages-header" data-testid="messages-header">
     <div>
-      <h2 data-testid="messages-title">Messages</h2>
-      <p class="subtitle" data-testid="messages-subtitle">Mentions and self-reminders. Archive to park; mark unread to put back in the queue.</p>
+      <h2 data-testid="messages-title">{{ 'MESSAGES.TITLE' | translate }}</h2>
+      <p class="subtitle" data-testid="messages-subtitle">{{ 'MESSAGES.SUBTITLE' | translate }}</p>
     </div>
 
     <div class="header-status" data-testid="messages-header-status">
       @if (activeTab() === 'inbox') {
         @if (unreadCount() > 0) {
-          <span class="status-text unread" data-testid="messages-status-unread">{{ unreadCount() }} unread</span>
+          <span class="status-text unread" data-testid="messages-status-unread">{{ 'MESSAGES.UNREAD_COUNT' | translate: { count: unreadCount() } }}</span>
         } @else {
           <span class="status-text clear" data-testid="messages-status-clear">
             <lucide-icon [img]="CheckCheck" [size]="14"></lucide-icon>
-            Inbox clear
+            {{ 'MESSAGES.INBOX_CLEAR' | translate }}
           </span>
         }
       } @else {
-        <span class="status-text" data-testid="messages-status-archived">{{ archivedCount() }} archived</span>
+        <span class="status-text" data-testid="messages-status-archived">{{ 'MESSAGES.ARCHIVED_COUNT' | translate: { count: archivedCount() } }}</span>
       }
     </div>
   </div>
 
   <div class="tab-toggle" data-testid="messages-tabs">
     <button type="button" data-testid="messages-inbox-tab" [class.tab-active]="activeTab() === 'inbox'" (click)="setTab('inbox')">
-      Inbox
+      {{ 'MESSAGES.TABS.INBOX' | translate }}
       @if (unreadCount() > 0) {
         <span class="tab-badge badge-unread" data-testid="messages-inbox-tab-badge">{{ unreadCount() }}</span>
       }
     </button>
     <button type="button" data-testid="messages-archive-tab" [class.tab-active]="activeTab() === 'archive'" (click)="setTab('archive')">
-      Archive
+      {{ 'MESSAGES.TABS.ARCHIVE' | translate }}
       @if (archivedCount() > 0) {
         <span class="tab-badge badge-archived" data-testid="messages-archive-tab-badge">{{ archivedCount() }}</span>
       }
@@ -42,8 +42,8 @@
     @if (inboxMessages().length === 0) {
       <div class="empty-card" data-testid="messages-inbox-empty">
         <lucide-icon [img]="Bell" [size]="28" class="empty-icon" data-testid="messages-inbox-empty-icon"></lucide-icon>
-        <h3 data-testid="messages-inbox-empty-title">Inbox is empty</h3>
-        <p data-testid="messages-inbox-empty-message">Mentions from teammates — or @yourself on a comment — show up here.</p>
+        <h3 data-testid="messages-inbox-empty-title">{{ 'MESSAGES.INBOX_EMPTY.TITLE' | translate }}</h3>
+        <p data-testid="messages-inbox-empty-message">{{ 'MESSAGES.INBOX_EMPTY.TEXT' | translate }}</p>
       </div>
     } @else {
       <div class="message-list" data-testid="messages-inbox-list">
@@ -57,35 +57,35 @@
               <div class="message-title-row" [attr.data-testid]="'messages-inbox-title-row-' + msg.id">
                 <h3 [attr.data-testid]="'messages-inbox-title-' + msg.id">{{ msg.title }}</h3>
                 @if (msg.isReminder) {
-                  <span class="reminder-pill" [attr.data-testid]="'messages-inbox-reminder-pill-' + msg.id">Reminder</span>
+                  <span class="reminder-pill" [attr.data-testid]="'messages-inbox-reminder-pill-' + msg.id">{{ 'MESSAGES.REMINDER' | translate }}</span>
                 }
                 @if (msg.isNew) {
-                  <span class="new-pill" [attr.data-testid]="'messages-inbox-new-pill-' + msg.id">New</span>
+                  <span class="new-pill" [attr.data-testid]="'messages-inbox-new-pill-' + msg.id">{{ 'MESSAGES.NEW' | translate }}</span>
                 }
               </div>
               <p class="message-meta" [attr.data-testid]="'messages-inbox-meta-' + msg.id">
                 @if (msg.isReminder) {
-                  Reminder you set
+                  {{ 'MESSAGES.REMINDER_YOU_SET' | translate }}
                 } @else {
-                  {{ msg.author }} mentioned you
+                  {{ 'MESSAGES.MENTIONED_YOU' | translate: { author: msg.author } }}
                 }
                 · {{ msg.timestamp }}
               </p>
               <p class="message-text" [attr.data-testid]="'messages-inbox-text-' + msg.id">{{ msg.body }}</p>
 
               <div class="message-actions" [attr.data-testid]="'messages-inbox-actions-' + msg.id">
-                <a class="open-record-link" [attr.data-testid]="'messages-inbox-open-link-' + msg.id" (click)="$event.stopPropagation(); openRecord(msg)">Open record →</a>
+                <a class="open-record-link" [attr.data-testid]="'messages-inbox-open-link-' + msg.id" (click)="$event.stopPropagation(); openRecord(msg)">{{ 'MESSAGES.OPEN_RECORD' | translate }} →</a>
 
                 @if (!msg.isNew) {
                   <button type="button" class="action-btn" [attr.data-testid]="'messages-mark-unread-btn-' + msg.id" (click)="$event.stopPropagation(); markUnread(msg.id)">
                     <lucide-icon [img]="Mail" [size]="15"></lucide-icon>
-                    Mark unread
+                    {{ 'MESSAGES.ACTIONS.MARK_UNREAD' | translate }}
                   </button>
                 }
 
                 <button type="button" class="action-btn" [attr.data-testid]="'messages-archive-btn-' + msg.id" (click)="$event.stopPropagation(); archiveMessage(msg.id)">
                   <lucide-icon [img]="Archive" [size]="15"></lucide-icon>
-                  Archive
+                  {{ 'MESSAGES.ACTIONS.ARCHIVE' | translate }}
                 </button>
               </div>
             </div>
@@ -100,8 +100,8 @@
     @if (archivedMessages().length === 0) {
       <div class="empty-card" data-testid="messages-archive-empty">
         <lucide-icon [img]="Archive" [size]="28" class="empty-icon" data-testid="messages-archive-empty-icon"></lucide-icon>
-        <h3 data-testid="messages-archive-empty-title">Nothing archived</h3>
-        <p data-testid="messages-archive-empty-message">Park messages you don't need in the queue. Restore or mark unread to bring them back.</p>
+        <h3 data-testid="messages-archive-empty-title">{{ 'MESSAGES.ARCHIVE_EMPTY.TITLE' | translate }}</h3>
+        <p data-testid="messages-archive-empty-message">{{ 'MESSAGES.ARCHIVE_EMPTY.TEXT' | translate }}</p>
       </div>
     } @else {
       <div class="message-list" data-testid="messages-archive-list">
@@ -115,33 +115,33 @@
               <div class="message-title-row" [attr.data-testid]="'messages-archive-title-row-' + msg.id">
                 <h3 [attr.data-testid]="'messages-archive-title-' + msg.id">{{ msg.title }}</h3>
                 @if (msg.isReminder) {
-                  <span class="reminder-pill" [attr.data-testid]="'messages-archive-reminder-pill-' + msg.id">Reminder</span>
+                  <span class="reminder-pill" [attr.data-testid]="'messages-archive-reminder-pill-' + msg.id">{{ 'MESSAGES.REMINDER' | translate }}</span>
                 }
                 @if (msg.isNew) {
-                  <span class="new-pill" [attr.data-testid]="'messages-archive-new-pill-' + msg.id">New</span>
+                  <span class="new-pill" [attr.data-testid]="'messages-archive-new-pill-' + msg.id">{{ 'MESSAGES.NEW' | translate }}</span>
                 }
               </div>
               <p class="message-meta" [attr.data-testid]="'messages-archive-meta-' + msg.id">
                 @if (msg.isReminder) {
-                  Reminder you set
+                  {{ 'MESSAGES.REMINDER_YOU_SET' | translate }}
                 } @else {
-                  {{ msg.author }} mentioned you
+                  {{ 'MESSAGES.MENTIONED_YOU' | translate: { author: msg.author } }}
                 }
                 · {{ msg.timestamp }}
               </p>
               <p class="message-text" [attr.data-testid]="'messages-archive-text-' + msg.id">{{ msg.body }}</p>
 
               <div class="message-actions" [attr.data-testid]="'messages-archive-actions-' + msg.id">
-                <a class="open-record-link" [attr.data-testid]="'messages-archive-open-link-' + msg.id" (click)="$event.stopPropagation(); openRecord(msg)">Open record →</a>
+                <a class="open-record-link" [attr.data-testid]="'messages-archive-open-link-' + msg.id" (click)="$event.stopPropagation(); openRecord(msg)">{{ 'MESSAGES.OPEN_RECORD' | translate }} →</a>
 
                 <button type="button" class="action-btn" [attr.data-testid]="'messages-restore-btn-' + msg.id" (click)="$event.stopPropagation(); restore(msg.id)">
                   <lucide-icon [img]="ArchiveRestore" [size]="15"></lucide-icon>
-                  Restore
+                  {{ 'MESSAGES.ACTIONS.RESTORE' | translate }}
                 </button>
 
                 <button type="button" class="action-btn" [attr.data-testid]="'messages-unread-restore-btn-' + msg.id" (click)="$event.stopPropagation(); unreadAndRestore(msg.id)">
                   <lucide-icon [img]="MailOpen" [size]="15"></lucide-icon>
-                  Unread &amp; restore
+                  {{ 'MESSAGES.ACTIONS.UNREAD_RESTORE' | translate }}
                 </button>
               </div>
             </div>
@@ -152,8 +152,8 @@
   }
 
   <p class="footer-tip" data-testid="messages-footer-tip">
-    Tip: type @ in a document comment to mention someone.
-    <a data-testid="messages-browse-records-link" (click)="browseRecords()">Browse records</a>
+    {{ 'MESSAGES.FOOTER_TIP' | translate }}
+    <a data-testid="messages-browse-records-link" (click)="browseRecords()">{{ 'MESSAGES.BROWSE_RECORDS' | translate }}</a>
   </p>
 
 </div>
