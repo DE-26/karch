@@ -2408,5 +2408,11 @@
       "ENTER_EMAIL": "Bitte geben Sie Ihre E-Mail-Adresse ein.",
       "RESET_SENT": "Wenn {{email}} registriert ist, wurde ein Link zum Zurücksetzen des Passworts an Ihren Posteingang gesendet."
     }
+  },
+  "SIDEBAR": {
+    "LOGO": "Logo",
+    "COLLAPSE": "Seitenleiste einklappen",
+    "EXPAND": "Ausklappen",
+    "CLOSE_MENU": "Menü schließen"
   }
 }

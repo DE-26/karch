@@ -4,25 +4,25 @@
   <div class="sidebar-header" data-testid="sidebar-header">
     <div class="brand">
       <div class="logo-mark" data-testid="sidebar-logo">
-        <img [src]="logoUrl()" alt="Logo" data-testid="sidebar-logo-img">
+        <img [src]="logoUrl()" [alt]="'SIDEBAR.LOGO' | translate" data-testid="sidebar-logo-img">
       </div>
 
     </div>
 
     @if (!compact() && !layout.isCompact()) {
-      <button class="collapse-btn" data-testid="sidebar-collapse-btn" type="button" (click)="toggleCollapse()" data-tooltip="Collapse sidebar">
+      <button class="collapse-btn" data-testid="sidebar-collapse-btn" type="button" (click)="toggleCollapse()" [attr.data-tooltip]="'SIDEBAR.COLLAPSE' | translate">
         <lucide-icon [img]="PanelLeftClose" [size]="18"></lucide-icon>
       </button>
     }
 
-    <button class="drawer-close-btn" data-testid="sidebar-drawer-close-btn" type="button" (click)="layout.closeNav()" aria-label="Close menu">
+    <button class="drawer-close-btn" data-testid="sidebar-drawer-close-btn" type="button" (click)="layout.closeNav()" [attr.aria-label]="'SIDEBAR.CLOSE_MENU' | translate">
       <lucide-icon [img]="X" [size]="20"></lucide-icon>
     </button>
   </div>
 
   @if (compact()) {
     <div class="sidebar-footer" data-testid="sidebar-expand-container">
-      <button class="collapse-btn-mini" data-testid="sidebar-expand-btn" type="button" (click)="toggleCollapse()" data-tooltip="Expand">
+      <button class="collapse-btn-mini" data-testid="sidebar-expand-btn" type="button" (click)="toggleCollapse()" [attr.data-tooltip]="'SIDEBAR.EXPAND' | translate">
         <lucide-icon [img]="PanelLeftOpen" [size]="18"></lucide-icon>
       </button>
     </div>
@@ -37,15 +37,15 @@
         <div class="menu-item reports-menu" [attr.data-testid]="'sidebar-group-' + entry.menuGroup">
           <div class="reports-header" [attr.data-testid]="'sidebar-group-header-' + entry.menuGroup">
             @if (!compact()) {
-              <span [attr.data-testid]="'sidebar-group-label-' + entry.menuGroup">{{ getMenuLabel(entry.menuGroup) }}</span>
+              <span [attr.data-testid]="'sidebar-group-label-' + entry.menuGroup">{{ getMenuLabel(entry) }}</span>
             } @else {
-              <span class="reports-header-mini" [attr.data-testid]="'sidebar-group-label-' + entry.menuGroup">{{ getMenuLabel(entry.menuGroup) }}</span>
+              <span class="reports-header-mini" [attr.data-testid]="'sidebar-group-label-' + entry.menuGroup">{{ getMenuLabel(entry) }}</span>
             }
           </div>
 
           <div class="coded-submenu" [attr.data-testid]="'sidebar-group-submenu-' + entry.menuGroup">
             @if (compact()) {
-              <span class="reports-submenu-mini" [attr.data-testid]="'sidebar-group-submenu-label-' + entry.menuGroup">{{ getMenuLabel(entry.menuGroup) }}</span>
+              <span class="reports-submenu-mini" [attr.data-testid]="'sidebar-group-submenu-label-' + entry.menuGroup">{{ getMenuLabel(entry) }}</span>
             }
 
             @for (subItem of entry.menuItem; track subItem.item) {
@@ -56,9 +56,9 @@
                   routerLinkActive="active"
                   [class.disabled]="isItemDisabled(entry.display, subItem.display)"
                   [attr.aria-disabled]="isItemDisabled(entry.display, subItem.display) ? 'true' : null"
-                  [attr.data-tooltip]="compact() ? getMenuLabel(subItem.item) : null">
+                  [attr.data-tooltip]="compact() ? getMenuLabel(subItem) : null">
                   <lucide-icon [img]="getMenuIcon(subItem.icon)" [size]="18" [attr.data-testid]="'sidebar-nav-icon-' + subItem.item.split('_').join('-')"></lucide-icon>
-                  @if (!compact()) { <span [attr.data-testid]="'sidebar-nav-label-' + subItem.item.split('_').join('-')">{{ getMenuLabel(subItem.item) }}</span> }
+                  @if (!compact()) { <span [attr.data-testid]="'sidebar-nav-label-' + subItem.item.split('_').join('-')">{{ getMenuLabel(subItem) }}</span> }
                 </a>
               }
             }
@@ -74,9 +74,9 @@
             routerLinkActive="active"
             [class.disabled]="isDisabled(entry.display)"
             [attr.aria-disabled]="isDisabled(entry.display) ? 'true' : null"
-            [attr.data-tooltip]="compact() ? getMenuLabel(entry.item) : null">
+            [attr.data-tooltip]="compact() ? getMenuLabel(entry) : null">
             <lucide-icon [img]="getMenuIcon(entry.icon)" [size]="18" [attr.data-testid]="'sidebar-nav-icon-' + entry.item.split('_').join('-')"></lucide-icon>
-            @if (!compact()) { <span [attr.data-testid]="'sidebar-nav-label-' + entry.item.split('_').join('-')">{{ getMenuLabel(entry.item) }}</span> }
+            @if (!compact()) { <span [attr.data-testid]="'sidebar-nav-label-' + entry.item.split('_').join('-')">{{ getMenuLabel(entry) }}</span> }
           </a>
         }
 

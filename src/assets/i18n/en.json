@@ -2408,5 +2408,11 @@
       "ENTER_EMAIL": "Please enter your email address.",
       "RESET_SENT": "If {{email}} is registered, a password reset link has been sent to your inbox."
     }
+  },
+  "SIDEBAR": {
+    "LOGO": "Logo",
+    "COLLAPSE": "Collapse sidebar",
+    "EXPAND": "Expand",
+    "CLOSE_MENU": "Close menu"
   }
 }

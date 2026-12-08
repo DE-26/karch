@@ -27,16 +27,23 @@ import {
   Bookmark
 } from 'lucide-angular';
 import { CoreApiService } from '../../../service/CoreApiService/core-api-service';
+import { TranslateModule } from '@ngx-translate/core';
+import { LanguageService } from '../../core/language.service';
+
+/** Menu label in every language, sent by the backend, e.g. { en: 'My Reports', de: 'Meine Berichte', ... } */
+type MenuLanguageLabels = Record<string, string>;
 
 interface SidebarMenuItem {
   item?: string;
   icon?: string;
   display?: string;
+  language?: MenuLanguageLabels;
 }
 
 interface SidebarMenuGroup {
   menuGroup: string;
   display?: string;
+  language?: MenuLanguageLabels;
   menuItem?: SidebarMenuItem[];
 }
 
@@ -45,13 +52,14 @@ type SidebarMenuEntry = SidebarMenuItem | SidebarMenuGroup;
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, LucideAngularModule],
+  imports: [CommonModule, RouterLink, RouterLinkActive, LucideAngularModule, TranslateModule],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss'
 })
 export class Sidebar implements OnInit {
   readonly layout = inject(LayoutService);
   private readonly router = inject(Router);
+  private readonly lang = inject(LanguageService);
   readonly logoUrl;
   readonly productName;
   readonly tenantName = signal('');
@@ -173,9 +181,22 @@ ngOnInit(): void {
     return 'menuGroup' in entry;
   }
 
-  // my_bookmark -> My Bookmark
-  getMenuLabel(item: string): string {
-    return item
+  /**
+   * The label to show for a menu item or group, in the language the user selected.
+   * 1. the backend label for the selected language  (language.de -> "Meine Berichte")
+   * 2. if that language is missing, the English label (language.en -> "My Reports")
+   * 3. if the backend sent no labels at all, the old way: my_reports -> "My Reports"
+   */
+  getMenuLabel(entry: SidebarMenuEntry): string {
+    const labels = entry.language;
+    const selected = labels?.[this.lang.current]?.trim();
+    if (selected) return selected;
+
+    const english = labels?.['en']?.trim();
+    if (english) return english;
+
+    const name = this.isMenuGroup(entry) ? entry.menuGroup : (entry.item ?? '');
+    return name
       .replace(/_/g, ' ')
       .replace(/\b\w/g, char => char.toUpperCase());
   }
