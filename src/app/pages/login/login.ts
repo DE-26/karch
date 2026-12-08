@@ -2,6 +2,7 @@ import { Component, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LucideAngularModule, Eye, EyeOff } from 'lucide-angular';
 import { AuthService } from '../../../service/auth/auth';
 import { CoreApiService } from '../../../service/CoreApiService/core-api-service';
@@ -10,7 +11,7 @@ import { MentionService } from '../../../service/MentionService/mention-service'
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, LucideAngularModule, TranslateModule],
   templateUrl: './login.html',
   styleUrl: './login.scss'
 })
@@ -35,13 +36,16 @@ export class Login {
   private authService = inject(AuthService);
   private router = inject(Router);
   private mentionService = inject(MentionService);
+  private translate = inject(TranslateService);
 
   email = signal('');
   password = signal('');
   resetEmail = signal('');
   showPassword = signal(false);
   isForgotPasswordOpen = signal(false);
+  // holds a translation KEY (the template translates it with the pipe)
   errorMsg = signal('');
+  // already-translated text (it contains the email address)
   resetMessage = signal('');
   loading = signal(false);
   loadingReset = signal(false);
@@ -66,7 +70,7 @@ export class Login {
     const submittedEmail = this.resetEmail().trim();
 
     if (!submittedEmail) {
-      this.resetMessage.set('Please enter your email address.');
+      this.resetMessage.set(this.translate.instant('LOGIN.MESSAGES.ENTER_EMAIL'));
       return;
     }
 
@@ -74,12 +78,12 @@ export class Login {
     this.resetMessage.set('');
 
     this.loadingReset.set(false);
-    this.resetMessage.set(`If ${submittedEmail} is registered, a password reset link has been sent to your inbox.`);
+    this.resetMessage.set(this.translate.instant('LOGIN.MESSAGES.RESET_SENT', { email: submittedEmail }));
   }
 
   onSubmit() {
     if (!this.email() || !this.password()) {
-      this.errorMsg.set('Please enter both email and password.');
+      this.errorMsg.set('LOGIN.MESSAGES.ENTER_BOTH');
       return;
     }
 
@@ -96,7 +100,7 @@ export class Login {
       },
       error: () => {
         this.loading.set(false);
-        this.errorMsg.set('Invalid email or password.');
+        this.errorMsg.set('LOGIN.MESSAGES.INVALID_CREDENTIALS');
       }
     });
   }

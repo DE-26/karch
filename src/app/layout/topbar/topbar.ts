@@ -12,7 +12,7 @@ import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, Validatio
 import { ToastService } from '../../../service/ToastService/toast-service';
 import { UserService } from '../../../service/UserService/user.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageService, Lang } from '../../core/language.service';
 
  
@@ -49,11 +49,24 @@ export class Topbar implements OnInit {
   private readonly userService = inject(UserService);
   private readonly toastService = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly translate = inject(TranslateService);
   readonly lang = inject(LanguageService);
 
-  onLanguageChange(value: string): void {
-    this.lang.use(value as Lang);
-}
+  readonly languages: { code: Lang; short: string; flag: string; nameKey: string }[] = [
+    { code: 'en', short: 'EN', flag: 'gb', nameKey: 'LANGUAGE.EN' },
+    { code: 'de', short: 'DE', flag: 'de', nameKey: 'LANGUAGE.DE' },
+  ];
+
+  isLangOpen = false;
+
+  get currentLang() {
+    return this.languages.find(l => l.code === this.lang.current) ?? this.languages[0];
+  }
+
+  chooseLanguage(code: Lang): void {
+    this.isLangOpen = false;
+    this.lang.use(code);
+  }
 
   readonly productName = this.coreApiService.brandingProductName;
   readonly logoUrl = this.coreApiService.brandingLogo;
@@ -97,7 +110,7 @@ ngOnInit(): void {
 
   this.searchService.topbarText$
 					.pipe(takeUntilDestroyed(this.destroyRef))
-					.subscribe(value => this.searchText = value); 
+					.subscribe(value => this.searchText = value); 
 
   // Load feature configuration
   
@@ -268,10 +281,11 @@ private getGroqSearchErrorMessage(err: any): string {
     /(exceed|limit|too long|too large|maximum|max(?:imum)? context|length)/.test(text);
 
   if (tokenLimitError || status === 413) {
-    return 'Your smart search is too long for Groq to process. Shorten the search query and try again.';
+    return this.translate.instant('TOPBAR.TOASTS.GROQ_TOO_LONG');
   }
 
-  return parts[0] || 'Groq smart search failed. Please try again.';
+  // parts[0] is the SERVER's message, so it stays as it is
+  return parts[0] || this.translate.instant('TOPBAR.TOASTS.GROQ_FAILED');
 }
  
   private getDeepestRouteTitle(): string {
@@ -346,6 +360,7 @@ onAdvancedClick(): void {
  
   toggleProfileMenu(): void {
     this.isProfileOpen = !this.isProfileOpen;
+    this.isLangOpen = false;
   }
  
   openUserManual(): void {
@@ -401,12 +416,13 @@ onAdvancedClick(): void {
  
     this.userService.validatePassword(this.userName(), newPassword).subscribe({
       next: (errors: string[]) => {
+        // these rule messages come from the SERVER, so they are shown as they are
         this.passwordValidationErrors = errors ?? [];
         this.isPasswordValidated = this.passwordValidationErrors.length === 0;
         this.isValidatingPassword = false;
       },
       error: () => {
-        this.passwordValidationErrors = ['Unable to validate the new password. Please try again.'];
+        this.passwordValidationErrors = [this.translate.instant('TOPBAR.TOASTS.VALIDATE_FAILED')];
         this.isPasswordValidated = false;
         this.isValidatingPassword = false;
       }
@@ -437,13 +453,13 @@ onAdvancedClick(): void {
           this.isChangingPassword = false;
           return;
         }
-        this.toastService.success('Password changed successfully.');
+        this.toastService.success(this.translate.instant('TOPBAR.TOASTS.PASSWORD_CHANGED'));
         this.closeChangePassword();
         this.isChangingPassword = false;
       },
       error: (error) => {
         this.toastService.error(
-          error?.error?.message || 'Unable to change password. Check your current password.'
+          error?.error?.message || this.translate.instant('TOPBAR.TOASTS.CHANGE_FAILED')
         );
         this.isChangingPassword = false;
       }

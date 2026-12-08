@@ -24,7 +24,39 @@
   },
   "TOPBAR": {
     "MESSAGES": "Messages",
-    "SETTINGS": "Settings"
+    "SETTINGS": "Settings",
+    "OPEN_MENU": "Open menu",
+    "OPEN_PROFILE_MENU": "Open profile menu",
+    "MANAGE": "Manage",
+    "CHANGE_PASSWORD": "Change Password",
+    "USER_MANUAL": "User Manual",
+    "SIGN_OUT": "Sign out",
+    "SEARCH_PLACEHOLDER": "Smart Search for records...",
+    "ADVANCED": "Advanced",
+    "AI_DISCLAIMER": "AI can make mistakes. Please review the results before taking action.",
+    "PASSWORD": {
+      "SUBTITLE": "Update the password for your account.",
+      "CURRENT": "Current Password",
+      "CURRENT_PLACEHOLDER": "Enter current password",
+      "CURRENT_REQUIRED": "Current password is required.",
+      "NEW": "New Password",
+      "NEW_PLACEHOLDER": "Enter new password",
+      "NEW_REQUIRED": "New password is required.",
+      "CONFIRM": "Confirm New Password",
+      "CONFIRM_PLACEHOLDER": "Confirm new password",
+      "MISMATCH": "New passwords do not match.",
+      "VALIDATING": "Validating password…",
+      "SAVING": "Saving...",
+      "SHOW": "Show password",
+      "HIDE": "Hide password"
+    },
+    "TOASTS": {
+      "VALIDATE_FAILED": "Unable to validate the new password. Please try again.",
+      "PASSWORD_CHANGED": "Password changed successfully.",
+      "CHANGE_FAILED": "Unable to change password. Check your current password.",
+      "GROQ_TOO_LONG": "Your smart search is too long for Groq to process. Shorten the search query and try again.",
+      "GROQ_FAILED": "Groq smart search failed. Please try again."
+    }
   },
   "DASHBOARD": {
     "TITLE": "Dashboard",
@@ -2360,6 +2392,21 @@
       "IDENTIFY_LATEST_VERSION": "Could not identify the latest document version.",
       "RETRIEVE_LATEST_VERSION": "Unable to retrieve the latest document version.",
       "RETRIEVE_VERSION_INFO": "Unable to retrieve document version information."
+    }
+  },
+  "LOGIN": {
+    "WELCOME": "Welcome to Everstore",
+    "USERNAME": "Username",
+    "PASSWORD": "Password",
+    "PASSWORD_PLACEHOLDER": "Enter your password",
+    "SIGN_IN": "Sign In",
+    "OR": "OR",
+    "SIGN_IN_SSO": "Sign In with SSO",
+    "MESSAGES": {
+      "ENTER_BOTH": "Please enter both email and password.",
+      "INVALID_CREDENTIALS": "Invalid email or password.",
+      "ENTER_EMAIL": "Please enter your email address.",
+      "RESET_SENT": "If {{email}} is registered, a password reset link has been sent to your inbox."
     }
   }
 }

@@ -1,10 +1,10 @@
 <header class="topbar" data-testid="topbar-root">
 
   <div class="topbar-main" data-testid="topbar-main">
-    <button class="menu-btn" data-testid="topbar-menu-btn" type="button" (click)="layout.toggleNav()" aria-label="Open menu">
+    <button class="menu-btn" data-testid="topbar-menu-btn" type="button" (click)="layout.toggleNav()" [attr.aria-label]="'TOPBAR.OPEN_MENU' | translate">
       <lucide-icon [img]="Menu" [size]="26"></lucide-icon>
     </button>
-    <img class="mobile-logo" data-testid="topbar-mobile-logo" [src]="logoUrl()" alt="Logo">
+    <img class="mobile-logo" data-testid="topbar-mobile-logo" [src]="logoUrl()" [alt]="'BRANDING.LOGO_ALT' | translate">
 
   <div class="topbar-actions" data-testid="topbar-actions">
     <button class="icon-btn" type="button" (click)="goToMessages()" data-testid="topbar-messages-btn" [attr.data-tooltip]="'TOPBAR.MESSAGES' | translate">
@@ -25,41 +25,60 @@
        type="button"
        (click)="toggleProfileMenu()"
        [attr.aria-expanded]="isProfileOpen"
-       aria-label="Open profile menu">{{ getUserInitials(userName()) }}</button>
+       [attr.aria-label]="'TOPBAR.OPEN_PROFILE_MENU' | translate">{{ getUserInitials(userName()) }}</button>
       <lucide-icon class="avatar-chevron" data-testid="topbar-avatar-chevron" [img]="ChevronDown" [size]="20" (click)="toggleProfileMenu()"></lucide-icon>
        @if (isProfileOpen) {
         <div class="profile-dropdown" data-testid="topbar-profile-dropdown">
  
           <div class="profile-user-name" data-testid="topbar-profile-user-name">{{ userName() }}</div>
 
-          <div class="profile-section-title" data-testid="topbar-profile-section-title">Manage</div>
+          <div class="profile-section-title" data-testid="topbar-profile-section-title">{{ 'TOPBAR.MANAGE' | translate }}</div>
  
           <button class="profile-menu-item" type="button" data-testid="topbar-change-password-menu-item" (click)="openChangePassword()">
             <lucide-icon [img]="RotateCcwKey" [size]="18"></lucide-icon>
-            <span>Change Password</span>
+            <span>{{ 'TOPBAR.CHANGE_PASSWORD' | translate }}</span>
           </button>
 
           <button class="profile-menu-item" type="button" data-testid="topbar-user-manual-menu-item" (click)="openUserManual()">
             <lucide-icon [img]="BookOpen" [size]="18"></lucide-icon>
-            <span>User Manual</span>
+            <span>{{ 'TOPBAR.USER_MANUAL' | translate }}</span>
           </button>
 
-          <label class="profile-menu-item profile-language-item" data-testid="topbar-language-menu-item" for="topbar-language-select">
-            <lucide-icon [img]="Languages" [size]="18"></lucide-icon>
-            <span>{{ 'LANGUAGE.LABEL' | translate }}</span>
-            <select id="topbar-language-select"
-                    class="lang-select"
-                    data-testid="topbar-language-select"
-                    [value]="lang.current"
-                    (change)="onLanguageChange($any($event.target).value)">
-              <option value="en">{{ 'LANGUAGE.EN' | translate }}</option>
-              <option value="de">{{ 'LANGUAGE.DE' | translate }}</option>
-            </select>
-          </label>
+            <div class="profile-menu-item profile-language-item" data-testid="topbar-language-menu-item">
+              <lucide-icon [img]="Languages" [size]="18"></lucide-icon>
+              <span>{{ 'LANGUAGE.LABEL' | translate }}</span>
+
+              <div class="lang-dropdown">
+                <button type="button" class="lang-trigger" data-testid="topbar-language-select"
+                        [attr.aria-expanded]="isLangOpen"
+                        [attr.aria-label]="currentLang.nameKey | translate"
+                        (click)="isLangOpen = !isLangOpen">
+                  <span>{{ currentLang.short }}</span>
+                  <img class="flag" [src]="'./assets/flags/' + currentLang.flag + '.svg'" alt="">
+                  <lucide-icon [img]="ChevronDown" [size]="14"></lucide-icon>
+                </button>
+
+                @if (isLangOpen) {
+                  <div class="lang-backdrop" (click)="isLangOpen = false"></div>
+                  <ul class="lang-menu" role="listbox">
+                    @for (l of languages; track l.code) {
+                      <li role="option"
+                          [class.active]="l.code === currentLang.code"
+                          [attr.aria-label]="l.nameKey | translate"
+                          [attr.data-testid]="'topbar-language-option-' + l.code"
+                          (click)="chooseLanguage(l.code)">
+                        <span>{{ l.short }}</span>
+                        <img class="flag" [src]="'./assets/flags/' + l.flag + '.svg'" alt="">
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            </div>
 
           <button class="profile-menu-item mobile-only" type="button" data-testid="topbar-mobile-sign-out-menu-item" (click)="isProfileOpen = false; onLogout()">
             <lucide-icon [img]="LogOut" [size]="18"></lucide-icon>
-            <span>Sign out</span>
+            <span>{{ 'TOPBAR.SIGN_OUT' | translate }}</span>
           </button>
         </div>
       }
@@ -67,7 +86,7 @@
       <div class="user-text" data-testid="topbar-user-text">
         <span class="name" data-testid="topbar-user-name">{{ userName() }}</span>
       </div>
-      <button class="logout-btn" type="button" data-testid="topbar-logout-btn" (click)="onLogout()" data-tooltip="Sign out">
+      <button class="logout-btn" type="button" data-testid="topbar-logout-btn" (click)="onLogout()" [attr.data-tooltip]="'TOPBAR.SIGN_OUT' | translate">
         <lucide-icon [img]="LogOut" [size]="16"></lucide-icon>
       </button>
     </div>
@@ -91,7 +110,7 @@
         [value]="searchText"
         (input)="onSearch($event)"
         (keydown)="onSearchKeydown($event)"
-        placeholder="Smart Search for records..."
+        [placeholder]="'TOPBAR.SEARCH_PLACEHOLDER' | translate"
         maxlength="256"
       />
 
@@ -117,13 +136,13 @@
         data-testid="topbar-advanced-search-btn"
         type="button"
         (click)="onAdvancedClick()">
-        Advanced
+        {{ 'TOPBAR.ADVANCED' | translate }}
       </button>
 
     </div>
     <div class="smart-search-disclaimer" data-testid="topbar-search-disclaimer">
       <lucide-icon [img]="Info" [size]="12"></lucide-icon>
-      <span>AI can make mistakes. Please review the results before taking action.</span>
+      <span>{{ 'TOPBAR.AI_DISCLAIMER' | translate }}</span>
     </div>
     </div>
   }
@@ -133,8 +152,8 @@
       <div class="change-password-modal" data-testid="topbar-change-password-modal" (click)="$event.stopPropagation()">
         <div class="change-password-header" data-testid="topbar-change-password-header">
           <div>
-            <h2 data-testid="topbar-change-password-title">Change Password</h2>
-            <p data-testid="topbar-change-password-subtitle">Update the password for your account.</p>
+            <h2 data-testid="topbar-change-password-title">{{ 'TOPBAR.CHANGE_PASSWORD' | translate }}</h2>
+            <p data-testid="topbar-change-password-subtitle">{{ 'TOPBAR.PASSWORD.SUBTITLE' | translate }}</p>
           </div>
         </div>
  
@@ -145,7 +164,7 @@
           (ngSubmit)="changePassword()"
         >
           <div class="change-password-field">
-  <label for="oldPassword" data-testid="topbar-change-password-current-label">Current Password<span class="required-asterisk">*</span></label>
+  <label for="oldPassword" data-testid="topbar-change-password-current-label">{{ 'TOPBAR.PASSWORD.CURRENT' | translate }}<span class="required-asterisk">*</span></label>
   <div class="password-control">
     <input
       id="oldPassword"
@@ -153,24 +172,24 @@
       [type]="showOldPassword ? 'text' : 'password'"
       formControlName="oldPassword"
       autocomplete="current-password"
-      placeholder="Enter current password"
+      [placeholder]="'TOPBAR.PASSWORD.CURRENT_PLACEHOLDER' | translate"
     />
     <button
       type="button"
       (click)="showOldPassword = !showOldPassword"
       data-testid="topbar-change-password-current-toggle-btn"
-      [attr.aria-label]="showOldPassword ? 'Hide password' : 'Show password'"
+      [attr.aria-label]="(showOldPassword ? 'TOPBAR.PASSWORD.HIDE' : 'TOPBAR.PASSWORD.SHOW') | translate"
     >
       <lucide-icon [img]="showOldPassword ? Eye : EyeOff" [size]="17"></lucide-icon>
     </button>
   </div>
   @if (passwordForm.get('oldPassword')?.touched && passwordForm.get('oldPassword')?.hasError('required')) {
-    <span class="password-error" data-testid="topbar-change-password-current-error">Current password is required.</span>
+    <span class="password-error" data-testid="topbar-change-password-current-error">{{ 'TOPBAR.PASSWORD.CURRENT_REQUIRED' | translate }}</span>
   }
 </div>
  
           <div class="change-password-field">
-            <label for="newPassword" data-testid="topbar-change-password-new-label">New Password <span class="required-asterisk">*</span></label>
+            <label for="newPassword" data-testid="topbar-change-password-new-label">{{ 'TOPBAR.PASSWORD.NEW' | translate }} <span class="required-asterisk">*</span></label>
             <div class="password-control">
               <input
                 id="newPassword"
@@ -180,22 +199,22 @@
                 (input)="onNewPasswordInput()"
                 (blur)="validateNewPassword()"
                 autocomplete="new-password"
-                placeholder="Enter new password"
+                [placeholder]="'TOPBAR.PASSWORD.NEW_PLACEHOLDER' | translate"
               />
               <button
                 type="button"
                 (click)="showNewPassword = !showNewPassword"
                 data-testid="topbar-change-password-new-toggle-btn"
-                [attr.aria-label]="showNewPassword ? 'Hide password' : 'Show password'"
+                [attr.aria-label]="(showNewPassword ? 'TOPBAR.PASSWORD.HIDE' : 'TOPBAR.PASSWORD.SHOW') | translate"
               >
                 <lucide-icon [img]="showNewPassword ? Eye : EyeOff" [size]="17"></lucide-icon>
               </button>
             </div>
             @if (passwordForm.get('newPassword')?.touched && passwordForm.get('newPassword')?.hasError('required')) {
-              <span class="password-error" data-testid="topbar-change-password-new-error">New password is required.</span>
+              <span class="password-error" data-testid="topbar-change-password-new-error">{{ 'TOPBAR.PASSWORD.NEW_REQUIRED' | translate }}</span>
             }
             @if (isValidatingPassword) {
-              <span class="password-validation-status" data-testid="topbar-change-password-validating-status">Validating password…</span>
+              <span class="password-validation-status" data-testid="topbar-change-password-validating-status">{{ 'TOPBAR.PASSWORD.VALIDATING' | translate }}</span>
             }
             @if (passwordValidationErrors.length > 0) {
               <div class="password-rules-errors" data-testid="topbar-change-password-rules-errors">
@@ -207,7 +226,7 @@
           </div>
  
           <div class="change-password-field confirm-password-field" data-testid="topbar-change-password-confirm-field">
-            <label for="confirmPassword" data-testid="topbar-change-password-confirm-label">Confirm New Password <span class="required-asterisk">*</span></label>
+            <label for="confirmPassword" data-testid="topbar-change-password-confirm-label">{{ 'TOPBAR.PASSWORD.CONFIRM' | translate }} <span class="required-asterisk">*</span></label>
             <div class="password-control">
               <input
                 id="confirmPassword"
@@ -215,29 +234,29 @@
                 [type]="showConfirmPassword ? 'text' : 'password'"
                 formControlName="confirmPassword"
                 autocomplete="new-password"
-                placeholder="Confirm new password"
+                [placeholder]="'TOPBAR.PASSWORD.CONFIRM_PLACEHOLDER' | translate"
               />
               <button
                 type="button"
                 (click)="showConfirmPassword = !showConfirmPassword"
                 data-testid="topbar-change-password-confirm-toggle-btn"
-                [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'"
+                [attr.aria-label]="(showConfirmPassword ? 'TOPBAR.PASSWORD.HIDE' : 'TOPBAR.PASSWORD.SHOW') | translate"
               >
                 <lucide-icon [img]="showConfirmPassword ? Eye : EyeOff" [size]="17"></lucide-icon>
               </button>
             </div>
             @if (passwordsDoNotMatch) {
-              <span class="password-error" data-testid="topbar-change-password-confirm-error">New passwords do not match.</span>
+              <span class="password-error" data-testid="topbar-change-password-confirm-error">{{ 'TOPBAR.PASSWORD.MISMATCH' | translate }}</span>
             }
           </div>
  
           <div class="change-password-actions" data-testid="topbar-change-password-actions">
             <button type="button" class="btn-cancel" data-testid="topbar-change-password-cancel-btn" (click)="closeChangePassword()">
-              Cancel
+              {{ 'COMMON.CANCEL' | translate }}
             </button>
  
             <button type="submit" class="btn-submit" data-testid="topbar-change-password-submit-btn" [disabled]="!canChangePassword">
-              {{ isChangingPassword ? 'Saving...' : 'Change Password' }}
+              {{ (isChangingPassword ? 'TOPBAR.PASSWORD.SAVING' : 'TOPBAR.CHANGE_PASSWORD') | translate }}
             </button>
           </div>
         </form>

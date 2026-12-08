@@ -2,16 +2,16 @@
   <div class="login-card">
     <div class="brand-panel">
       <div class="logo-tile">
-        <img [src]="logoUrl()" alt="Logo" />
+        <img [src]="logoUrl()" [alt]="'BRANDING.LOGO_ALT' | translate" />
       </div>
     </div>
 
     <div class="form-panel">
-      <h1>Welcome to Everstore</h1>
+      <h1>{{ 'LOGIN.WELCOME' | translate }}</h1>
 
       <form (ngSubmit)="onSubmit()">
         <div class="fields">
-        <label for="email">Username</label>
+        <label for="email">{{ 'LOGIN.USERNAME' | translate }}</label>
         <input
           id="email"
           data-testid="login-username-input"
@@ -21,7 +21,7 @@
           placeholder="you@company.com"
         />
 
-        <label for="password">Password</label>
+        <label for="password">{{ 'LOGIN.PASSWORD' | translate }}</label>
         <div class="password-field">
           <input
             id="password"
@@ -29,7 +29,7 @@
             [type]="showPassword() ? 'text' : 'password'"
             [(ngModel)]="password"
             name="password"
-            placeholder="Enter your password"
+            [placeholder]="'LOGIN.PASSWORD_PLACEHOLDER' | translate"
           />
           <button type="button" class="toggle-eye" data-testid="login-password-toggle-btn" (click)="togglePassword()">
             <lucide-icon [img]="showPassword() ? Eye : EyeOff" [size]="18"></lucide-icon>
@@ -37,16 +37,16 @@
         </div>
 
         @if (errorMsg()) {
-          <p class="error" data-testid="login-error">{{ errorMsg() }}</p>
+          <p class="error" data-testid="login-error">{{ errorMsg() | translate }}</p>
         }
         </div>
 
         <div class="actions">
-        <button type="submit" class="btn-primary" data-testid="login-submit-btn">Sign In</button>
+        <button type="submit" class="btn-primary" data-testid="login-submit-btn">{{ 'LOGIN.SIGN_IN' | translate }}</button>
 
-        <div class="divider"><span>OR</span></div>
+        <div class="divider"><span>{{ 'LOGIN.OR' | translate }}</span></div>
 
-        <button type="button" class="btn-sso" data-testid="login-sso-btn" (click)="onSSO()" [disabled]="true">Sign In with SSO</button>
+        <button type="button" class="btn-sso" data-testid="login-sso-btn" (click)="onSSO()" [disabled]="true">{{ 'LOGIN.SIGN_IN_SSO' | translate }}</button>
         </div>
       </form>
     </div>

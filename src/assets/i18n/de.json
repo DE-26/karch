@@ -23,8 +23,40 @@
     "DE": "German"
   },
   "TOPBAR": {
-    "MESSAGES": "Nachrichten",
-    "SETTINGS": "Einstellungen"
+      "MESSAGES": "Nachrichten",
+      "SETTINGS": "Einstellungen",
+      "OPEN_MENU": "Menü öffnen",
+      "OPEN_PROFILE_MENU": "Profilmenü öffnen",
+      "MANAGE": "Verwalten",
+      "CHANGE_PASSWORD": "Passwort ändern",
+      "USER_MANUAL": "Benutzerhandbuch",
+      "SIGN_OUT": "Abmelden",
+      "SEARCH_PLACEHOLDER": "Intelligente Suche nach Datensätzen...",
+      "ADVANCED": "Erweitert",
+      "AI_DISCLAIMER": "KI kann Fehler machen. Bitte prüfen Sie die Ergebnisse, bevor Sie handeln.",
+      "PASSWORD": {
+        "SUBTITLE": "Aktualisieren Sie das Passwort für Ihr Konto.",
+        "CURRENT": "Aktuelles Passwort",
+        "CURRENT_PLACEHOLDER": "Aktuelles Passwort eingeben",
+        "CURRENT_REQUIRED": "Aktuelles Passwort ist erforderlich.",
+        "NEW": "Neues Passwort",
+        "NEW_PLACEHOLDER": "Neues Passwort eingeben",
+        "NEW_REQUIRED": "Neues Passwort ist erforderlich.",
+        "CONFIRM": "Neues Passwort bestätigen",
+        "CONFIRM_PLACEHOLDER": "Neues Passwort bestätigen",
+        "MISMATCH": "Die neuen Passwörter stimmen nicht überein.",
+        "VALIDATING": "Passwort wird geprüft…",
+        "SAVING": "Wird gespeichert...",
+        "SHOW": "Passwort anzeigen",
+        "HIDE": "Passwort ausblenden"
+      },
+      "TOASTS": {
+        "VALIDATE_FAILED": "Das neue Passwort konnte nicht geprüft werden. Bitte versuchen Sie es erneut.",
+        "PASSWORD_CHANGED": "Passwort erfolgreich geändert.",
+        "CHANGE_FAILED": "Das Passwort konnte nicht geändert werden. Prüfen Sie Ihr aktuelles Passwort.",
+        "GROQ_TOO_LONG": "Ihre intelligente Suche ist zu lang für die Verarbeitung durch Groq. Kürzen Sie die Suchanfrage und versuchen Sie es erneut.",
+        "GROQ_FAILED": "Die intelligente Suche mit Groq ist fehlgeschlagen. Bitte versuchen Sie es erneut."
+      }
   },
   "DASHBOARD": {
     "TITLE": "Dashboard",
@@ -2360,6 +2392,21 @@
       "IDENTIFY_LATEST_VERSION": "Die neueste Dokumentversion konnte nicht ermittelt werden.",
       "RETRIEVE_LATEST_VERSION": "Die neueste Dokumentversion konnte nicht abgerufen werden.",
       "RETRIEVE_VERSION_INFO": "Informationen zur Dokumentversion konnten nicht abgerufen werden."
+    }
+  },
+  "LOGIN": {
+    "WELCOME": "Willkommen bei Everstore",
+    "USERNAME": "Benutzername",
+    "PASSWORD": "Passwort",
+    "PASSWORD_PLACEHOLDER": "Geben Sie Ihr Passwort ein",
+    "SIGN_IN": "Anmelden",
+    "OR": "ODER",
+    "SIGN_IN_SSO": "Mit SSO anmelden",
+    "MESSAGES": {
+      "ENTER_BOTH": "Bitte geben Sie sowohl E-Mail-Adresse als auch Passwort ein.",
+      "INVALID_CREDENTIALS": "Ungültige E-Mail-Adresse oder ungültiges Passwort.",
+      "ENTER_EMAIL": "Bitte geben Sie Ihre E-Mail-Adresse ein.",
+      "RESET_SENT": "Wenn {{email}} registriert ist, wurde ein Link zum Zurücksetzen des Passworts an Ihren Posteingang gesendet."
     }
   }
 }
