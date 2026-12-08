@@ -55,6 +55,7 @@ export class Topbar implements OnInit {
   readonly languages: { code: Lang; short: string; flag: string; nameKey: string }[] = [
     { code: 'en', short: 'EN', flag: 'gb', nameKey: 'LANGUAGE.EN' },
     { code: 'de', short: 'DE', flag: 'de', nameKey: 'LANGUAGE.DE' },
+    { code: 'si', short: 'SIN', flag: 'lk', nameKey: 'LANGUAGE.SI' },
   ];
 
   isLangOpen = false;

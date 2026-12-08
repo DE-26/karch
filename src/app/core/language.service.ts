@@ -1,13 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 
-export type Lang = 'en' | 'de';
+export type Lang = 'en' | 'de' | 'si';
 const KEY = 'app_lang';
 
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   private translate = inject(TranslateService);
-  readonly supported: Lang[] = ['en', 'de'];
+  readonly supported: Lang[] = ['en', 'de', 'si'];
 
   init(): void {
     this.translate.addLangs(this.supported);

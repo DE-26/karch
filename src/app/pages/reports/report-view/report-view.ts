@@ -249,7 +249,7 @@ onFrameLoad(): void {
     }
 
     const completedDate = new Date(this.reportMeta.completed);
-    const formattedDate = new Intl.DateTimeFormat(this.lang.current === 'de' ? 'de-DE' : 'en-GB', {
+    const formattedDate = new Intl.DateTimeFormat(({ de: 'de-DE', si: 'si-LK' } as Record<string, string>)[this.lang.current] ?? 'en-GB', {
       day: '2-digit', month: 'short', year: 'numeric',
       hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
     }).format(completedDate);

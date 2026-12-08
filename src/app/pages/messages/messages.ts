@@ -120,9 +120,9 @@ export class Messages implements OnInit {
     this.router.navigate(['/records']);
   }
 
-  /** English: "Dec 4, 2:05 PM" (same as before). German: "4. Dez., 14:05". */
+  /** English: "Dec 4, 2:05 PM" (same as before). German: "4. Dez., 14:05". Sinhala uses the si-LK format. */
   private formatTimestamp(timestamp: number): string {
-    const locale = this.currentLang() === 'de' ? 'de-DE' : 'en-US';
+    const locale = ({ de: 'de-DE', si: 'si-LK' } as Record<string, string>)[this.currentLang()] ?? 'en-US';
     return new Intl.DateTimeFormat(locale, {
       month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
     }).format(new Date(timestamp));

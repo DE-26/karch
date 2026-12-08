@@ -20,7 +20,8 @@
   "LANGUAGE": {
     "LABEL": "Language",
     "EN": "English",
-    "DE": "German"
+    "DE": "German",
+    "SI": "Sinhala"
   },
   "TOPBAR": {
     "MESSAGES": "Messages",

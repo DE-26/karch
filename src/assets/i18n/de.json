@@ -20,7 +20,8 @@
   "LANGUAGE": {
     "LABEL": "Sprache",
     "EN": "English",
-    "DE": "German"
+    "DE": "German",
+    "SI": "Singhalesisch"
   },
   "TOPBAR": {
       "MESSAGES": "Nachrichten",
