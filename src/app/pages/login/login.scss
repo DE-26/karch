@@ -47,10 +47,11 @@
   width: 50%;
   flex: 0 0 50%;
   background: var(--color-panel-muted);
-  padding: 48px 40px;
+  padding: 60px 40px 48px; /* extra top space for the language button */
   display: flex;
   flex-direction: column;
   justify-content: center;
+  position: relative;      /* the language button sits in the top-right corner */
 
   h1 {
     font-size: 28px;
@@ -438,5 +439,98 @@
       font-size: 20px;
       margin-bottom: 26px;
     }
+  }
+}
+
+/* ── Language switcher: top-right of the form panel ── */
+.lang-switcher {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 20;
+
+  .lang-trigger {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-panel-light);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover { background: var(--color-panel-muted); }
+    &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+    .flag { width: 18px; height: 13px; }
+  }
+
+  .lang-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .lang-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 2;
+    width: 230px;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: var(--color-panel-light);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(10, 15, 29, 0.35);
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--color-text-primary);
+      cursor: pointer;
+
+      &:hover, &:focus-visible { background: var(--color-panel-muted); outline: none; }
+      &.active { background: #eef3ff; }
+    }
+  }
+
+  .lang-names {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+    min-width: 0;
+  }
+
+  .lang-native {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .lang-local {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+  }
+
+  .lang-check {
+    margin-left: auto;
+    color: var(--color-primary);
+  }
+
+  .flag {
+    width: 20px;
+    height: 15px;
+    flex-shrink: 0;
+    border-radius: 2px;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
   }
 }

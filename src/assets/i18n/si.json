@@ -18,10 +18,7 @@
     }
   },
   "LANGUAGE": {
-    "LABEL": "භාෂාව",
-    "EN": "English",
-    "DE": "German",
-    "SI": "සිංහල"
+    "LABEL": "භාෂාව"
   },
   "TOPBAR": {
     "MESSAGES": "පණිවිඩ",

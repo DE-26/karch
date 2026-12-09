@@ -1,12 +1,13 @@
-import { Component, signal, inject } from '@angular/core';
+import { Component, signal, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { LucideAngularModule, Eye, EyeOff } from 'lucide-angular';
+import { LucideAngularModule, Eye, EyeOff, ChevronDown, Check } from 'lucide-angular';
 import { AuthService } from '../../../service/auth/auth';
 import { CoreApiService } from '../../../service/CoreApiService/core-api-service';
 import { MentionService } from '../../../service/MentionService/mention-service';
+import { LanguageService, LanguageOption } from '../../core/language.service';
 
 @Component({
   selector: 'app-login',
@@ -32,6 +33,49 @@ export class Login {
 
   readonly Eye = Eye;
   readonly EyeOff = EyeOff;
+  readonly ChevronDown = ChevronDown;
+  readonly Check = Check;
+
+  // ── Language switcher (list comes from branding <language>) ──
+  readonly lang = inject(LanguageService);
+  readonly languages = this.lang.options;
+  readonly currentLanguage = computed(() =>
+    this.languages().find(l => l.code === this.lang.selected()) ?? this.languages()[0]
+  );
+  isLangOpen = signal(false);
+
+  toggleLanguageMenu(): void {
+    this.isLangOpen.update(v => !v);
+  }
+
+  chooseLanguage(option: LanguageOption): void {
+    this.isLangOpen.set(false);
+    this.lang.use(option.code);
+  }
+
+  /** Flag image path from the emoji (🇱🇰 → assets/flags/lk.svg). */
+  flagSrc(option: LanguageOption | undefined): string {
+    const cc = option ? this.lang.flagCode(option.flag) : '';
+    return cc ? `./assets/flags/${cc}.svg` : '';
+  }
+
+  /** Hide a flag image whose file is missing, so no broken icon shows. */
+  hideBrokenFlag(event: Event): void {
+    (event.target as HTMLImageElement).style.visibility = 'hidden';
+  }
+
+  /**
+   * The language's name in the language the page is shown in (e.g. "Sinhala"),
+   * shown under its own name. Empty when it is the same text.
+   */
+  localName(option: LanguageOption): string {
+    try {
+      const name = new Intl.DisplayNames([this.lang.current, 'en'], { type: 'language' }).of(option.code) ?? '';
+      return name.toLowerCase() === option.name.toLowerCase() ? '' : name;
+    } catch {
+      return '';
+    }
+  }
 
   private authService = inject(AuthService);
   private router = inject(Router);

@@ -44,37 +44,6 @@
             <span>{{ 'TOPBAR.USER_MANUAL' | translate }}</span>
           </button>
 
-            <div class="profile-menu-item profile-language-item" data-testid="topbar-language-menu-item">
-              <lucide-icon [img]="Languages" [size]="18"></lucide-icon>
-              <span>{{ 'LANGUAGE.LABEL' | translate }}</span>
-
-              <div class="lang-dropdown">
-                <button type="button" class="lang-trigger" data-testid="topbar-language-select"
-                        [attr.aria-expanded]="isLangOpen"
-                        [attr.aria-label]="currentLang.nameKey | translate"
-                        (click)="isLangOpen = !isLangOpen">
-                  <span>{{ currentLang.short }}</span>
-                  <img class="flag" [src]="'./assets/flags/' + currentLang.flag + '.svg'" alt="">
-                  <lucide-icon [img]="ChevronDown" [size]="14"></lucide-icon>
-                </button>
-
-                @if (isLangOpen) {
-                  <div class="lang-backdrop" (click)="isLangOpen = false"></div>
-                  <ul class="lang-menu" role="listbox">
-                    @for (l of languages; track l.code) {
-                      <li role="option"
-                          [class.active]="l.code === currentLang.code"
-                          [attr.aria-label]="l.nameKey | translate"
-                          [attr.data-testid]="'topbar-language-option-' + l.code"
-                          (click)="chooseLanguage(l.code)">
-                        <span>{{ l.short }}</span>
-                        <img class="flag" [src]="'./assets/flags/' + l.flag + '.svg'" alt="">
-                      </li>
-                    }
-                  </ul>
-                }
-              </div>
-            </div>
 
           <button class="profile-menu-item mobile-only" type="button" data-testid="topbar-mobile-sign-out-menu-item" (click)="isProfileOpen = false; onLogout()">
             <lucide-icon [img]="LogOut" [size]="18"></lucide-icon>

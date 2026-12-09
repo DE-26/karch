@@ -2,7 +2,7 @@ import { Component, OnInit, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
-import { LucideAngularModule, Menu, ChevronDown, Sparkles, Bell, LogOut, Search ,Settings, Eye, EyeOff, RotateCcwKey, Info, BookOpen, Languages} from 'lucide-angular';
+import { LucideAngularModule, Menu, ChevronDown, Sparkles, Bell, LogOut, Search ,Settings, Eye, EyeOff, RotateCcwKey, Info, BookOpen } from 'lucide-angular';
 import { LayoutService } from '../layout.service';
 import { SearchService } from '../../../service/SearchService/search-service';
 import { CoreApiService } from '../../../service/CoreApiService/core-api-service';
@@ -13,7 +13,6 @@ import { ToastService } from '../../../service/ToastService/toast-service';
 import { UserService } from '../../../service/UserService/user.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { LanguageService, Lang } from '../../core/language.service';
 
  
 @Component({
@@ -34,7 +33,6 @@ export class Topbar implements OnInit {
   readonly Settings = Settings;
   readonly RotateCcwKey = RotateCcwKey;
   readonly BookOpen = BookOpen;
-  readonly Languages = Languages;
   readonly Eye = Eye;
   readonly EyeOff = EyeOff;
  
@@ -50,24 +48,6 @@ export class Topbar implements OnInit {
   private readonly toastService = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly translate = inject(TranslateService);
-  readonly lang = inject(LanguageService);
-
-  readonly languages: { code: Lang; short: string; flag: string; nameKey: string }[] = [
-    { code: 'en', short: 'EN', flag: 'gb', nameKey: 'LANGUAGE.EN' },
-    { code: 'de', short: 'DE', flag: 'de', nameKey: 'LANGUAGE.DE' },
-    { code: 'si', short: 'SIN', flag: 'lk', nameKey: 'LANGUAGE.SI' },
-  ];
-
-  isLangOpen = false;
-
-  get currentLang() {
-    return this.languages.find(l => l.code === this.lang.current) ?? this.languages[0];
-  }
-
-  chooseLanguage(code: Lang): void {
-    this.isLangOpen = false;
-    this.lang.use(code);
-  }
 
   readonly productName = this.coreApiService.brandingProductName;
   readonly logoUrl = this.coreApiService.brandingLogo;
@@ -361,7 +341,6 @@ onAdvancedClick(): void {
  
   toggleProfileMenu(): void {
     this.isProfileOpen = !this.isProfileOpen;
-    this.isLangOpen = false;
   }
  
   openUserManual(): void {

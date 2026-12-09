@@ -1,8 +1,9 @@
 import { HttpClient, HttpEvent, HttpHeaders, HttpParams, HttpRequest, HttpResponse } from '@angular/common/http';
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { filter, forkJoin, map, Observable, of, shareReplay, switchMap, tap } from 'rxjs';
 import { environment } from '../../environments/environment.development';
 import { catchError, throwError } from 'rxjs';
+import { LanguageConfig, LanguageService } from '../../app/core/language.service';
 
 
 export interface DocumentType {
@@ -122,6 +123,8 @@ export interface BrandingModel {
   productname: string;
   colors: BrandingColor[];
   favicon?: BrandingFavicon | null;
+  /** The <language> block: which languages the login switcher offers. */
+  languages?: LanguageConfig | null;
 }
 
 /** Optional <favicon> block in the branding XML. All fields are optional. */
@@ -254,6 +257,8 @@ export interface WorkflowDefinition {
 }
 @Injectable({ providedIn: 'root' })
 export class CoreApiService {
+
+  private readonly languageService = inject(LanguageService);
 
   private readonly baseURL = environment.baseUrl;
   private readonly groq_model = environment.groq_model;
@@ -1128,7 +1133,11 @@ getWorkflowByDocumentId(
           colors.push({ cssVar: `--${key}`, value: clean(value) });
         });
 
-        return { logo, productname, colors, favicon: this.parseFavicon(xml) } as BrandingModel;
+        return {
+          logo, productname, colors,
+          favicon: this.parseFavicon(xml),
+          languages: this.parseLanguages(xml)
+        } as BrandingModel;
       }),
       tap(branding => {
         // Apply colors to the document root
@@ -1145,6 +1154,9 @@ getWorkflowByDocumentId(
           this.brandingProductName.set(branding.productname);
         }
         this.applyBrandFavicon(branding.productname, branding.favicon);
+
+        // Give the language list to the language switcher
+        this.languageService.applyBranding(branding.languages ?? null);
       })
     );
   }
@@ -1251,6 +1263,22 @@ getWorkflowByDocumentId(
    * Supports child elements (<title>, <bgColor>, <textColor>) and also a
    * JSON-like text body: { title: "Y", bgColor: "#ffffff", textColor: "#6b7280" }
    */
+  /**
+   * Reads the optional <language> block: JSON text like
+   * {"default":"en","options":[{"code":"en","name":"English","flag":"🇬🇧"}, ...]}
+   */
+  parseLanguages(xml: Document): LanguageConfig | null {
+    const text = (xml.getElementsByTagName('language')[0]?.textContent || '').trim();
+    if (!text) return null;
+    try {
+      const parsed = JSON.parse(text);
+      return Array.isArray(parsed?.options) ? (parsed as LanguageConfig) : null;
+    } catch (e) {
+      console.warn('Invalid <language> block in branding XML', e);
+      return null;
+    }
+  }
+
   parseFavicon(xml: Document): BrandingFavicon | null {
     const node = xml.getElementsByTagName('favicon')[0];
     if (!node) return null;

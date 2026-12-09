@@ -18,10 +18,7 @@
     }
   },
   "LANGUAGE": {
-    "LABEL": "Language",
-    "EN": "English",
-    "DE": "German",
-    "SI": "Sinhala"
+    "LABEL": "Language"
   },
   "TOPBAR": {
     "MESSAGES": "Messages",

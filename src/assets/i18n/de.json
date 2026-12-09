@@ -18,10 +18,7 @@
     }
   },
   "LANGUAGE": {
-    "LABEL": "Sprache",
-    "EN": "English",
-    "DE": "German",
-    "SI": "Singhalesisch"
+    "LABEL": "Sprache"
   },
   "TOPBAR": {
       "MESSAGES": "Nachrichten",

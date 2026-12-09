@@ -7,6 +7,49 @@
     </div>
 
     <div class="form-panel">
+      <div class="lang-switcher" data-testid="login-language-switcher">
+        <button type="button" class="lang-trigger" data-testid="login-language-btn"
+                aria-haspopup="listbox"
+                [attr.aria-expanded]="isLangOpen()"
+                [attr.aria-label]="'LANGUAGE.LABEL' | translate"
+                (click)="toggleLanguageMenu()">
+          @if (flagSrc(currentLanguage())) {
+            <img class="flag" [src]="flagSrc(currentLanguage())" alt="" (error)="hideBrokenFlag($event)">
+          }
+          <span>{{ currentLanguage().code | uppercase }}</span>
+          <lucide-icon [img]="ChevronDown" [size]="14"></lucide-icon>
+        </button>
+
+        @if (isLangOpen()) {
+          <div class="lang-backdrop" (click)="isLangOpen.set(false)"></div>
+          <ul class="lang-menu" role="listbox" [attr.aria-label]="'LANGUAGE.LABEL' | translate"
+              (keydown.escape)="isLangOpen.set(false)">
+            @for (l of languages(); track l.code) {
+              <li role="option"
+                  tabindex="0"
+                  [class.active]="l.code === currentLanguage().code"
+                  [attr.aria-selected]="l.code === currentLanguage().code"
+                  [attr.data-testid]="'login-language-option-' + l.code"
+                  (click)="chooseLanguage(l)"
+                  (keydown.enter)="chooseLanguage(l)">
+                @if (flagSrc(l)) {
+                  <img class="flag" [src]="flagSrc(l)" alt="" (error)="hideBrokenFlag($event)">
+                }
+                <span class="lang-names">
+                  <span class="lang-native" [attr.lang]="l.code">{{ l.name }}</span>
+                  @if (localName(l)) {
+                    <span class="lang-local">{{ localName(l) }}</span>
+                  }
+                </span>
+                @if (l.code === currentLanguage().code) {
+                  <lucide-icon class="lang-check" [img]="Check" [size]="16"></lucide-icon>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
       <h1>{{ 'LOGIN.WELCOME' | translate }}</h1>
 
       <form (ngSubmit)="onSubmit()">
