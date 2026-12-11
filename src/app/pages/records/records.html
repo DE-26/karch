@@ -330,12 +330,12 @@
                 </caption>
               <thead>
                 <tr>
-                  <th><button type="button" class="table-sort" data-testid="records-sort-title-btn" (click)="toggleSort('title')">{{ 'RECORDS.TABLE.TITLE' | translate }} {{ sortIndicator('title') }}</button></th>
-                  <th><button type="button" class="table-sort" data-testid="records-sort-type-btn" (click)="toggleSort('type')">{{ 'RECORDS.TABLE.TYPE' | translate }} {{ sortIndicator('type') }}</button></th>
-                  <th><button type="button" class="table-sort" data-testid="records-sort-status-btn" (click)="toggleSort('status')">{{ 'RECORDS.TABLE.STATUS' | translate }} {{ sortIndicator('status') }}</button></th>
-                  <th><button type="button" class="table-sort" data-testid="records-sort-filed-by-btn" (click)="toggleSort('filedByName')">{{ 'RECORDS.TABLE.FILED_BY' | translate }} {{ sortIndicator('filedByName') }}</button></th>
-                  <th><button type="button" class="table-sort" data-testid="records-sort-filing-date-btn" (click)="toggleSort('filingDate')">{{ 'RECORDS.TABLE.FILING_DATE' | translate }} {{ sortIndicator('filingDate') }}</button></th>
-                  <th><button type="button" class="table-sort" data-testid="records-sort-filing-health-btn" (click)="toggleSort('confidence')">{{ 'RECORDS.TABLE.FILING_HEALTH' | translate }} {{ sortIndicator('confidence') }}</button></th>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-title-btn" (click)="toggleSort('title')">{{ 'RECORDS.TABLE.TITLE' | translate }}&nbsp;{{ sortIndicator('title') }}</button></th>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-type-btn" (click)="toggleSort('type')">{{ 'RECORDS.TABLE.TYPE' | translate }}&nbsp;{{ sortIndicator('type') }}</button></th>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-status-btn" (click)="toggleSort('status')">{{ 'RECORDS.TABLE.STATUS' | translate }}&nbsp;{{ sortIndicator('status') }}</button></th>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-filed-by-btn" (click)="toggleSort('filedByName')">{{ 'RECORDS.TABLE.FILED_BY' | translate }}&nbsp;{{ sortIndicator('filedByName') }}</button></th>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-filing-date-btn" (click)="toggleSort('filingDate')">{{ 'RECORDS.TABLE.FILING_DATE' | translate }}&nbsp;{{ sortIndicator('filingDate') }}</button></th>
+                  <th><button type="button" class="table-sort" data-testid="records-sort-filing-health-btn" (click)="toggleSort('confidence')">{{ 'RECORDS.TABLE.FILING_HEALTH' | translate }}&nbsp;{{ sortIndicator('confidence') }}</button></th>
                   @if (WORKFLOW) {
                     <th data-testid="records-header-workflow">{{ 'RECORDS.TABLE.WORKFLOW' | translate }}</th>
                   }
