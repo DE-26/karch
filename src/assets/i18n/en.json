@@ -9,6 +9,21 @@
     "PREVIOUS": "Previous",
     "NEXT": "Next",
     "PAGE_OF": "Page {{current}} of {{total}}",
+    "TIME_AGO": {
+      "JUST_NOW": "Just now",
+      "MINUTE": "1 minute ago",
+      "MINUTES": "{{count}} minutes ago",
+      "HOUR": "1 hour ago",
+      "HOURS": "{{count}} hours ago",
+      "DAY": "1 day ago",
+      "DAYS": "{{count}} days ago",
+      "WEEK": "1 week ago",
+      "WEEKS": "{{count}} weeks ago",
+      "MONTH": "1 month ago",
+      "MONTHS": "{{count}} months ago",
+      "YEAR": "1 year ago",
+      "YEARS": "{{count}} years ago"
+    },
     "HISTORY_ACTIONS": {
       "INGESTED": "Ingested",
       "UPDATED": "Updated",

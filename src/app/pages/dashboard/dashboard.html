@@ -148,7 +148,7 @@
                 </div>
                 <div class="pinned-report-actions">
                   @if (completedDate(report.queueId); as completed) {
-                    <span class="pinned-report-completed" [attr.data-testid]="'dashboard-pinned-refreshed-' + card.id">{{ 'DASHBOARD.REFRESHED' | translate }} {{ completed | date: 'dd MMM yyyy, HH:mm' }}</span>
+                    <span class="pinned-report-completed" [attr.data-testid]="'dashboard-pinned-refreshed-' + card.id">{{ 'DASHBOARD.REFRESHED' | translate }} {{ completed | appDate: 'dd MMM yyyy, HH:mm' }}</span>
                   }
                   <button type="button" class="link-btn unpin-link" [attr.data-testid]="'dashboard-pinned-unpin-btn-' + card.id" (click)="unpinReport(report.id)">
                     <lucide-icon [img]="PinOff" [size]="13"></lucide-icon>

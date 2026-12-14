@@ -6,7 +6,8 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { forkJoin, of, switchMap, tap } from 'rxjs';
 import { LucideAngularModule, SlidersHorizontal, ChevronDown, ChevronLeft, ChevronRight, Download } from 'lucide-angular';
 
-import { formatToYMD, formatDocTypeLabel, formatToDDMMYYYY, formatTimeAgo } from '../../shared/utils';
+import { formatToYMD, formatDocTypeLabel, formatToDDMMYYYY } from '../../shared/utils';
+import { LanguageService } from '../../core/language.service';
 import { SearchService } from '../../../service/SearchService/search-service';
 import { Router } from '@angular/router';
 import { BulkSelectionService, SelectedRecord } from '../../../service/BulkSelectionService/bulk-selection-service';
@@ -57,6 +58,7 @@ export class Search implements OnInit {
   private readonly dynamicFieldsSvc = inject(DynamicFieldsService);
   private readonly toast = inject(ToastService);
   private readonly translate = inject(TranslateService);
+  private readonly lang = inject(LanguageService);
 
   records = signal<RecordRow[]>([]);
   totalRecords = signal(0);
@@ -446,7 +448,7 @@ onDynamicPopupSelected(field: DynamicField, item: Record<string, any>): void {
     const rows = docs.map((doc: any, i: number) => ({
       id: doc.id ?? doc.Y_DOCUMENT_ID ?? String(i),
       title: doc.Y_FILENAME ?? this.translate.instant('CLASSIFICATION.UNTITLED'),
-      timeAgo: doc.Y_FILED_DATE ? formatTimeAgo(doc.Y_FILED_DATE) : '',
+      timeAgo: doc.Y_FILED_DATE ? this.lang.timeAgo(doc.Y_FILED_DATE) : '',
       type: formatDocTypeLabel(doc.Y_METADATA_FORM ?? ''),
       // internal value; the template shows the translated label
       status: doc.Y_AIINDEX === true ? 'AI Indexed' : 'Manual Index',

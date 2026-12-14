@@ -15,6 +15,7 @@ import { Router } from '@angular/router';
 
 import { ActivatedRoute } from '@angular/router';
 import { formatDocTypeLabel } from '../../shared/utils';
+import { LanguageService } from '../../core/language.service';
 import { BrowseComponent } from '../../layout/browse/browse.component';
 import { DynamicField } from '../../../models/document.model';
 import { DynamicFieldsService } from '../../../service/DynamicFieldsService/dynamic-fields.service';
@@ -98,6 +99,7 @@ export class DocumentReview implements OnInit, OnDestroy {
   private readonly userService = inject(UserService);
   private readonly toast = inject(ToastService);
   private readonly translate = inject(TranslateService);
+  private readonly lang = inject(LanguageService);
 
   /** Shortcut for translate.instant — used for toasts, errors and labels built in code. */
   private t(key: string, params?: Record<string, unknown>): string {
@@ -1919,10 +1921,12 @@ addComment(): void {
     // }
 
     // older than a week — fall back to an absolute date, e.g. "Jul 19, 2:40 PM"
-    const d = new Date(createdAt);
-    const datePart = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    const timePart = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-    return `${datePart}, ${timePart}`;
+    // (was always English 'en-US'; now in the selected language)
+    return this.lang.formatDateIntl(
+      createdAt,
+      { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' },
+      'MMM d, h:mm a'
+    );
   }
 
   /*==================================================

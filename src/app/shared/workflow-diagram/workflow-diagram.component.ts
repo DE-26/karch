@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
+import { AppDatePipe } from '../app-date.pipe';
 import {
   WorkflowDefinition,
   WorkflowEdge,
@@ -29,7 +30,7 @@ interface DiagramEdge extends WorkflowEdge {
 @Component({
   selector: 'app-workflow-diagram',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, AppDatePipe],
   templateUrl: './workflow-diagram.component.html',
   styleUrl: './workflow-diagram.component.scss'
 })

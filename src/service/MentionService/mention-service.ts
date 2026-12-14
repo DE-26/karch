@@ -1,6 +1,7 @@
 import { Injectable, signal, computed,inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { UserService, ApiUser } from '../UserService/user.service';
+import { LanguageService } from '../../app/core/language.service';
 
 /*==================================================
 MentionServiceTEAM_MEMBERS
@@ -45,6 +46,7 @@ const AVATAR_COLORS = ['#7C3AED', '#DC26BB', '#2563EB', '#16A34A', '#DC2626', '#
 })
 export class MentionService {
   private readonly userService = inject(UserService);
+  private readonly lang = inject(LanguageService);
 
   private readonly members = signal<TeamMember[]>([]);
   readonly membersLoaded = signal(false);
@@ -242,12 +244,12 @@ export class MentionService {
     return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
+  /** e.g. "Dec 4, 2:05 PM" in English, "දෙසැ 4, 2:05 ප.ව." in Sinhala (was always English). */
   private formatTimestamp(d: Date): string {
-    const month = d.toLocaleString('en-US', { month: 'short' });
-    let hours = d.getHours();
-    const minutes = d.getMinutes().toString().padStart(2, '0');
-    const ampm = hours >= 12 ? 'PM' : 'AM';
-    hours = hours % 12 || 12;
-    return `${month} ${d.getDate()}, ${hours}:${minutes} ${ampm}`;
+    return this.lang.formatDateIntl(
+      d,
+      { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' },
+      'MMM d, h:mm a'
+    );
   }
 }

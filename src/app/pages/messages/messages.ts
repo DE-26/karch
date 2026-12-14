@@ -16,6 +16,7 @@ import {
 } from 'lucide-angular';
 import { CoreApiService } from '../../../service/CoreApiService/core-api-service';
 import { NotificationItem, NotificationService } from '../../../service/NotificationService/notification-service';
+import { LanguageService } from '../../core/language.service';
 
 
 export interface MessageItem {
@@ -52,6 +53,7 @@ export class Messages implements OnInit {
   private readonly router = inject(Router);
   private readonly notificationService = inject(NotificationService);
   private readonly translate = inject(TranslateService);
+  private readonly lang = inject(LanguageService);
 
   /** Current language as a signal, so the message dates are re-formatted when the language changes. */
   private readonly currentLang = toSignal(
@@ -120,12 +122,17 @@ export class Messages implements OnInit {
     this.router.navigate(['/records']);
   }
 
-  /** English: "Dec 4, 2:05 PM" (same as before). German: "4. Dez., 14:05". Sinhala uses the si-LK format. */
+  /**
+   * English: "Dec 4, 2:05 PM" (same as before). German: "4. Dez., 14:05".
+   * Sinhala: "දෙසැ 4, 2:05 ප.ව." (Chrome has no Sinhala date rules, so Angular's are used).
+   */
   private formatTimestamp(timestamp: number): string {
-    const locale = ({ de: 'de-DE', si: 'si-LK' } as Record<string, string>)[this.currentLang()] ?? 'en-US';
-    return new Intl.DateTimeFormat(locale, {
-      month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
-    }).format(new Date(timestamp));
+    this.currentLang(); // read the signal, so the list is re-formatted when the language changes
+    return this.lang.formatDateIntl(
+      timestamp,
+      { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' },
+      'MMM d, h:mm a'
+    );
   }
 
   private nowFormatted(): string {

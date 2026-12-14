@@ -9,6 +9,21 @@
     "PREVIOUS": "Zurück",
     "NEXT": "Weiter",
     "PAGE_OF": "Seite {{current}} von {{total}}",
+    "TIME_AGO": {
+      "JUST_NOW": "Gerade eben",
+      "MINUTE": "vor 1 Minute",
+      "MINUTES": "vor {{count}} Minuten",
+      "HOUR": "vor 1 Stunde",
+      "HOURS": "vor {{count}} Stunden",
+      "DAY": "vor 1 Tag",
+      "DAYS": "vor {{count}} Tagen",
+      "WEEK": "vor 1 Woche",
+      "WEEKS": "vor {{count}} Wochen",
+      "MONTH": "vor 1 Monat",
+      "MONTHS": "vor {{count}} Monaten",
+      "YEAR": "vor 1 Jahr",
+      "YEARS": "vor {{count}} Jahren"
+    },
     "HISTORY_ACTIONS": {
       "INGESTED": "Erfasst",
       "UPDATED": "Aktualisiert",

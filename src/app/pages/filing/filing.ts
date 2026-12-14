@@ -44,6 +44,7 @@ import { formatDocTypeLabel } from '../../shared/utils';
 import { BrowseComponent } from '../../layout/browse/browse.component';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../core/language.service';
+import { AppDatePipe } from '../../shared/app-date.pipe';
 import { DynamicFieldsService } from '../../../service/DynamicFieldsService/dynamic-fields.service';
 import { MentionService, TeamMember } from '../../../service/MentionService/mention-service';
 import { NotificationService } from '../../../service/NotificationService/notification-service';
@@ -77,7 +78,8 @@ const WATCHER_SUBMISSIONS_STORAGE_KEY = 'addContent.watcherSubmissions';
     LucideAngularModule,
     NgxExtendedPdfViewerModule,
     BrowseComponent,
-    TranslateModule
+    TranslateModule,
+    AppDatePipe
   ],
   templateUrl: './filing.html',
   styleUrl: './filing.scss'

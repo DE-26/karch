@@ -249,10 +249,11 @@ onFrameLoad(): void {
     }
 
     const completedDate = new Date(this.reportMeta.completed);
-    const formattedDate = new Intl.DateTimeFormat(({ de: 'de-DE', si: 'si-LK' } as Record<string, string>)[this.lang.current] ?? 'en-GB', {
+    // English keeps the en-GB style ("14 Dec 2026, 13:05"). Chrome has no Sinhala date rules, so Sinhala uses Angular's.
+    const formattedDate = this.lang.formatDateIntl(completedDate, {
       day: '2-digit', month: 'short', year: 'numeric',
       hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-    }).format(completedDate);
+    }, 'dd MMM y, HH:mm', { en: 'en-GB' });
     // generated.textContent = `Refreshed ${formattedDate}`;
     generated.textContent = this.t(this.isPinned ? 'REPORTS.VIEW.REFRESHED_AT' : 'REPORTS.VIEW.COMPLETED_AT', { date: formattedDate });
     generated.style.visibility = 'visible';

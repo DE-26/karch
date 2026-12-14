@@ -279,7 +279,7 @@
 
                         <p class="doc-meta" [attr.data-testid]="'tasks-queue-item-date-' + task.taskId">
 
-                            {{ task.createdAt | date:'MMM d, y • h:mm a':undefined:lang.current }}
+                            {{ task.createdAt | appDate:'MMM d, y • h:mm a' }}
 
                         </p>
 

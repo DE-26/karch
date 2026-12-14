@@ -125,7 +125,16 @@ export function formatToYMD(input: string | Date | null | undefined): string {
 //   return years === 1 ? 'One year ago' : `${years} years ago`;
 // }
 
-export function formatTimeAgo(input: string | Date): string {
+/**
+ * Relative "time ago" as a translation key + number, e.g. { key: 'COMMON.TIME_AGO.DAYS', count: 3 }.
+ * LanguageService.timeAgo() turns it into text in the selected language ("3 days ago", "දින 3කට පෙර").
+ */
+export function timeAgo(input: string | Date): { key: string; count: number } {
+  const ago = (unit: string, count: number) => ({
+    key: `COMMON.TIME_AGO.${count === 1 ? unit : unit + 'S'}`,
+    count
+  });
+
   const date = typeof input === 'string'
     ? parseYFiledDate(input)
     : input;
@@ -135,7 +144,7 @@ export function formatTimeAgo(input: string | Date): string {
 
   // Protect against invalid/future dates
   if (isNaN(date.getTime()) || diffMs < 0) {
-    return 'Just now';
+    return { key: 'COMMON.TIME_AGO.JUST_NOW', count: 0 };
   }
 
   const diffMinutes = Math.floor(diffMs / (1000 * 60));
@@ -155,48 +164,36 @@ export function formatTimeAgo(input: string | Date): string {
 
   // Less than 1 minute
   if (diffMinutes < 1) {
-    return 'Just now';
+    return { key: 'COMMON.TIME_AGO.JUST_NOW', count: 0 };
   }
 
   // 1–59 minutes
   if (diffMinutes < 60) {
-    return diffMinutes === 1
-      ? '1 minute ago'
-      : `${diffMinutes} minutes ago`;
+    return ago('MINUTE', diffMinutes);
   }
 
   // 1–23 hours
   if (diffHours < 24) {
-    return diffHours === 1
-      ? '1 hour ago'
-      : `${diffHours} hours ago`;
+    return ago('HOUR', diffHours);
   }
 
   // 1–6 days
   if (diffDays < 7) {
-    return diffDays === 1
-      ? '1 day ago'
-      : `${diffDays} days ago`;
+    return ago('DAY', diffDays);
   }
 
   // 1–4 weeks (until a full calendar month has passed)
   if (diffMonths < 1) {
-    return diffWeeks === 1
-      ? '1 week ago'
-      : `${diffWeeks} weeks ago`;
+    return ago('WEEK', diffWeeks);
   }
 
   // 1–11 months
   if (diffMonths < 12) {
-    return diffMonths === 1
-      ? '1 month ago'
-      : `${diffMonths} months ago`;
+    return ago('MONTH', diffMonths);
   }
 
   // 1+ years
-  return diffYears === 1
-    ? '1 year ago'
-    : `${diffYears} years ago`;
+  return ago('YEAR', diffYears);
 }
 
 

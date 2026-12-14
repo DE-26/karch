@@ -80,7 +80,7 @@
                         <p class="doc-meta" [attr.data-testid]="'filing-queue-item-meta-' + doc.id">
                             <span class="doc-type" [attr.data-testid]="'filing-queue-item-doc-type-' + doc.id" *ngIf="doc.documentType">{{ doc.documentType }}</span>
                             <span *ngIf="doc.documentType"> · </span>
-                            {{ doc.uploadedAt | date:'MMM d, y • h:mm a':undefined:lang.current }}
+                            {{ doc.uploadedAt | appDate:'MMM d, y • h:mm a' }}
                         </p>
                     </div>
                 </div>
@@ -704,7 +704,7 @@
                         <div class="comment-avatar" [attr.data-testid]="'filing-comment-avatar-' + doc.notes.indexOf(comment)" [style.background]="comment.color || '#7C3AED'">{{ comment.initials || 'U' }}</div>
                         <div class="comment-content">
                         <span class="comment-author" [attr.data-testid]="'filing-comment-author-' + doc.notes.indexOf(comment)">{{ comment.author || ('FILING.COMMENTS.YOU' | translate) }}</span>
-                        <div class="comment-date" [attr.data-testid]="'filing-comment-date-' + doc.notes.indexOf(comment)">{{ comment.createdAt | date:'MMM d, h:mm a':undefined:lang.current }}</div>
+                        <div class="comment-date" [attr.data-testid]="'filing-comment-date-' + doc.notes.indexOf(comment)">{{ comment.createdAt | appDate:'MMM d, h:mm a' }}</div>
                         <p class="comment-text" [attr.data-testid]="'filing-comment-text-' + doc.notes.indexOf(comment)">{{ comment.text }}</p>
                         </div>
                     </div>

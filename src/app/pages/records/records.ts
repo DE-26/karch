@@ -25,7 +25,8 @@ import {
   Trash2  
 } from 'lucide-angular';
 
-import { formatToYMD, formatDocTypeLabel, formatToDDMMYYYY, formatTimeAgo } from '../../shared/utils';
+import { formatToYMD, formatDocTypeLabel, formatToDDMMYYYY } from '../../shared/utils';
+import { LanguageService } from '../../core/language.service';
 import { SearchService } from '../../../service/SearchService/search-service';
 import { Router } from '@angular/router';
 import { BulkSelectionService, SelectedRecord } from '../../../service/BulkSelectionService/bulk-selection-service';
@@ -189,6 +190,7 @@ export class Records implements OnInit {
   private bulkSelection = inject(BulkSelectionService);
   private toast = inject(ToastService);
   private translate = inject(TranslateService);
+  private lang = inject(LanguageService);
   private destroyRef = inject(DestroyRef);
   WORKFLOW = false;
 
@@ -1180,7 +1182,7 @@ smartNlQuery = signal<string | null>(null);
       id: String(documentId),
       title: doc.Y_FILENAME ?? 'Untitled',
       timeAgo: doc.Y_FILED_DATE
-        ? formatTimeAgo(doc.Y_FILED_DATE)
+        ? this.lang.timeAgo(doc.Y_FILED_DATE)
         : '',
       type: formatDocTypeLabel(
         doc.Y_METADATA_FORM ?? ''

@@ -9,6 +9,21 @@
     "PREVIOUS": "පෙර",
     "NEXT": "ඊළඟ",
     "PAGE_OF": "පිටුව {{current}} / {{total}}",
+    "TIME_AGO": {
+      "JUST_NOW": "මේ දැන්",
+      "MINUTE": "විනාඩියකට පෙර",
+      "MINUTES": "විනාඩි {{count}}කට පෙර",
+      "HOUR": "පැයකට පෙර",
+      "HOURS": "පැය {{count}}කට පෙර",
+      "DAY": "දිනකට පෙර",
+      "DAYS": "දින {{count}}කට පෙර",
+      "WEEK": "සතියකට පෙර",
+      "WEEKS": "සති {{count}}කට පෙර",
+      "MONTH": "මාසයකට පෙර",
+      "MONTHS": "මාස {{count}}කට පෙර",
+      "YEAR": "වසරකට පෙර",
+      "YEARS": "වසර {{count}}කට පෙර"
+    },
     "HISTORY_ACTIONS": {
       "INGESTED": "ඇතුළත් කළා",
       "UPDATED": "යාවත්කාලීන කළා",

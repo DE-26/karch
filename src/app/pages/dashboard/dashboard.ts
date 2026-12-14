@@ -24,6 +24,8 @@ import { catchError, finalize, forkJoin, map, of, switchMap, take } from 'rxjs';
 import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
 import { ReportingService } from '../../../service/ReportingService/reporting-service';
 import { ToastService } from '../../../service/ToastService/toast-service';
+import { LanguageService } from '../../core/language.service';
+import { AppDatePipe } from '../../shared/app-date.pipe';
 
 Chart.register(...registerables);
 export interface DocTypeInfo {
@@ -125,7 +127,7 @@ const STORAGE_KEY = 'everstore_dashboard_layout';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [TranslateModule, CommonModule, DragDropModule, LucideAngularModule, NgxExtendedPdfViewerModule],
+  imports: [TranslateModule, CommonModule, DragDropModule, LucideAngularModule, NgxExtendedPdfViewerModule, AppDatePipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
 })
@@ -144,6 +146,7 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
   private reportingService = inject(ReportingService);
   private toast = inject(ToastService);
   private translate = inject(TranslateService);
+  private lang = inject(LanguageService);
   private destroyRef = inject(DestroyRef);
   private refreshTimer?: ReturnType<typeof setInterval>;
   private isRefreshingPinnedReports = false;
@@ -465,9 +468,10 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
     };
 
     this.activity.set(this.mapRecentFiles(res.recentFiles));
-    this.ingestionTrendLabels = res.injestionTrends?.daysCount.map(item => item.month) ?? [];
+    // the server sends English month/day names (e.g. "Jan26"), so swap them for the selected language
+    this.ingestionTrendLabels = res.injestionTrends?.daysCount.map(item => this.lang.translateDateWords(item.month)) ?? [];
     this.ingestionTrendValues = res.injestionTrends?.daysCount.map(item => item.count) ?? [];
-    this.concurrentUserLabels = concurrentUserCounts.map(item => item.day);
+    this.concurrentUserLabels = concurrentUserCounts.map(item => this.lang.translateDateWords(item.day));
     this.concurrentUserValues = concurrentUserCounts.map(item => item.count);
     this.renderBarChart();
     this.renderConcurrentChart();
@@ -509,10 +513,8 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
     const diffDays = Math.floor(diffHrs / 24);
     if (diffDays === 1) return this.translate.instant('DASHBOARD.RELATIVE.YESTERDAY');
     if (diffDays < 7) return this.translate.instant('DASHBOARD.RELATIVE.DAYS_AGO', { count: diffDays });
-    return new Date(timestamp).toLocaleDateString(
-      this.translate.currentLang || 'en',
-      { month: 'short', day: 'numeric' }
-    );
+    // e.g. "Nov 3" / "නොවැ 3" (Chrome has no Sinhala date rules, so this falls back to Angular's)
+    return this.lang.formatDateIntl(timestamp, { month: 'short', day: 'numeric' }, 'MMM d');
   }
 
   private formatSize(sizeMB: number): string {

@@ -82,14 +82,14 @@
               ) {
                 <div class="node-received-time">
                   <span class="time-label">Received:</span>
-                  {{ (node.receivedAt || node.task?.createdAt) | date:'MMM d, y, h:mm a' }}
+                  {{ (node.receivedAt || node.task?.createdAt) | appDate:'MMM d, y, h:mm a' }}
                 </div>
               }
 
               @if (node.completedAt) {
                 <div class="node-completion-time">
                   <span class="time-label">Completed:</span>
-                  {{ node.completedAt | date:'MMM d, y, h:mm a' }}
+                  {{ node.completedAt | appDate:'MMM d, y, h:mm a' }}
                 </div>
               }
             </div>
@@ -108,7 +108,7 @@
               <div class="node-type">END</div>
               <div class="node-label">{{ node.data.label || node.id }}</div>
               @if (node.completedAt) {
-                <div class="node-completion-time">{{ node.completedAt | date:'MMM d, y, h:mm a' }}</div>
+                <div class="node-completion-time">{{ node.completedAt | appDate:'MMM d, y, h:mm a' }}</div>
               }
             </div>
           }

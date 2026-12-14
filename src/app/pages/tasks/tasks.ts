@@ -76,6 +76,7 @@ import {
   Subscription
 } from 'rxjs';
 import { WorkflowDiagramComponent } from '../../shared/workflow-diagram/workflow-diagram.component';
+import { AppDatePipe } from '../../shared/app-date.pipe';
 import { MentionService, TeamMember } from '../../../service/MentionService/mention-service';
 import { NotificationService } from '../../../service/NotificationService/notification-service';
 
@@ -113,7 +114,8 @@ interface HistoryLogEntry {
     NgxExtendedPdfViewerModule,
     LucideAngularModule,
     WorkflowDiagramComponent,
-    TranslateModule
+    TranslateModule,
+    AppDatePipe
   ],
 
   templateUrl: './tasks.html',

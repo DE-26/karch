@@ -1,5 +1,10 @@
 import { Injectable, inject, signal } from '@angular/core';
+import {
+  FormStyle, TranslationWidth, formatDate as ngFormatDate,
+  getLocaleDayNames, getLocaleId, getLocaleMonthNames
+} from '@angular/common';
 import { TranslateService } from '@ngx-translate/core';
+import { timeAgo } from '../shared/utils';
 
 /** A language code, e.g. 'en', 'si', 'de'. The list now comes from branding, so it is a plain string. */
 export type Lang = string;
@@ -19,6 +24,12 @@ export interface LanguageConfig {
 
 const KEY = 'app_lang';
 const FALLBACK = 'en';
+
+/** Browser (Intl) locale for each language code, used by formatDateIntl(). */
+const INTL_LOCALES: Record<string, string> = { en: 'en-US', de: 'de-DE', si: 'si-LK', ta: 'ta-LK' };
+
+/** A date value as the date pipe accepts it. */
+export type DateInput = string | number | Date | null | undefined;
 
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
@@ -75,6 +86,84 @@ export class LanguageService {
   /** The language the page is actually shown in. */
   get current(): string {
     return this.translate.currentLang || FALLBACK;
+  }
+
+  // ── Dates ──────────────────────────────────────────────────────────────
+
+  /**
+   * The language to use for dates: the current language if its date rules are
+   * loaded in main.ts (registerLocaleData), otherwise English.
+   */
+  get dateLocale(): string {
+    try {
+      getLocaleId(this.current); // throws if the date rules for this language are not loaded
+      return this.current;
+    } catch {
+      return FALLBACK;
+    }
+  }
+
+  /**
+   * Formats a date with an Angular date pattern, e.g. 'MMM d, y • h:mm a',
+   * with month names, day names and AM/PM in the selected language.
+   * Same input rules as the date pipe. Returns '' for an empty or invalid date.
+   */
+  formatDate(value: DateInput, pattern: string): string {
+    if (value === null || value === undefined || value === '') return '';
+    try {
+      return ngFormatDate(value, pattern, this.dateLocale);
+    } catch {
+      return '';
+    }
+  }
+
+  /**
+   * Formats a date with the browser's own date rules (Intl) for the selected language.
+   * Some browsers have no Sinhala date rules (Chrome quietly falls back to English),
+   * so for those languages we use Angular's rules with `pattern` instead.
+   * `locales` can override the browser locale per language, e.g. { en: 'en-GB' }.
+   */
+  formatDateIntl(value: DateInput, options: Intl.DateTimeFormatOptions, pattern: string,
+                 locales: Record<string, string> = {}): string {
+    if (value === null || value === undefined || value === '') return '';
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+
+    const lang = this.current;
+    if (Intl.DateTimeFormat.supportedLocalesOf([lang]).length) {
+      return new Intl.DateTimeFormat(locales[lang] ?? INTL_LOCALES[lang] ?? lang, options).format(date);
+    }
+    return this.formatDate(date, pattern);
+  }
+
+  /**
+   * Swaps English month and weekday names inside a text that the server sends,
+   * e.g. the chart label "Jan26" becomes "ජන26" in Sinhala. Other text is kept as it is.
+   */
+  translateDateWords(text: string): string {
+    const locale = this.dateLocale;
+    if (!text || locale === FALLBACK) return text;
+
+    const words = new Map<string, string>();
+    for (const width of [TranslationWidth.Wide, TranslationWidth.Abbreviated]) {
+      const pairs: [readonly string[], readonly string[]][] = [
+        [getLocaleMonthNames(FALLBACK, FormStyle.Standalone, width), getLocaleMonthNames(locale, FormStyle.Standalone, width)],
+        [getLocaleDayNames(FALLBACK, FormStyle.Standalone, width), getLocaleDayNames(locale, FormStyle.Standalone, width)]
+      ];
+      for (const [english, local] of pairs) {
+        english.forEach((name, i) => words.set(name.toLowerCase(), local[i]));
+      }
+    }
+    // longest names first, so "June" is matched before "Jun"
+    const names = [...words.keys()].sort((a, b) => b.length - a.length);
+    const pattern = new RegExp(`\\b(${names.join('|')})(?![a-z])`, 'gi');
+    return text.replace(pattern, match => words.get(match.toLowerCase()) ?? match);
+  }
+
+  /** "3 days ago" style text in the selected language. */
+  timeAgo(input: string | Date): string {
+    const { key, count } = timeAgo(input);
+    return this.translate.instant(key, { count });
   }
 
   /**
