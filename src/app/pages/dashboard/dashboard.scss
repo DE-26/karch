@@ -308,7 +308,8 @@
     text-align: center;
 
     .pct { display: block; font-size: 24px; font-weight: 800; color: var(--color-dashboard-card-text); }
-    .label { font-size: 11px; color: var(--color-dashboard-card-title); }
+    /* keep the word inside the ring (120px hole); long words wrap */
+    .label { display: block; width: 96px; font-size: 11px; line-height: 1.25; overflow-wrap: anywhere; color: var(--color-dashboard-card-title); }
   }
 
   .donut-legend {
